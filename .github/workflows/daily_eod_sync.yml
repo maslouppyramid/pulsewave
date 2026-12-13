@@ -1,0 +1,55 @@
+name: Daily EOD Market Sync
+
+on:
+  schedule:
+    # Monday-Friday after US market close (~5:30 PM ET)
+    - cron: '30 22 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      demo:
+        description: 'Run with synthetic demo data instead of Tiingo API'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  eod-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install backend dependencies
+        run: pip install -r backend/requirements.txt
+
+      - name: Run PulseWave EOD Pipeline
+        env:
+          TIINGO_API_KEY: ${{ secrets.TIINGO_API_KEY }}
+        run: |
+          if [ "${{ inputs.demo }}" = "true" ]; then
+            python backend/run_pipeline.py --demo
+          else
+            python backend/run_pipeline.py --force-refresh
+          fi
+
+      - name: Commit and push updated JSON data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add frontend/public/data/
+          if git diff --cached --quiet; then
+            echo "No EOD data changes to commit."
+          else
+            git commit -m "chore(data): daily EOD analysis sync ($(date -u +%Y-%m-%d))"
+            git push
+          fi

@@ -1,0 +1,418 @@
+import { useState } from 'react';
+import {
+  AlertTriangle,
+  BookOpen,
+  CheckCircle2,
+  ChevronDown,
+  ChevronRight,
+  ShieldAlert,
+  Sparkles,
+  Target,
+  XCircle,
+} from 'lucide-react';
+import type { PackageId, PackageVariantData, StatusType } from '../types';
+
+interface SignalInspectorProps {
+  ticker: string;
+  activePackage: PackageId;
+  variant: PackageVariantData | null;
+}
+
+function statusBadgeStyle(status: StatusType, aPlus?: boolean): string {
+  if (aPlus) return 'border-emerald-400/50 bg-emerald-500/20 text-emerald-300';
+  if (status === 'bullish') return 'border-emerald-500/35 bg-emerald-500/15 text-emerald-300';
+  if (status === 'bearish') return 'border-red-500/35 bg-red-500/15 text-red-300';
+  return 'border-amber-500/35 bg-amber-500/15 text-amber-300';
+}
+
+function fmtPrice(v: number | null | undefined): string {
+  return v !== null && v !== undefined ? `$${v.toFixed(2)}` : '—';
+}
+
+function fmtZone(zone: [number, number] | null | undefined, fallback: number | null | undefined): string {
+  if (zone && zone.length === 2) {
+    return `$${zone[0].toFixed(2)} – $${zone[1].toFixed(2)}`;
+  }
+  return fmtPrice(fallback);
+}
+
+export function SignalInspector({
+  ticker,
+  activePackage,
+  variant,
+}: SignalInspectorProps) {
+  const [checklistOpen, setChecklistOpen] = useState(true);
+
+  if (!variant) {
+    return (
+      <aside className="flex w-96 shrink-0 flex-col border-l border-[#252a38] bg-[#151821] p-4 text-xs text-slate-400">
+        Select a ticker to inspect active technical signals.
+      </aside>
+    );
+  }
+
+  const w5Card = variant.scorecards.wave5_exhaustion;
+  const entryCard = variant.scorecards.entry_reaction;
+  const aPlusCard = variant.scorecards.a_plus;
+  const commentary = variant.commentary;
+
+  return (
+    <aside className="flex w-full lg:w-[390px] shrink-0 flex-col border-l border-[#252a38] bg-[#151821] overflow-y-auto">
+      <div className="space-y-4 p-4">
+        {/* Header & Active Setup Status */}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              Signal Inspector · {ticker}
+            </span>
+            <div className="flex items-center gap-1.5">
+              {variant.a_plus_setup && (
+                <span className="inline-flex items-center gap-1 rounded border border-emerald-400/50 bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">
+                  <Sparkles className="h-3 w-3" />
+                  A+ Setup
+                </span>
+              )}
+              <span
+                className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold ${statusBadgeStyle(
+                  variant.status,
+                  variant.a_plus_setup,
+                )}`}
+              >
+                {variant.badge}
+              </span>
+            </div>
+          </div>
+
+          <h2 className="text-sm font-semibold text-slate-100 leading-snug">
+            {variant.title}
+          </h2>
+          <p className="text-xs leading-relaxed text-slate-300">{variant.summary}</p>
+
+          {(variant.correction_type || variant.alternation_note) && (
+            <div className="rounded-md border border-[#252a38] bg-[#0f1117] px-2.5 py-2 text-[11px] space-y-1">
+              {variant.correction_type && (
+                <div className="text-slate-300">
+                  <span className="text-slate-500">Structure: </span>
+                  <span className="font-medium text-sky-300">{variant.correction_type}</span>
+                </div>
+              )}
+              {variant.alternation_note && (
+                <div className="text-slate-400">{variant.alternation_note}</div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Hard Key Levels */}
+        <div className="rounded-lg border border-[#252a38] bg-[#0f1117] p-3">
+          <div className="mb-2 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            <span className="inline-flex items-center gap-1.5">
+              <Target className="h-3.5 w-3.5 text-emerald-400" />
+              Key Levels
+            </span>
+            <span className="font-mono-num text-[10px] text-slate-500">
+              CLOSE-BASED INVALIDATION
+            </span>
+          </div>
+          <div className="grid grid-cols-3 gap-2 font-mono-num">
+            <div className="rounded border border-[#1e2433] bg-[#151821] p-2">
+              <div className="text-[10px] text-slate-500">TARGET ZONE</div>
+              <div className="mt-0.5 text-xs font-semibold text-emerald-400">
+                {fmtZone(variant.levels.target_zone, variant.levels.target)}
+              </div>
+            </div>
+            <div className="rounded border border-[#1e2433] bg-[#151821] p-2">
+              <div className="text-[10px] text-slate-500">KEY SUPPORT</div>
+              <div className="mt-0.5 text-xs font-semibold text-sky-300">
+                {fmtZone(variant.levels.support_zone, variant.levels.support)}
+              </div>
+            </div>
+            <div className="rounded border border-red-500/25 bg-red-500/5 p-2">
+              <div className="text-[10px] text-red-400/80">INVALIDATION</div>
+              <div className="mt-0.5 text-xs font-semibold text-red-400">
+                {fmtPrice(variant.levels.invalidation)}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Wave 5 Exhaustion Scorecard (Shown prominently when in Wave 5) */}
+        {w5Card && (
+          <div
+            className={`rounded-lg border p-3 ${
+              w5Card.threshold_alert
+                ? 'border-red-500/40 bg-red-500/8'
+                : 'border-amber-500/30 bg-amber-500/6'
+            }`}
+          >
+            <div className="mb-2 flex items-center justify-between">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-100">
+                <ShieldAlert className="h-3.5 w-3.5 text-red-400" />
+                {w5Card.title}
+              </span>
+              <span className="font-mono-num text-xs font-bold text-red-300">
+                {w5Card.score}/{w5Card.total}
+              </span>
+            </div>
+            {w5Card.threshold_alert && (
+              <div className="mb-2 rounded border border-red-500/35 bg-red-500/15 px-2 py-1 text-[11px] font-semibold text-red-200">
+                {w5Card.threshold_alert}
+              </div>
+            )}
+            <ul className="space-y-1.5">
+              {w5Card.items.map((item) => (
+                <li key={item.label} className="flex items-start gap-2 text-[11px]">
+                  {item.passed ? (
+                    <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-400" />
+                  ) : (
+                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-600" />
+                  )}
+                  <div>
+                    <div className={item.passed ? 'text-red-200 font-medium' : 'text-slate-400'}>
+                      {item.label}
+                    </div>
+                    {item.detail && <div className="text-[10px] text-slate-500">{item.detail}</div>}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {/* Context-Aware Playbook Commentary (Echo Analysis Part 2) */}
+        {commentary && (
+          <div className="rounded-lg border border-[#252a38] bg-[#0f1117] p-3 space-y-2">
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-300">
+              <BookOpen className="h-3.5 w-3.5 text-amber-400" />
+              {commentary.phase_label}
+            </div>
+            <blockquote className="border-l-2 border-amber-400/60 pl-2.5 text-[11px] italic text-slate-300 leading-relaxed">
+              “{commentary.reminder}”
+            </blockquote>
+            {commentary.warning && (
+              <div className="rounded border border-amber-500/35 bg-amber-500/10 px-2.5 py-1.5 text-[11px] font-medium text-amber-200">
+                {commentary.warning}
+              </div>
+            )}
+            <ul className="space-y-1 text-[11px] text-slate-300 list-disc pl-4">
+              {commentary.action_plan.map((step) => (
+                <li key={step} className="leading-relaxed">
+                  {step}
+                </li>
+              ))}
+            </ul>
+            {commentary.failed_level_protocol && (
+              <div className="rounded border border-[#252a38] bg-[#151821] p-2 text-[11px] text-slate-400">
+                <span className="font-semibold text-red-400">Failed-Level Protocol: </span>
+                {commentary.failed_level_protocol}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Predetermined Rule Checks */}
+        <div className="rounded-lg border border-[#252a38] bg-[#0f1117] p-3">
+          <div className="mb-2 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            <span>Predetermined Rule Checks</span>
+            <span className="font-mono-num text-slate-300">
+              {variant.rules.filter((r) => r.passed).length}/{variant.rules.length}
+            </span>
+          </div>
+          <ul className="space-y-2">
+            {variant.rules.map((r) => (
+              <li key={r.label} className="flex items-start gap-2 text-xs">
+                {r.passed ? (
+                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                ) : (
+                  <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-400" />
+                )}
+                <div className="min-w-0">
+                  <div className="text-slate-200 leading-snug">{r.label}</div>
+                  {r.detail && (
+                    <div className="font-mono-num text-[10px] text-slate-500 mt-0.5 break-words">
+                      {r.detail}
+                    </div>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Entry Reaction Scorecard (Package 1) */}
+        {activePackage === 'pkg1_elliott_wave' && entryCard && (
+          <div className="rounded-lg border border-[#252a38] bg-[#0f1117] p-3">
+            <div className="mb-1.5 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              <span>{entryCard.title}</span>
+              <span className="font-mono-num text-emerald-300">
+                {entryCard.score}/{entryCard.total}
+              </span>
+            </div>
+            {entryCard.threshold_alert && (
+              <div className="mb-2 rounded border border-[#252a38] bg-[#151821] px-2 py-1 text-[11px] text-slate-300">
+                {entryCard.threshold_alert}
+              </div>
+            )}
+            <ul className="space-y-1.5">
+              {entryCard.items.map((item) => (
+                <li key={item.label} className="flex items-start gap-2 text-[11px]">
+                  {item.passed ? (
+                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                  ) : (
+                    <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-600" />
+                  )}
+                  <div>
+                    <div className={item.passed ? 'text-slate-200' : 'text-slate-400'}>
+                      {item.label}
+                    </div>
+                    {item.detail && <div className="text-[10px] text-slate-500">{item.detail}</div>}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {/* A+ High-Conviction Setup Criteria (Package 1) */}
+        {activePackage === 'pkg1_elliott_wave' && aPlusCard && (
+          <div className="rounded-lg border border-[#252a38] bg-[#0f1117] p-3">
+            <div className="mb-2 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              <span className="inline-flex items-center gap-1.5">
+                <Sparkles className="h-3.5 w-3.5 text-emerald-400" />
+                {aPlusCard.title}
+              </span>
+              <span className="font-mono-num text-slate-200">
+                {aPlusCard.score}/{aPlusCard.total}
+              </span>
+            </div>
+            <ul className="space-y-1.5">
+              {aPlusCard.items.map((item) => (
+                <li key={item.label} className="flex items-start gap-2 text-[11px]">
+                  {item.passed ? (
+                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                  ) : (
+                    <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-600" />
+                  )}
+                  <span className={item.passed ? 'text-slate-200' : 'text-slate-400'}>
+                    {item.label}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {/* 4-Category Pre-Buy Checklist (Echo Analysis Part 2) */}
+        {variant.pre_buy_checklist.length > 0 && (
+          <div className="rounded-lg border border-[#252a38] bg-[#0f1117]">
+            <button
+              type="button"
+              onClick={() => setChecklistOpen((o) => !o)}
+              className="flex w-full items-center justify-between px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-300 hover:text-white cursor-pointer"
+            >
+              <span>4-Category Pre-Buy Checklist</span>
+              {checklistOpen ? (
+                <ChevronDown className="h-3.5 w-3.5" />
+              ) : (
+                <ChevronRight className="h-3.5 w-3.5" />
+              )}
+            </button>
+            {checklistOpen && (
+              <div className="border-t border-[#252a38] px-3 py-2.5 space-y-3">
+                {variant.pre_buy_checklist.map((cat) => (
+                  <div key={cat.category} className="space-y-1">
+                    <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                      {cat.category}
+                    </div>
+                    {cat.items.map((item) => (
+                      <div key={item.label} className="flex items-start gap-2 text-[11px]">
+                        {item.passed ? (
+                          <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                        ) : (
+                          <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-600" />
+                        )}
+                        <span className={item.passed ? 'text-slate-200' : 'text-slate-400'}>
+                          {item.label}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Key Metrics Snapshot */}
+        <div className="rounded-lg border border-[#252a38] bg-[#0f1117] p-3">
+          <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            Telemetry &amp; Hierarchy
+          </div>
+          <div className="grid grid-cols-2 gap-2 font-mono-num text-[11px]">
+            {activePackage === 'pkg1_elliott_wave' ? (
+              <>
+                <MetricTile label="RSI (14)" value={String(variant.metrics.rsi_14 ?? '—')} />
+                <MetricTile
+                  label="Confluence"
+                  value={`${String(variant.metrics.confluence_count ?? 0)} stacked`}
+                />
+                <MetricTile
+                  label="200 WMA"
+                  value={fmtPrice(variant.metrics.ma_200_w as number | null)}
+                />
+                <MetricTile
+                  label="200 DMA"
+                  value={fmtPrice(variant.metrics.ma_200_d as number | null)}
+                />
+                <MetricTile
+                  label="50 DMA"
+                  value={fmtPrice(variant.metrics.ma_50_d as number | null)}
+                />
+                <MetricTile
+                  label="Touches"
+                  value={`${String(variant.metrics.touch_count ?? 0)} prior`}
+                />
+              </>
+            ) : (
+              <>
+                <MetricTile
+                  label="Mansfield RS"
+                  value={String(variant.metrics.mansfield_rs ?? '—')}
+                />
+                <MetricTile
+                  label="Watchlist Rank"
+                  value={`#${String(variant.metrics.rs_rank ?? '—')} / ${String(
+                    variant.metrics.rs_rank_total ?? '—',
+                  )}`}
+                />
+                <MetricTile
+                  label="52W High Dist"
+                  value={`${String(variant.metrics.dist_52w_high_pct ?? '—')}%`}
+                />
+                <MetricTile
+                  label="3M vs SPY"
+                  value={
+                    variant.metrics.alpha_3m !== null && variant.metrics.alpha_3m !== undefined
+                      ? `${Number(variant.metrics.alpha_3m) >= 0 ? '+' : ''}${String(
+                          variant.metrics.alpha_3m,
+                        )}%`
+                      : '—'
+                  }
+                />
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </aside>
+  );
+}
+
+function MetricTile({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded border border-[#1e2433] bg-[#151821] px-2.5 py-1.5">
+      <div className="text-[10px] text-slate-500">{label}</div>
+      <div className="text-xs font-medium text-slate-200 mt-0.5">{value}</div>
+    </div>
+  );
+}

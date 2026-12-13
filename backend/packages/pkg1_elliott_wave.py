@@ -1,0 +1,1490 @@
+"""Package 1 — Enhanced Elliott Wave & Trend Structure (Echo Analysis Specification).
+
+Implements:
+- Strictly wick-to-wick ZigZag pivot engine across Tight / Medium / Wide sensitivities
+- Log-scale Fibonacci math on Weekly/Monthly (and any >100% swing); linear on smaller Daily swings
+- Strict separation of 2-point Retracement (W2, W4, corrections) vs 3-point Extension (W3, W5, Wave C)
+- Hard Elliott Wave impulse rules (W2 close invalidation, W3 never shortest, W4 overlap toggle)
+- Dual-method Wave 5 Target Confluence (Method A 2.618 from W2 + Method B 0.618-1.0 from W4)
+- Support Hierarchy (50/200 Daily/Weekly/Monthly MAs, MA flips, touch count, Fib+Fib stacking)
+- Correction Classifier (Zigzag, Regular/Expanded/Running Flat, Triangle, Complex W-X-Y, Alternation)
+- Entry Reaction Scorecard, A+ High-Conviction Setup Detector, Wave 5 Exhaustion Scorecard (>=3/5 alert)
+- Context-aware Echo Analysis playbook commentary & 4-category Pre-Buy Checklist
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+from typing import Any
+
+import numpy as np
+import pandas as pd
+
+from backend.packages.base import (
+    CommentaryBlock,
+    Levels,
+    PackageResult,
+    PreBuyCategory,
+    RuleCheck,
+    Scorecard,
+    StatusType,
+)
+from backend.resample import compute_atr, compute_ema, compute_macd, compute_rsi, compute_sma
+
+
+@dataclass(frozen=True)
+class Pivot:
+    idx: int
+    date: str
+    price: float
+    kind: str  # "low" or "high"
+
+
+# ---------------------------------------------------------------------------
+# 1.1 Charting & Fibonacci Math (Wick-to-Wick, Log vs Linear, 2-pt vs 3-pt)
+# ---------------------------------------------------------------------------
+
+def should_use_log_scale(timeframe: str, low_price: float, high_price: float) -> bool:
+    """Use logarithmic scale on Weekly/Monthly charts or any swing > 100%."""
+    if timeframe.lower() in ("weekly", "monthly"):
+        return True
+    return bool(low_price > 0 and high_price / low_price - 1.0 > 1.0)
+
+
+def fib_retracement(start_price: float, end_price: float, ratio: float, use_log: bool) -> float:
+    """2-point Fibonacci Retracement tool (strictly for pullbacks: W2, W4, post-impulse)."""
+    if use_log and start_price > 0 and end_price > 0:
+        log_s = math.log(start_price)
+        log_e = math.log(end_price)
+        return float(math.exp(log_e - ratio * (log_e - log_s)))
+    return float(end_price - ratio * (end_price - start_price))
+
+
+def fib_extension(p1: float, p2: float, p3: float, ratio: float, use_log: bool) -> float:
+    """3-point Trend-Based Fibonacci Extension (strictly for forward targets: W3, W5, Wave C)."""
+    if use_log and p1 > 0 and p2 > 0 and p3 > 0:
+        return float(p3 * math.exp(ratio * (math.log(p2) - math.log(p1))))
+    return float(p3 + ratio * (p2 - p1))
+
+
+def fib_retrace_ratio(start_price: float, end_price: float, test_price: float, use_log: bool) -> float:
+    """Calculate how far test_price retraced the move from start_price -> end_price."""
+    if use_log and start_price > 0 and end_price > 0 and test_price > 0:
+        denom = math.log(end_price) - math.log(start_price)
+        if abs(denom) < 1e-9:
+            return 0.0
+        return float((math.log(end_price) - math.log(test_price)) / denom)
+    denom = end_price - start_price
+    if abs(denom) < 1e-9:
+        return 0.0
+    return float((end_price - test_price) / denom)
+
+
+def wave_magnitude(p1: float, p2: float, use_log: bool) -> float:
+    """Measure wave length in log space (when log scale) or absolute price."""
+    if use_log and p1 > 0 and p2 > 0:
+        return abs(math.log(p2) - math.log(p1))
+    return abs(p2 - p1)
+
+
+def detect_zigzag_pivots(
+    df: pd.DataFrame,
+    sensitivity: str = "medium",
+    timeframe: str = "daily",
+) -> list[Pivot]:
+    """Strictly wick-to-wick (High/Low) ZigZag pivot detector."""
+    if len(df) < 15:
+        return []
+
+    highs = df["high"].to_numpy(dtype=float)
+    lows = df["low"].to_numpy(dtype=float)
+    closes = df["close"].to_numpy(dtype=float)
+    dates = [idx.strftime("%Y-%m-%d") for idx in df.index]
+
+    atr = compute_atr(df, 14)
+    atr_pct = float((atr / df["close"]).dropna().tail(60).median()) if not atr.dropna().empty else 0.03
+
+    if timeframe == "weekly":
+        base_map = {"tight": (0.11, 1.8), "medium": (0.18, 2.8), "wide": (0.28, 4.2)}
+    else:
+        base_map = {"tight": (0.07, 2.2), "medium": (0.13, 3.6), "wide": (0.22, 5.4)}
+    min_pct, atr_mult = base_map.get(sensitivity, base_map["medium"])
+    threshold = min(0.45, max(min_pct, atr_pct * atr_mult))
+
+    pivots: list[Pivot] = []
+    trend = 0  # 1 = up seeking high, -1 = down seeking low
+    extreme_idx = 0
+    extreme_high = highs[0]
+    extreme_low = lows[0]
+    extreme_high_idx = 0
+    extreme_low_idx = 0
+
+    for i in range(1, len(df)):
+        h = highs[i]
+        lo = lows[i]
+        if trend == 0:
+            if h > extreme_high:
+                extreme_high = h
+                extreme_high_idx = i
+            if lo < extreme_low:
+                extreme_low = lo
+                extreme_low_idx = i
+            up_move = (h / extreme_low - 1.0) if extreme_low > 0 else 0.0
+            down_move = (1.0 - lo / extreme_high) if extreme_high > 0 else 0.0
+            if up_move >= threshold and up_move >= down_move:
+                pivots.append(Pivot(extreme_low_idx, dates[extreme_low_idx], float(extreme_low), "low"))
+                trend = 1
+                extreme_idx = i
+                extreme_high = h
+            elif down_move >= threshold:
+                pivots.append(Pivot(extreme_high_idx, dates[extreme_high_idx], float(extreme_high), "high"))
+                trend = -1
+                extreme_idx = i
+                extreme_low = lo
+        elif trend == 1:
+            if h >= extreme_high:
+                extreme_high = h
+                extreme_idx = i
+            elif extreme_high > 0 and (1.0 - lo / extreme_high) >= threshold:
+                pivots.append(Pivot(extreme_idx, dates[extreme_idx], float(extreme_high), "high"))
+                trend = -1
+                extreme_idx = i
+                extreme_low = lo
+        else:
+            if lo <= extreme_low:
+                extreme_low = lo
+                extreme_idx = i
+            elif extreme_low > 0 and (h / extreme_low - 1.0) >= threshold:
+                pivots.append(Pivot(extreme_idx, dates[extreme_idx], float(extreme_low), "low"))
+                trend = 1
+                extreme_idx = i
+                extreme_high = h
+
+    # Append active right-edge extreme pivot if meaningful
+    if trend == 1 and (not pivots or pivots[-1].idx != extreme_idx):
+        pivots.append(Pivot(extreme_idx, dates[extreme_idx], float(extreme_high), "high"))
+    elif trend == -1 and (not pivots or pivots[-1].idx != extreme_idx):
+        pivots.append(Pivot(extreme_idx, dates[extreme_idx], float(extreme_low), "low"))
+
+    # If the last bar itself is further than last confirmed pivot in the opposite direction (>35% of threshold)
+    if pivots:
+        last = pivots[-1]
+        end_i = len(df) - 1
+        if end_i > last.idx:
+            if last.kind == "high" and lows[end_i] < last.price * (1.0 - threshold * 0.45):
+                sub_i = last.idx + int(np.argmin(lows[last.idx :]))
+                if sub_i > last.idx:
+                    pivots.append(Pivot(sub_i, dates[sub_i], float(lows[sub_i]), "low"))
+            elif last.kind == "low" and highs[end_i] > last.price * (1.0 + threshold * 0.45):
+                sub_i = last.idx + int(np.argmax(highs[last.idx :]))
+                if sub_i > last.idx:
+                    pivots.append(Pivot(sub_i, dates[sub_i], float(highs[sub_i]), "high"))
+    elif len(df) >= 2:
+        min_i = int(np.argmin(lows))
+        max_i = int(np.argmax(highs))
+        if min_i < max_i:
+            pivots = [
+                Pivot(min_i, dates[min_i], float(lows[min_i]), "low"),
+                Pivot(max_i, dates[max_i], float(highs[max_i]), "high"),
+            ]
+        else:
+            pivots = [
+                Pivot(max_i, dates[max_i], float(highs[max_i]), "high"),
+                Pivot(min_i, dates[min_i], float(lows[min_i]), "low"),
+            ]
+
+    # Ensure strictly alternating pivot kinds
+    cleaned: list[Pivot] = []
+    for p in pivots:
+        if not cleaned:
+            cleaned.append(p)
+        elif cleaned[-1].kind == p.kind:
+            if (p.kind == "high" and p.price >= cleaned[-1].price) or (
+                p.kind == "low" and p.price <= cleaned[-1].price
+            ):
+                cleaned[-1] = p
+        else:
+            cleaned.append(p)
+    _ = closes
+    return cleaned
+
+
+# ---------------------------------------------------------------------------
+# 1.3 Support Hierarchy, MA Flips, Touch Count & Divergence Helpers
+# ---------------------------------------------------------------------------
+
+def _detect_rsi_bullish_divergence(
+    df: pd.DataFrame,
+    rsi: pd.Series,
+    lookback: int = 55,
+) -> tuple[bool, bool, str]:
+    """Return (has_bullish_div, is_oversold, detail) with strict invalidation if RSI breaks prior low."""
+    sub = df.tail(lookback)
+    sub_rsi = rsi.tail(lookback)
+    if len(sub) < 20:
+        return False, False, "Insufficient bars for RSI divergence"
+
+    lows = sub["low"].to_numpy(dtype=float)
+    rvals = sub_rsi.to_numpy(dtype=float)
+    mid = len(lows) // 2
+
+    first_i = int(np.argmin(lows[:mid]))
+    second_i = mid + int(np.argmin(lows[mid:]))
+    latest_rsi = float(rvals[-1])
+    min_recent_rsi = float(np.min(rvals[-10:]))
+    oversold = min_recent_rsi <= 35.0 or latest_rsi <= 38.0
+
+    # Strict invalidation: if price breaks below second_i low AND RSI also breaks below its low
+    if lows[-1] < lows[second_i] and rvals[-1] < rvals[second_i]:
+        return False, oversold, "Divergence invalidated (price and RSI both broke prior lows)"
+
+    price_lower_low = lows[second_i] <= lows[first_i] * 1.015
+    rsi_higher_low = rvals[second_i] > rvals[first_i] + 2.0
+    if price_lower_low and rsi_higher_low and rvals[first_i] <= 42.0:
+        return (
+            True,
+            oversold,
+            f"Bullish RSI div: low {lows[first_i]:.2f}->{lows[second_i]:.2f} while RSI rose {rvals[first_i]:.1f}->{rvals[second_i]:.1f}",
+        )
+    return False, oversold, f"Latest RSI(14)={latest_rsi:.1f} (recent low {min_recent_rsi:.1f})"
+
+
+def _detect_rsi_bearish_divergence(
+    df: pd.DataFrame,
+    rsi: pd.Series,
+    w3_idx: int,
+    w5_idx: int,
+) -> tuple[bool, str]:
+    """Check if Wave 5 price exceeded Wave 3 while RSI made a lower high."""
+    if w3_idx < 0 or w5_idx <= w3_idx or w5_idx >= len(df):
+        return False, "No Wave 3->5 swing pair to compare"
+    w3_win = slice(max(0, w3_idx - 3), min(len(df), w3_idx + 4))
+    w5_win = slice(max(0, w5_idx - 3), min(len(df), w5_idx + 4))
+    w3_rsi = float(rsi.iloc[w3_win].max())
+    w5_rsi = float(rsi.iloc[w5_win].max())
+    w3_h = float(df["high"].iloc[w3_idx])
+    w5_h = float(df["high"].iloc[w5_idx])
+    if w5_h >= w3_h and w5_rsi < w3_rsi - 2.0:
+        return True, f"Price {w3_h:.2f}->{w5_h:.2f} while RSI fell {w3_rsi:.1f}->{w5_rsi:.1f}"
+    return False, f"W3 RSI {w3_rsi:.1f} vs W5 RSI {w5_rsi:.1f}"
+
+
+def _detect_bullish_candle(df: pd.DataFrame) -> tuple[bool, str]:
+    """Detect Hammer (long lower wick) or Bullish Engulfing in the last 3 candles."""
+    tail = df.tail(4)
+    if len(tail) < 2:
+        return False, "Insufficient bars"
+    for i in range(1, len(tail)):
+        o, h, lo, c = (
+            float(tail["open"].iloc[i]),
+            float(tail["high"].iloc[i]),
+            float(tail["low"].iloc[i]),
+            float(tail["close"].iloc[i]),
+        )
+        po, pc = float(tail["open"].iloc[i - 1]), float(tail["close"].iloc[i - 1])
+        rng = max(h - lo, 1e-9)
+        body = abs(c - o)
+        lower_wick = min(o, c) - lo
+        upper_wick = h - max(o, c)
+        if lower_wick >= max(body * 1.8, rng * 0.48) and upper_wick <= rng * 0.30 and c >= lo + rng * 0.55:
+            return True, "Hammer rejection wick at support"
+        if pc < po and c > o and o <= pc * 1.01 and c >= po * 0.995:
+            return True, "Bullish engulfing close"
+        if i == len(tail) - 1 and c > o and (c - o) / rng >= 0.58 and c > pc * 1.015:
+            return True, "Strong bullish expansion close"
+    return False, "No hammer or bullish engulfing confirmation yet"
+
+
+def _detect_volume_signature(df: pd.DataFrame) -> tuple[bool, str]:
+    """Detect (a) selling dry-up + bounce expansion OR (b) capitulation climax spike + bounce."""
+    if len(df) < 30:
+        return False, "Insufficient volume history"
+    vol = df["volume"].to_numpy(dtype=float)
+    close = df["close"].to_numpy(dtype=float)
+    avg20 = float(np.mean(vol[-30:-5])) if np.mean(vol[-30:-5]) > 0 else 1.0
+    pullback_vol = float(np.mean(vol[-18:-4]))
+    recent_vol = float(np.max(vol[-4:]))
+    climax_vol = float(np.max(vol[-10:-1]))
+    bouncing = close[-1] > float(np.min(close[-7:-1])) * 1.015
+
+    dry_up_then_expand = pullback_vol < avg20 * 0.92 and recent_vol > avg20 * 1.25 and bouncing
+    capitulation_bounce = climax_vol > avg20 * 1.85 and bouncing
+    if dry_up_then_expand:
+        return True, f"Volume dried up ({pullback_vol/avg20:.2f}x) then expanded ({recent_vol/avg20:.2f}x) on bounce"
+    if capitulation_bounce:
+        return True, f"Capitulation climax spike ({climax_vol/avg20:.2f}x avg) followed by bounce"
+    return False, f"Recent vol {recent_vol/avg20:.2f}x vs 20-bar avg"
+
+
+def _detect_ma_flip_or_reclaim(
+    df: pd.DataFrame,
+    ma_hierarchy: dict[str, float | None],
+) -> tuple[bool, bool, str, list[tuple[str, float, float]]]:
+    """Check MA hierarchy proximity, Resistance-to-Support flip, or MA failure."""
+    close = float(df["close"].iloc[-1])
+    vol = df["volume"].to_numpy(dtype=float)
+    avg_vol = float(np.mean(vol[-25:-1])) if len(vol) >= 26 else max(float(np.mean(vol)), 1.0)
+    last_vol = float(vol[-1]) if len(vol) else 0.0
+
+    # Weighted hierarchy: longer period carries higher weight (200 WMA >> 200 DMA >> 50 DMA)
+    weighted_mas: list[tuple[str, float | None, float]] = [
+        ("200 MMA", ma_hierarchy.get("sma_200_m"), 5.0),
+        ("200 WMA", ma_hierarchy.get("sma_200_w"), 4.5),
+        ("50 MMA", ma_hierarchy.get("sma_50_m"), 3.5),
+        ("200 DMA", ma_hierarchy.get("sma_200_d"), 3.0),
+        ("50 WMA", ma_hierarchy.get("sma_50_w"), 2.5),
+        ("50 DMA", ma_hierarchy.get("sma_50_d"), 1.5),
+    ]
+
+    near_supports: list[tuple[str, float, float]] = []
+    reclaimed = False
+    ma_failed = False
+    notes: list[str] = []
+
+    sma50 = compute_sma(df["close"], 50)
+    sma200 = compute_sma(df["close"], 200)
+
+    for label, val, weight in weighted_mas:
+        if val is None or val <= 0:
+            continue
+        dist = (close - val) / val
+        if -0.04 <= dist <= 0.08:
+            near_supports.append((label, val, weight))
+        if -0.06 <= dist < -0.015 and last_vol > avg_vol * 1.25:
+            ma_failed = True
+            notes.append(f"Decisive close below {label} (${val:.2f}) on {last_vol/avg_vol:.1f}x vol")
+
+    # Check break & low-volume retest flip on 50 or 200 period MA of current timeframe
+    for ma_label, ma_series in (("200 MA", sma200), ("50 MA", sma50)):
+        if ma_series.dropna().empty or len(df) < 25:
+            continue
+        ma_tail = ma_series.tail(25).to_numpy(dtype=float)
+        c_tail = df["close"].tail(25).to_numpy(dtype=float)
+        l_tail = df["low"].tail(25).to_numpy(dtype=float)
+        v_tail = df["volume"].tail(25).to_numpy(dtype=float)
+        if np.isnan(ma_tail[-1]):
+            continue
+        broke_above = any(c_tail[k] > ma_tail[k] and c_tail[k - 1] <= ma_tail[k - 1] for k in range(1, 18) if not np.isnan(ma_tail[k]))
+        retested = any(abs(l_tail[k] - ma_tail[k]) / ma_tail[k] <= 0.03 and v_tail[k] <= avg_vol * 0.95 for k in range(12, 24) if not np.isnan(ma_tail[k]))
+        holding = c_tail[-1] >= ma_tail[-1] * 0.995
+        if broke_above and retested and holding:
+            reclaimed = True
+            notes.append(f"Resistance-to-support flip & low-vol retest holding {ma_label} (${ma_tail[-1]:.2f})")
+        elif holding and c_tail[-1] > ma_tail[-1] and any(c_tail[k] < ma_tail[k] for k in range(max(0, len(c_tail) - 10), len(c_tail) - 1) if not np.isnan(ma_tail[k])):
+            reclaimed = True
+            notes.append(f"Reclaimed {ma_label} (${ma_tail[-1]:.2f})")
+
+    if not reclaimed and near_supports and not ma_failed:
+        top_label, top_val, _ = near_supports[0]
+        if close >= top_val * 0.99:
+            reclaimed = True
+            notes.append(f"Holding above {top_label} (${top_val:.2f})")
+
+    detail = "; ".join(notes) if notes else (
+        f"Nearest major MA: {near_supports[0][0]} (${near_supports[0][1]:.2f})"
+        if near_supports
+        else "Price away from major 50/200 MA cluster"
+    )
+    return reclaimed, ma_failed, detail, near_supports
+
+
+def _count_structural_touches(pivots: list[Pivot], level: float, band_pct: float = 0.035) -> int:
+    """Count prior structural swing highs/lows that respected a price band."""
+    if level <= 0:
+        return 0
+    return sum(1 for p in pivots if abs(p.price - level) / level <= band_pct)
+
+
+# ---------------------------------------------------------------------------
+# 1.4 Correction Classifier & Part 2 Context-Aware Commentary
+# ---------------------------------------------------------------------------
+
+def _classify_abc_correction(
+    a_start: float,
+    a_end: float,
+    b_end: float,
+    c_price: float,
+    use_log: bool,
+    prior_pivots: list[Pivot],
+) -> tuple[str, list[float], str]:
+    """Classify Zigzag, Regular/Expanded/Running Flat, Triangle, or Complex W-X-Y."""
+    b_retrace = fib_retrace_ratio(a_start, a_end, b_end, use_log)
+    c_ext_100 = fib_extension(a_start, a_end, b_end, 1.0, use_log)
+    c_ext_1618 = fib_extension(a_start, a_end, b_end, 1.618, use_log)
+
+    # Check Triangle (5 contracting swings near the end)
+    if len(prior_pivots) >= 6:
+        last5 = prior_pivots[-5:]
+        ranges = [abs(last5[i + 1].price - last5[i].price) for i in range(4)]
+        if ranges[0] > ranges[1] > ranges[2] and ranges[3] < ranges[1]:
+            thrust = abs(last5[1].price - last5[0].price)
+            return (
+                "Triangle (3-3-3-3-3)",
+                [round(min(c_price + thrust * 0.85, c_price + thrust), 2), round(c_price + thrust, 2)],
+                f"Contracting A-E triangle detected; projected A-B thrust target ~${c_price + thrust:.2f}",
+            )
+
+    if b_retrace > 1.05:
+        if c_price < a_end * 0.99:
+            return (
+                "Expanded Flat (3-3-5)",
+                [round(min(c_ext_1618, c_ext_100), 2), round(max(c_ext_1618, c_ext_100), 2)],
+                f"Wave B exceeded A start ({b_retrace*100:.0f}%); C targeting 1.618 ext (${c_ext_1618:.2f})",
+            )
+        return (
+            "Running Flat (3-3-5) — Rare, verify count",
+            [round(min(a_end, c_ext_100), 2), round(max(a_end, c_ext_100), 2)],
+            f"Wave B broke past A start ({b_retrace*100:.0f}%) while C held above A low — Rare, verify count",
+        )
+    if b_retrace >= 0.85:
+        return (
+            "Regular Flat (3-3-5)",
+            [round(min(a_end, c_ext_100), 2), round(max(a_end, c_ext_100), 2)],
+            f"Wave B retraced {b_retrace*100:.0f}% of A; Regular Flat C target near A low (${a_end:.2f})",
+        )
+    return (
+        "Zigzag (5-3-5)",
+        [round(min(c_ext_1618, c_ext_100), 2), round(max(c_ext_1618, c_ext_100), 2)],
+        f"Wave B retraced {b_retrace*100:.0f}% of A (0.50-0.786 zone); C targets 1.0x (${c_ext_100:.2f}) / 1.618x (${c_ext_1618:.2f})",
+    )
+
+
+def _build_commentary(
+    wave_phase: str,
+    levels: Levels,
+    w5_exhaustion_triggered: bool = False,
+    wxy_alert: bool = False,
+) -> CommentaryBlock:
+    """Build Part 2 Context-Aware Echo Analysis Playbook Commentary."""
+    if wave_phase in ("wave_2", "wave_4", "wave_c", "complex_wxy"):
+        inv_txt = f"${levels.invalidation:.2f}" if levels.invalidation else "confluence cluster low"
+        warn = (
+            "Possible W-X-Y Complex Correction — avoid forcing a new Wave 1 until structure reclaims resistance."
+            if wxy_alert
+            else None
+        )
+        return CommentaryBlock(
+            phase_label="Pullback Zone Playbook (Wave 2 / Wave 4 / Wave C)",
+            reminder="The level tells you where to look. The reaction tells you whether to act. Do not buy the level blind, and never buy purely because RSI is under 30.",
+            warning=warn,
+            action_plan=[
+                "Starter: Take a small entry only after >= 2 Entry Reaction signs trigger (or on a high-confluence MA breakout).",
+                "Add Heavily: Scale in on the low-volume retest that bounces with returning volume, or upon reclaiming the 50 / 200 DMA.",
+                f"Stop Placement: Place stop below the full confluence cluster (invalidation close below {inv_txt}), never just under a single thin line.",
+            ],
+            failed_level_protocol="If a daily candle closes decisively below the zone/MA on heavy volume with no RSI divergence: cut the starter and walk away. Do NOT average down. Old support is now resistance; watch the next zone down (e.g. 0.886).",
+        )
+
+    if wave_phase == "wave_b":
+        return CommentaryBlock(
+            phase_label="Wave B Counter-Trend Playbook",
+            reminder="Never underestimate Wave B — it can look like a new uptrend while Wave C is still ahead.",
+            warning="Expanded Flat Trap Risk: Do not chase strength near or above the start of Wave A.",
+            action_plan=[
+                "Treat strictly as a short-term counter-trend bounce targeting 0.50 – 0.786 of Wave A.",
+                "Protect gains quickly and wait for a complete 3-wave A-B-C pullback into confluence before committing core size.",
+            ],
+            failed_level_protocol="A sharp rejection out of the 0.50–0.786 Wave A retracement confirms Wave C downward leg is underway.",
+        )
+
+    if wave_phase == "wave_5":
+        return CommentaryBlock(
+            phase_label="Late-Stage Wave 5 Playbook",
+            reminder="Most people buy Wave 5. Once Wave 5 ends, the entire 1–5 impulse gets corrected—not just Wave 5.",
+            warning=(
+                "Wave 5 Exhaustion Triggered (>= 3/5 warning signs) — Avoid Chasing."
+                if w5_exhaustion_triggered
+                else "Late-stage advance: prioritize risk management over fresh entries."
+            ),
+            action_plan=[
+                "Tighten trailing stops or scale out into the Method A (2.618 from W2) / Method B (0.618–1.0 from W4) Fib target confluence zone.",
+                "If breaking out of a Wave 4 triangle, take profit at the measured A–B thrust target.",
+                "Avoid buying the first bounce after a Wave 5 top — it is typically a Wave B bull trap.",
+            ],
+            failed_level_protocol="A heavy-volume close below the 9/21 EMA or Wave 5 rising-wedge trendline confirms impulse completion.",
+        )
+
+    return CommentaryBlock(
+        phase_label="Wave 3 Impulse Trend Playbook",
+        reminder="Wave 3 is the primary institutional expansion phase (typically targeting the 1.618 3-point extension).",
+        warning=None,
+        action_plan=[
+            "Hold core Wave 2 entries while price stays above the 21 EMA and Wave 1 breakout structure.",
+            "Watch for moderate stall at 1.272, primary profit/trim reaction at 1.618, and verify wave degree if price extends into 2.0–2.618.",
+            "Do not chase vertical extensions; wait for a shallow Wave 4 (0.382–0.50) pullback that stays above Wave 1 High.",
+        ],
+        failed_level_protocol="A close back below Wave 1 High shifts the count into a corrective structure rather than a clean Wave 3 impulse.",
+    )
+
+
+# ---------------------------------------------------------------------------
+# Single-Variant Evaluation Core
+# ---------------------------------------------------------------------------
+
+def _evaluate_variant(
+    df: pd.DataFrame,
+    timeframe: str,
+    sensitivity: str,
+    allow_diagonal_overlap: bool,
+    ma_hierarchy: dict[str, float | None],
+    mtf_bullish_div: bool,
+) -> dict[str, Any]:
+    """Run full enhanced Package 1 analysis for one (sensitivity, allow_diagonal_overlap) pair."""
+    pivots = detect_zigzag_pivots(df, sensitivity=sensitivity, timeframe=timeframe)
+    close = float(df["close"].iloc[-1])
+    rsi = compute_rsi(df["close"], 14)
+    macd_line, macd_sig, _ = compute_macd(df["close"])
+    ema9 = compute_ema(df["close"], 9)
+    ema21 = compute_ema(df["close"], 21)
+    ema50 = compute_ema(df["close"], 50)
+    ema200 = compute_ema(df["close"], 200)
+
+    last_ema9 = float(ema9.iloc[-1])
+    last_ema21 = float(ema21.iloc[-1])
+    macd_bullish_cross = bool(
+        len(macd_line) >= 5
+        and macd_line.iloc[-1] > macd_sig.iloc[-1]
+        and any(macd_line.iloc[-k] <= macd_sig.iloc[-k] for k in range(2, 6))
+    ) or bool(macd_line.iloc[-1] > macd_sig.iloc[-1] and macd_line.iloc[-1] > macd_line.iloc[-2])
+
+    # Default swing scale determination
+    recent_low = float(df["low"].tail(180).min())
+    recent_high = float(df["high"].tail(180).max())
+    use_log = should_use_log_scale(timeframe, recent_low, recent_high)
+    scale_mode = "log" if use_log else "linear"
+
+    # Identify Wave Structure from trailing pivots
+    labeled_pivots: list[tuple[Pivot, str]] = []
+    wave_phase = "wave_3"
+    correction_type: str | None = None
+    alternation_note: str | None = None
+    wxy_alert = False
+    deep_w2_warning = False
+    extended_w3_note = False
+
+    w1_start: Pivot | None = None
+    w1_top: Pivot | None = None
+    w2_low: Pivot | None = None
+    w3_top: Pivot | None = None
+    w4_low: Pivot | None = None
+    w5_top: Pivot | None = None
+
+    # Search trailing pivots for best bullish impulse or active correction anchor
+    best_wave_count = 0
+    if len(pivots) >= 6:
+        tail6 = pivots[-6:]
+        # Case 1: Bullish 0-1-2-3-4-5 (or early bounce off Wave 4 -> wave_4)
+        if (
+            tail6[0].kind == "low"
+            and tail6[1].price > tail6[0].price
+            and tail6[2].price > tail6[0].price * 0.98
+            and tail6[3].price > tail6[1].price
+            and tail6[4].price > tail6[2].price
+        ):
+            if tail6[5].price >= tail6[3].price * 0.96:
+                w1_start, w1_top, w2_low, w3_top, w4_low, w5_top = tail6
+                best_wave_count = 5
+            else:
+                # Active bounce off Wave 4 low before clearing Wave 3 high
+                w1_start, w1_top, w2_low, w3_top, w4_low = tail6[:5]
+                best_wave_count = 4
+                labeled_pivots = [
+                    (w1_start, "0"), (w1_top, "1"), (w2_low, "2"), (w3_top, "3"), (w4_low, "4"),
+                ]
+        # Case 2: Wave 1 followed by 3-wave A-B-C Wave 2 pullback + right-edge bounce (0-1-A-B-2(C)-bounce)
+        elif (
+            tail6[0].kind == "low"
+            and tail6[1].price > tail6[0].price
+            and tail6[2].price < tail6[1].price
+            and tail6[3].price > tail6[2].price
+            and tail6[3].price <= tail6[1].price * 1.05
+            and tail6[4].price < tail6[3].price
+            and tail6[4].price > tail6[0].price * 0.97
+            and tail6[5].price > tail6[4].price
+        ):
+            w1_start = tail6[0]
+            w1_top = tail6[1]
+            w2_low = tail6[4]
+            best_wave_count = 2
+            labeled_pivots = [
+                (w1_start, "0"),
+                (w1_top, "1"),
+                (tail6[2], "A"),
+                (tail6[3], "B"),
+                (tail6[4], "2 (C)"),
+            ]
+
+    if best_wave_count == 0 and len(pivots) >= 5:
+        tail5 = pivots[-5:]
+        if (
+            tail5[0].kind == "low"
+            and tail5[1].price > tail5[0].price
+            and tail5[2].price > tail5[0].price * 0.98
+            and tail5[3].price > tail5[1].price
+            and tail5[4].price > tail5[2].price
+        ):
+            w1_start, w1_top, w2_low, w3_top, w4_low = tail5
+            best_wave_count = 4
+        elif (
+            tail5[0].kind == "low"
+            and tail5[1].price > tail5[0].price
+            and tail5[2].price < tail5[1].price
+            and tail5[3].price > tail5[2].price
+            and tail5[3].price <= tail5[1].price * 1.05
+            and tail5[4].price < tail5[3].price
+            and tail5[4].price > tail5[0].price * 0.97
+        ):
+            w1_start = tail5[0]
+            w1_top = tail5[1]
+            w2_low = tail5[4]
+            best_wave_count = 2
+            labeled_pivots = [
+                (w1_start, "0"),
+                (w1_top, "1"),
+                (tail5[2], "A"),
+                (tail5[3], "B"),
+                (tail5[4], "2 (C)"),
+            ]
+
+    if best_wave_count == 0 and len(pivots) >= 4:
+        tail4 = pivots[-4:]
+        # Bullish 0-1-2-3 OR active bounce off Wave 2 low (0-1-2-bounce)
+        if (
+            tail4[0].kind == "low"
+            and tail4[1].price > tail4[0].price
+            and tail4[2].price > tail4[0].price * 0.98
+            and tail4[3].price > tail4[2].price
+        ):
+            if tail4[3].price >= tail4[1].price * 0.96:
+                w1_start, w1_top, w2_low, w3_top = tail4
+                best_wave_count = 3
+            else:
+                w1_start, w1_top, w2_low = tail4[:3]
+                best_wave_count = 2
+                labeled_pivots = [(w1_start, "0"), (w1_top, "1"), (w2_low, "2")]
+        # Bearish A-B-C correction (High -> Low -> High -> Low)
+        elif (
+            tail4[0].kind == "high"
+            and tail4[1].price < tail4[0].price
+            and tail4[2].price > tail4[1].price
+            and tail4[3].price < tail4[2].price
+        ):
+            if len(pivots) >= 5 and pivots[-5].kind == "low" and pivots[-5].price < tail4[3].price * 1.03:
+                w1_start = pivots[-5]
+                w1_top = tail4[0]
+                w2_low = tail4[3]
+                best_wave_count = 2
+                labeled_pivots = [
+                    (w1_start, "0"),
+                    (w1_top, "1"),
+                    (tail4[1], "A"),
+                    (tail4[2], "B"),
+                    (tail4[3], "2 (C)"),
+                ]
+            else:
+                best_wave_count = -3  # Pure A-B-C Wave C
+                labeled_pivots = [
+                    (tail4[0], "0"),
+                    (tail4[1], "A"),
+                    (tail4[2], "B"),
+                    (tail4[3], "C"),
+                ]
+
+    if best_wave_count == 0 and len(pivots) >= 3:
+        tail3 = pivots[-3:]
+        if tail3[0].kind == "low" and tail3[1].price > tail3[0].price and tail3[2].price > tail3[0].price * 0.97:
+            w1_start, w1_top, w2_low = tail3
+            best_wave_count = 2
+        elif tail3[0].kind == "high" and tail3[1].price < tail3[0].price and tail3[2].price > tail3[1].price:
+            best_wave_count = -2  # True Wave B counter-trend bounce after Wave A
+            labeled_pivots = [(tail3[0], "0"), (tail3[1], "A"), (tail3[2], "B")]
+
+    if best_wave_count == 0 and len(pivots) >= 2:
+        tail2 = pivots[-2:]
+        if tail2[0].kind == "low" and tail2[1].price > tail2[0].price:
+            w1_start, w1_top = tail2
+            best_wave_count = 1
+            labeled_pivots = [(w1_start, "0"), (w1_top, "1")]
+        else:
+            best_wave_count = -1
+            labeled_pivots = [(tail2[0], "0"), (tail2[1], "A")]
+
+    # Assign labels for impulse counts if not already set
+    if not labeled_pivots:
+        if best_wave_count == 5 and all([w1_start, w1_top, w2_low, w3_top, w4_low, w5_top]):
+            labeled_pivots = [
+                (w1_start, "0"), (w1_top, "1"), (w2_low, "2"),
+                (w3_top, "3"), (w4_low, "4"), (w5_top, "5"),
+            ]
+        elif best_wave_count == 4 and all([w1_start, w1_top, w2_low, w3_top, w4_low]):
+            labeled_pivots = [
+                (w1_start, "0"), (w1_top, "1"), (w2_low, "2"), (w3_top, "3"), (w4_low, "4"),
+            ]
+        elif best_wave_count == 3 and all([w1_start, w1_top, w2_low, w3_top]):
+            labeled_pivots = [
+                (w1_start, "0"), (w1_top, "1"), (w2_low, "2"), (w3_top, "3"),
+            ]
+        elif best_wave_count == 2 and all([w1_start, w1_top, w2_low]):
+            labeled_pivots = [(w1_start, "0"), (w1_top, "1"), (w2_low, "2")]
+
+    # Check if an older impulse is actually in a Wave 2 A-B-C pullback right now
+    if best_wave_count == 2 and w1_start and w1_top and w2_low:
+        use_log = should_use_log_scale(timeframe, w1_start.price, w1_top.price)
+        scale_mode = "log" if use_log else "linear"
+
+    # Hard Impulse Rules
+    w2_rule_ok = True
+    w2_rule_detail = "No active Wave 2 retracement to invalidate"
+    w3_rule_ok = True
+    w3_rule_detail = "Wave 3 length check pending impulse completion"
+    w4_rule_ok = True
+    w4_rule_detail = "Wave 4 overlap check pending Wave 4 formation"
+
+    if w1_start and w1_top and w2_low:
+        # Close-based invalidation rule: candle close below W1 start invalidates W2
+        w2_slice = df["close"].iloc[w1_top.idx :]
+        min_w2_close = float(w2_slice.min()) if not w2_slice.empty else w2_low.price
+        w2_retrace = fib_retrace_ratio(w1_start.price, w1_top.price, w2_low.price, use_log)
+        w2_rule_ok = min_w2_close >= w1_start.price
+        if w2_retrace >= 0.85 and w2_rule_ok:
+            deep_w2_warning = True
+            w2_rule_detail = f"Deep W2 ({w2_retrace*100:.1f}% retrace near 0.886) — Low Conviction / Weak Impulse"
+        else:
+            w2_rule_detail = f"W2 retrace {w2_retrace*100:.1f}% (min close ${min_w2_close:.2f} vs W1 start ${w1_start.price:.2f})"
+
+        # Alternation guideline
+        if w2_retrace >= 0.55:
+            alternation_note = "Alternation: Deep/sharp Wave 2 -> expect shallow/sideways Wave 4 (Flat or Triangle)."
+        else:
+            alternation_note = "Alternation: Shallow Wave 2 -> expect deeper/sharper Wave 4 pullback."
+
+    if w1_start and w1_top and w2_low and w3_top:
+        len1 = wave_magnitude(w1_start.price, w1_top.price, use_log)
+        len3 = wave_magnitude(w2_low.price, w3_top.price, use_log)
+        if w4_low and w5_top:
+            len5 = wave_magnitude(w4_low.price, w5_top.price, use_log)
+            w3_rule_ok = not (len3 < len1 and len3 < len5)
+            w3_rule_detail = f"Wave magnitudes ({scale_mode}): W1={len1:.2f}, W3={len3:.2f}, W5={len5:.2f}"
+        else:
+            w3_rule_ok = len3 >= len1 * 0.85
+            w3_ext_ratio = (len3 / len1) if len1 > 1e-9 else 0.0
+            if w3_ext_ratio >= 2.0:
+                extended_w3_note = True
+            w3_rule_detail = f"W3/W1 ratio = {w3_ext_ratio:.2f}x" + (" (Extended >2.0x — Verify wave degree)" if extended_w3_note else "")
+
+    if w1_top and w4_low:
+        w4_close_min = float(df["close"].iloc[w3_top.idx :].min()) if w3_top else w4_low.price
+        overlapped = w4_close_min < w1_top.price
+        if overlapped and allow_diagonal_overlap:
+            w4_rule_ok = True
+            w4_rule_detail = f"Diagonal overlap allowed (W4 close ${w4_close_min:.2f} vs W1 high ${w1_top.price:.2f})"
+        else:
+            w4_rule_ok = not overlapped
+            w4_rule_detail = (
+                f"W4 holding above W1 high (${w4_close_min:.2f} >= ${w1_top.price:.2f})"
+                if w4_rule_ok
+                else f"W4 closed below W1 high (${w4_close_min:.2f} < ${w1_top.price:.2f})"
+            )
+
+    # Determine active Wave Phase, Zones, Targets, Invalidation
+    zones: list[dict[str, Any]] = []
+    price_lines: list[dict[str, Any]] = []
+    levels = Levels()
+    fib_stacking = False
+    is_three_wave_pullback = False
+
+    if best_wave_count == 5 and w1_start and w1_top and w2_low and w3_top and w4_low and w5_top:
+        wave_phase = "wave_5"
+        # Wave 5 Dual-Method Target Confluence (1.2)
+        method_a = fib_extension(w1_start.price, w1_top.price, w2_low.price, 2.618, use_log)
+        method_b_lo = fib_extension(w1_start.price, w3_top.price, w4_low.price, 0.618, use_log)
+        method_b_hi = fib_extension(w1_start.price, w3_top.price, w4_low.price, 1.0, use_log)
+        method_b_ext = fib_extension(w1_start.price, w3_top.price, w4_low.price, 1.414, use_log)
+
+        # Highlight Confluence Zone when Method A and Method B land near each other
+        if method_b_lo * 0.88 <= method_a <= method_b_hi * 1.12:
+            fib_stacking = True
+            z_lo = round(min(method_a, method_b_lo), 2)
+            z_hi = round(max(method_a, method_b_hi), 2)
+            zones.append({
+                "label": f"W5 Dual-Method Confluence (${z_lo:.2f}–${z_hi:.2f})",
+                "low": z_lo,
+                "high": z_hi,
+                "color": "rgba(245, 158, 11, 0.18)",
+                "borderColor": "rgba(245, 158, 11, 0.65)",
+                "kind": "target",
+            })
+        else:
+            zones.append({
+                "label": "W5 Target (Method B 0.618–1.0)",
+                "low": round(min(method_b_lo, method_b_hi), 2),
+                "high": round(max(method_b_lo, method_b_hi), 2),
+                "color": "rgba(245, 158, 11, 0.14)",
+                "borderColor": "rgba(245, 158, 11, 0.55)",
+                "kind": "target",
+            })
+            price_lines.append({
+                "price": round(method_a, 2),
+                "title": "W5 Method A (2.618)",
+                "color": "#f59e0b",
+                "lineStyle": "dotted",
+            })
+        levels = Levels(
+            target=round(method_b_hi, 2),
+            target_zone=[round(min(method_b_lo, method_b_hi), 2), round(max(method_b_hi, method_a), 2)],
+            support=round(w4_low.price, 2),
+            support_zone=[round(w4_low.price * 0.98, 2), round(w4_low.price * 1.02, 2)],
+            invalidation=round(w4_low.price, 2),
+            invalidation_basis="close",
+        )
+        _ = method_b_ext
+
+    elif best_wave_count == 4 and w1_start and w1_top and w2_low and w3_top and w4_low:
+        wave_phase = "wave_4"
+        is_three_wave_pullback = True
+        w4_382 = fib_retracement(w2_low.price, w3_top.price, 0.382, use_log)
+        w4_500 = fib_retracement(w2_low.price, w3_top.price, 0.50, use_log)
+        w5_lo = fib_extension(w1_start.price, w3_top.price, w4_low.price, 0.618, use_log)
+        w5_hi = fib_extension(w1_start.price, w3_top.price, w4_low.price, 1.0, use_log)
+        w5_a = fib_extension(w1_start.price, w1_top.price, w2_low.price, 2.618, use_log)
+        if w5_lo * 0.88 <= w5_a <= w5_hi * 1.12:
+            fib_stacking = True
+
+        # Classify W4 correction if sub-pivots exist
+        correction_type = "Flat / Shallow Pullback (Wave 4)"
+        zones.append({
+            "label": "W4 Sweet Spot (0.382–0.50)",
+            "low": round(min(w4_500, w4_382), 2),
+            "high": round(max(w4_500, w4_382), 2),
+            "color": "rgba(16, 185, 129, 0.14)",
+            "borderColor": "rgba(16, 185, 129, 0.55)",
+            "kind": "support",
+        })
+        zones.append({
+            "label": "W5 Target Zone (0.618–1.0)",
+            "low": round(min(w5_lo, w5_hi), 2),
+            "high": round(max(w5_lo, w5_hi), 2),
+            "color": "rgba(56, 189, 248, 0.13)",
+            "borderColor": "rgba(56, 189, 248, 0.55)",
+            "kind": "target",
+        })
+        levels = Levels(
+            target=round(w5_hi, 2),
+            target_zone=[round(w5_lo, 2), round(w5_hi, 2)],
+            support=round(w4_500, 2),
+            support_zone=[round(min(w4_500, w4_382), 2), round(max(w4_500, w4_382), 2)],
+            invalidation=round(w1_top.price if not allow_diagonal_overlap else w2_low.price, 2),
+            invalidation_basis="close",
+        )
+
+    elif best_wave_count == 3 and w1_start and w1_top and w2_low and w3_top:
+        wave_phase = "wave_3"
+        w3_1272 = fib_extension(w1_start.price, w1_top.price, w2_low.price, 1.272, use_log)
+        w3_1618 = fib_extension(w1_start.price, w1_top.price, w2_low.price, 1.618, use_log)
+        w3_2618 = fib_extension(w1_start.price, w1_top.price, w2_low.price, 2.618, use_log)
+        zones.append({
+            "label": "W3 Primary Target (1.272–1.618)",
+            "low": round(min(w3_1272, w3_1618), 2),
+            "high": round(max(w3_1272, w3_1618), 2),
+            "color": "rgba(16, 185, 129, 0.14)",
+            "borderColor": "rgba(16, 185, 129, 0.55)",
+            "kind": "target",
+        })
+        if close >= w3_1618 * 0.95:
+            zones.append({
+                "label": "W3 Extended Zone (1.618–2.618)",
+                "low": round(w3_1618, 2),
+                "high": round(w3_2618, 2),
+                "color": "rgba(56, 189, 248, 0.12)",
+                "borderColor": "rgba(56, 189, 248, 0.45)",
+                "kind": "target",
+            })
+        levels = Levels(
+            target=round(w3_1618, 2),
+            target_zone=[round(w3_1272, 2), round(w3_1618, 2)],
+            support=round(w1_top.price, 2),
+            support_zone=[round(w2_low.price, 2), round(w1_top.price, 2)],
+            invalidation=round(w2_low.price, 2),
+            invalidation_basis="close",
+        )
+
+    elif best_wave_count == 2 and w1_start and w1_top and w2_low:
+        wave_phase = "wave_2"
+        # Detect whether W2 unfolded in 3 waves (A-B-C)
+        is_three_wave_pullback = len(labeled_pivots) >= 5 or (
+            w2_low.idx - w1_top.idx >= 12
+        )
+        w2_500 = fib_retracement(w1_start.price, w1_top.price, 0.50, use_log)
+        w2_618 = fib_retracement(w1_start.price, w1_top.price, 0.618, use_log)
+        w2_786 = fib_retracement(w1_start.price, w1_top.price, 0.786, use_log)
+        w2_886 = fib_retracement(w1_start.price, w1_top.price, 0.886, use_log)
+        w3_1618 = fib_extension(w1_start.price, w1_top.price, w2_low.price, 1.618, use_log)
+        w3_1272 = fib_extension(w1_start.price, w1_top.price, w2_low.price, 1.272, use_log)
+
+        if len(labeled_pivots) >= 5:
+            # Labeled as 0, 1, A, B, 2(C)
+            a_piv, b_piv = labeled_pivots[2][0], labeled_pivots[3][0]
+            correction_type, c_zone, _ = _classify_abc_correction(
+                w1_top.price, a_piv.price, b_piv.price, w2_low.price, use_log, pivots
+            )
+            # Check Fib + Fib stacking: does C=1.0A land inside W2 0.618-0.786?
+            c_100 = fib_extension(w1_top.price, a_piv.price, b_piv.price, 1.0, use_log)
+            if w2_786 * 0.93 <= c_100 <= w2_618 * 1.07:
+                fib_stacking = True
+            _ = c_zone
+        else:
+            correction_type = "Zigzag (5-3-5) — Wave 2 Pullback"
+
+        zones.append({
+            "label": "W2 Sweet Spot (0.618–0.786)",
+            "low": round(min(w2_786, w2_618), 2),
+            "high": round(max(w2_786, w2_618), 2),
+            "color": "rgba(16, 185, 129, 0.16)",
+            "borderColor": "rgba(16, 185, 129, 0.65)",
+            "kind": "support",
+        })
+        zones.append({
+            "label": "W3 Target (1.272–1.618 Ext)",
+            "low": round(min(w3_1272, w3_1618), 2),
+            "high": round(max(w3_1272, w3_1618), 2),
+            "color": "rgba(56, 189, 248, 0.13)",
+            "borderColor": "rgba(56, 189, 248, 0.55)",
+            "kind": "target",
+        })
+        if deep_w2_warning:
+            price_lines.append({
+                "price": round(w2_886, 2),
+                "title": "0.886 Deep Warning",
+                "color": "#f59e0b",
+                "lineStyle": "dotted",
+            })
+        levels = Levels(
+            target=round(w3_1618, 2),
+            target_zone=[round(w3_1272, 2), round(w3_1618, 2)],
+            support=round(w2_618, 2),
+            support_zone=[round(min(w2_786, w2_618), 2), round(max(w2_500, w2_618), 2)],
+            invalidation=round(w1_start.price, 2),
+            invalidation_basis="close",
+        )
+
+    elif best_wave_count == -2 and len(labeled_pivots) >= 3:
+        wave_phase = "wave_b"
+        p0, pa, pb = labeled_pivots[0][0], labeled_pivots[1][0], labeled_pivots[2][0]
+        b_50 = fib_retracement(pa.price, p0.price, 0.50, use_log)
+        b_786 = fib_retracement(pa.price, p0.price, 0.214, use_log)  # 78.6% up from A toward 0
+        c_100 = fib_extension(p0.price, pa.price, pb.price, 1.0, use_log)
+        correction_type = "Wave B Counter-Trend Bounce (A–B in progress)"
+        zones.append({
+            "label": "Wave B Resistance (0.50–0.786 of A)",
+            "low": round(min(b_50, b_786), 2),
+            "high": round(max(b_50, b_786), 2),
+            "color": "rgba(245, 158, 11, 0.16)",
+            "borderColor": "rgba(245, 158, 11, 0.65)",
+            "kind": "target",
+        })
+        levels = Levels(
+            target=round(max(b_50, b_786), 2),
+            target_zone=[round(min(b_50, b_786), 2), round(max(b_50, b_786), 2)],
+            support=round(pa.price, 2),
+            support_zone=[round(c_100, 2), round(pa.price, 2)],
+            invalidation=round(p0.price, 2),
+            invalidation_basis="close",
+        )
+
+    elif best_wave_count == -3 and len(labeled_pivots) >= 4:
+        wave_phase = "wave_c"
+        is_three_wave_pullback = True
+        p0, pa, pb, pc = [lp[0] for lp in labeled_pivots[:4]]
+        correction_type, c_zone, _ = _classify_abc_correction(
+            p0.price, pa.price, pb.price, pc.price, use_log, pivots
+        )
+        # Complex W-X-Y detection: if price already completed C, bounced, and rolled to new low
+        if close < pc.price * 0.97 and len(df) - 1 - pc.idx > 10:
+            wxy_alert = True
+            wave_phase = "complex_wxy"
+            correction_type = "Possible Complex W–X–Y Correction"
+        zones.append({
+            "label": "Wave C Completion Zone (1.0–1.618 of A)",
+            "low": c_zone[0],
+            "high": c_zone[1],
+            "color": "rgba(16, 185, 129, 0.14)",
+            "borderColor": "rgba(16, 185, 129, 0.55)",
+            "kind": "support",
+        })
+        levels = Levels(
+            target=round(pb.price, 2),
+            target_zone=[round(pb.price * 0.96, 2), round(p0.price, 2)],
+            support=c_zone[0],
+            support_zone=c_zone,
+            invalidation=round(c_zone[0] * 0.94, 2),
+            invalidation_basis="close",
+        )
+    else:
+        wave_phase = "wave_3" if close >= float(ema50.iloc[-1]) else "wave_c"
+        levels = Levels(
+            target=round(recent_high, 2),
+            support=round(recent_low, 2),
+            invalidation=round(recent_low * 0.97, 2),
+            invalidation_basis="close",
+        )
+
+    # Always render dashed red close-based Invalidation Line
+    if levels.invalidation is not None:
+        price_lines.append({
+            "price": round(levels.invalidation, 2),
+            "title": "Invalidation (Close)",
+            "color": "#ef4444",
+            "lineStyle": "dashed",
+        })
+
+    # 1.3 Support Hierarchy & Confluence Check (>= 2 independent reasons)
+    ma_reclaimed, ma_failed, ma_detail, near_mas = _detect_ma_flip_or_reclaim(df, ma_hierarchy)
+    support_anchor = levels.support or close
+    touch_count = _count_structural_touches(pivots, support_anchor)
+    confluence_reasons: list[str] = []
+    if fib_stacking:
+        confluence_reasons.append("Fib + Fib stacking")
+    if near_mas:
+        confluence_reasons.append(f"Major MA ({near_mas[0][0]} @ ${near_mas[0][1]:.2f})")
+    if touch_count >= 2:
+        confluence_reasons.append(f"Prior structural support ({touch_count} touches)")
+    if levels.support_zone and levels.support_zone[0] * 0.94 <= close <= levels.support_zone[1] * 1.12:
+        confluence_reasons.append("Primary Fib retracement zone")
+    high_prob_confluence = len(set(confluence_reasons)) >= 2
+
+    # 1.5 A. Entry Reaction Scorecard (5 checks)
+    bullish_candle, candle_detail = _detect_bullish_candle(df)
+    vol_sig, vol_detail = _detect_volume_signature(df)
+    rsi_bull_div, rsi_oversold, rsi_detail = _detect_rsi_bullish_divergence(df, rsi)
+    if rsi_bull_div and mtf_bullish_div:
+        rsi_detail += " + MTF (Daily & Weekly) Confirmed"
+    ema_reclaim = close > last_ema9 and close > last_ema21
+    momentum_reclaim = ema_reclaim or macd_bullish_cross
+    mom_detail = (
+        f"Close ${close:.2f} vs 9 EMA (${last_ema9:.2f}) / 21 EMA (${last_ema21:.2f}); "
+        + ("MACD bullish" if macd_bullish_cross else "MACD neutral")
+    )
+
+    entry_items = [
+        RuleCheck(label="Bullish Candle (Hammer / Engulfing)", passed=bullish_candle, detail=candle_detail),
+        RuleCheck(label="Volume Signature (Dry-up + Expand or Climax)", passed=vol_sig, detail=vol_detail),
+        RuleCheck(label="RSI(14) Bullish Divergence (Not Oversold Alone)", passed=rsi_bull_div, detail=rsi_detail),
+        RuleCheck(label="Momentum / Short-Term MA Reclaim (9/21 EMA or MACD)", passed=momentum_reclaim, detail=mom_detail),
+        RuleCheck(label="Major MA Reclaim / Break & Retest (50/200 MA)", passed=ma_reclaimed and not ma_failed, detail=ma_detail),
+    ]
+    entry_score = sum(1 for r in entry_items if r.passed)
+    entry_scorecard = Scorecard(
+        title="Entry Reaction Scorecard",
+        score=entry_score,
+        total=len(entry_items),
+        threshold_alert=(
+            "Starter Entry Eligible (>= 2 reaction signs)" if entry_score >= 2 and wave_phase in ("wave_2", "wave_4", "wave_c")
+            else ("Wait for reaction — do not buy level blind" if wave_phase in ("wave_2", "wave_4", "wave_c") else None)
+        ),
+        items=entry_items,
+    )
+
+    # 1.5 B. A+ High-Conviction Setup Detector (all 4 must align)
+    pullback_vol_falling = bool(
+        len(df) >= 35
+        and float(df["volume"].tail(20).iloc[:-3].mean()) < float(df["volume"].tail(60).iloc[:35].mean()) * 1.05
+    )
+    in_w2_sweet = bool(
+        wave_phase == "wave_2"
+        and w1_start
+        and w1_top
+        and w2_low
+        and 0.58 <= fib_retrace_ratio(w1_start.price, w1_top.price, w2_low.price, use_log) <= 0.82
+    )
+    has_200_ma = any(lbl in ("200 WMA", "200 DMA") for lbl, _, _ in near_mas)
+    aplus_items = [
+        RuleCheck(
+            label="3-Wave Pullback from Wave 1 on Falling Volume",
+            passed=is_three_wave_pullback and pullback_vol_falling and wave_phase == "wave_2",
+            detail="A-B-C pullback with contracting pullback volume" if is_three_wave_pullback else "Not in 3-wave W2 pullback",
+        ),
+        RuleCheck(
+            label="0.618–0.786 Fib + Major MA (200 WMA / 200 DMA) Confluence",
+            passed=in_w2_sweet and has_200_ma,
+            detail=f"W2 sweet spot={'Yes' if in_w2_sweet else 'No'}, 200 MA confluence={'Yes' if has_200_ma else 'No'}",
+        ),
+        RuleCheck(
+            label="RSI Oversold (<=35) + Bullish Divergence",
+            passed=rsi_oversold and rsi_bull_div,
+            detail=rsi_detail,
+        ),
+        RuleCheck(
+            label="Bounce Candle on Rising Volume + 9/21 EMA Reclaim",
+            passed=bullish_candle and vol_sig and ema_reclaim,
+            detail=f"Candle={'Yes' if bullish_candle else 'No'}, Vol={'Yes' if vol_sig else 'No'}, 9/21 EMA={'Yes' if ema_reclaim else 'No'}",
+        ),
+    ]
+    a_plus_score = sum(1 for r in aplus_items if r.passed)
+    a_plus_setup = a_plus_score == 4
+
+    # 1.5 C. Wave 5 Exhaustion Scorecard (5 checks; >=3/5 switches to Amber/Red warning)
+    w5_scorecard: Scorecard | None = None
+    w5_exhaustion_triggered = False
+    if wave_phase == "wave_5" and w3_top and w5_top and w2_low and w4_low and w1_start and w1_top:
+        bear_rsi_div, bear_rsi_detail = _detect_rsi_bearish_divergence(df, rsi, w3_top.idx, w5_top.idx)
+
+        w3_vol = float(df["volume"].iloc[w2_low.idx : w3_top.idx + 1].mean())
+        w5_vol = float(df["volume"].iloc[w4_low.idx : w5_top.idx + 1].mean())
+        last_bar = df.iloc[-1]
+        avg_v20 = float(df["volume"].tail(21).iloc[:-1].mean()) if len(df) > 21 else max(w5_vol, 1.0)
+        vol_div = (w5_vol < w3_vol * 0.90) or (float(last_bar["volume"]) > avg_v20 * 2.2)
+        vol_div_detail = f"W5 avg vol {w5_vol:,.0f} vs W3 {w3_vol:,.0f} (last bar {float(last_bar['volume'])/avg_v20:.1f}x)"
+
+        method_b_lo = fib_extension(w1_start.price, w3_top.price, w4_low.price, 0.618, use_log)
+        method_a = fib_extension(w1_start.price, w1_top.price, w2_low.price, 2.618, use_log)
+        fib_target_hit = float(df["high"].tail(8).max()) >= min(method_b_lo, method_a) * 0.96
+        fib_hit_detail = f"High ${float(df['high'].tail(8).max()):.2f} vs W5 target floor ${min(method_b_lo, method_a):.2f}"
+
+        o, h, lo, c, v = (
+            float(last_bar["open"]), float(last_bar["high"]), float(last_bar["low"]),
+            float(last_bar["close"]), float(last_bar["volume"]),
+        )
+        rng = max(h - lo, 1e-9)
+        upper_wick = h - max(o, c)
+        heavy_rejection = (v > avg_v20 * 1.45) and ((upper_wick / rng >= 0.42) or (c < o and (o - c) / rng >= 0.45))
+        rej_detail = f"Upper wick {upper_wick/rng*100:.0f}% of range on {v/avg_v20:.1f}x vol"
+
+        # Ending Diagonal / Rising Wedge heuristic
+        ending_diag = (w4_low.price < w1_top.price * 1.05) or (close < last_ema9 and close < float(df["high"].tail(10).max()) * 0.94)
+        diag_detail = "Wedge/momentum break or overlapping diagonal structure" if ending_diag else "No rising wedge break detected"
+
+        w5_items = [
+            RuleCheck(label="Bearish RSI Divergence vs Wave 3", passed=bear_rsi_div, detail=bear_rsi_detail),
+            RuleCheck(label="Volume Divergence (Lower than W3 or Buying Climax)", passed=vol_div, detail=vol_div_detail),
+            RuleCheck(label="Fib Target Zone Reached (Method A / Method B)", passed=fib_target_hit, detail=fib_hit_detail),
+            RuleCheck(label="Heavy-Volume Rejection Candle", passed=heavy_rejection, detail=rej_detail),
+            RuleCheck(label="Ending Diagonal / Rising Wedge Break", passed=ending_diag, detail=diag_detail),
+        ]
+        w5_score = sum(1 for r in w5_items if r.passed)
+        w5_exhaustion_triggered = w5_score >= 3
+        w5_scorecard = Scorecard(
+            title="Wave 5 Exhaustion Scorecard",
+            score=w5_score,
+            total=len(w5_items),
+            threshold_alert="Wave 5 Exhaustion — Avoid Chasing" if w5_exhaustion_triggered else None,
+            items=w5_items,
+        )
+
+    # Part 2: 4-Category Pre-Buy Checklist
+    pre_buy_checklist = [
+        PreBuyCategory(
+            category="Structure",
+            items=[
+                RuleCheck(
+                    label="In Wave 2 or Wave 4? Pulled back in 3 waves?",
+                    passed=wave_phase in ("wave_2", "wave_4") and is_three_wave_pullback,
+                ),
+                RuleCheck(
+                    label="Respecting key Fib zone (0.618–0.786 W2; 0.382–0.50 W4)?",
+                    passed=in_w2_sweet or (wave_phase == "wave_4" and w4_rule_ok),
+                ),
+                RuleCheck(
+                    label="Retracement meeting an extension (Fib + Fib confluence)?",
+                    passed=fib_stacking,
+                ),
+            ],
+        ),
+        PreBuyCategory(
+            category="Momentum",
+            items=[
+                RuleCheck(
+                    label="RSI oversold (<=30/35) AND showing bullish divergence?",
+                    passed=rsi_oversold and rsi_bull_div,
+                ),
+                RuleCheck(
+                    label="Divergence confirmed on multiple timeframes (Daily + Weekly)?",
+                    passed=rsi_bull_div and mtf_bullish_div,
+                ),
+                RuleCheck(
+                    label="MACD bullish cross at the level?",
+                    passed=macd_bullish_cross,
+                ),
+            ],
+        ),
+        PreBuyCategory(
+            category="Levels",
+            items=[
+                RuleCheck(
+                    label="At a major MA (50/200 Daily, Weekly, or Monthly — longer = stronger)?",
+                    passed=len(near_mas) > 0,
+                ),
+                RuleCheck(
+                    label="At prior structural support (more prior touches = stronger)?",
+                    passed=touch_count >= 2,
+                ),
+            ],
+        ),
+        PreBuyCategory(
+            category="Volume & Discipline",
+            items=[
+                RuleCheck(
+                    label="Capitulation spike OR volume dry-up into support + returning volume?",
+                    passed=vol_sig,
+                ),
+                RuleCheck(
+                    label="Starter, Add level, and Close-Based Invalidation Stop defined?",
+                    passed=levels.invalidation is not None and levels.support is not None,
+                ),
+            ],
+        ),
+    ]
+
+    # Predetermined Rule Checks summary list
+    rules = [
+        RuleCheck(label="Hard Rule 1: Wave 2 never closes below Wave 1 start", passed=w2_rule_ok, detail=w2_rule_detail),
+        RuleCheck(label="Hard Rule 2: Wave 3 never shortest among W1, W3, W5", passed=w3_rule_ok, detail=w3_rule_detail),
+        RuleCheck(
+            label="Hard Rule 3: Wave 4 no overlap with W1 high" + (" (Diagonal Allowed)" if allow_diagonal_overlap else ""),
+            passed=w4_rule_ok,
+            detail=w4_rule_detail,
+        ),
+        RuleCheck(
+            label="High-Probability Confluence (>= 2 independent reasons stacked)",
+            passed=high_prob_confluence,
+            detail=", ".join(confluence_reasons) if confluence_reasons else "Single factor only",
+        ),
+        RuleCheck(
+            label="Close-based structure holding above invalidation & major MAs",
+            passed=(levels.invalidation is None or close >= levels.invalidation) and not ma_failed,
+            detail=f"Close ${close:.2f} vs Invalidation ${levels.invalidation:.2f}" if levels.invalidation else "No invalidation breach",
+        ),
+    ]
+
+    # Status, Badge, Title, Summary
+    status: StatusType = "neutral"
+    if a_plus_setup:
+        status = "bullish"
+        badge = "A+ Setup"
+        title = "A+ High-Conviction Wave 2 Confluence Setup"
+        summary = (
+            f"All 4 Echo Analysis A+ criteria aligned: 3-wave pullback into the 0.618–0.786 {scale_mode} Fib zone "
+            f"with major MA confluence, RSI bullish divergence, and bounce reclaim of 9/21 EMA."
+        )
+    elif wave_phase == "wave_5" and w5_exhaustion_triggered:
+        status = "bearish"
+        badge = "W5 Exhaustion"
+        title = "Wave 5 Exhaustion — Avoid Chasing"
+        summary = (
+            f"{w5_scorecard.score}/5 exhaustion signals firing in late-stage Wave 5. "
+            "Tighten stops or scale out into the Fib target zone; once Wave 5 completes, the entire 1–5 impulse corrects."
+        )
+    elif wave_phase == "wave_5":
+        status = "neutral"
+        badge = "Wave 5 Late"
+        title = "Late-Stage Wave 5 Approaching Target Zone"
+        summary = (
+            "Price is advancing in Wave 5 toward the dual-method Fib target zone. "
+            "Monitor RSI/volume divergence and avoid chasing extended breakouts."
+        )
+    elif wave_phase == "wave_b":
+        status = "bearish"
+        badge = "Wave B Trap"
+        title = "Counter-Trend Wave B Bounce — Caution"
+        summary = (
+            "Bounce following a Wave A decline into the 0.50–0.786 retracement zone. "
+            "Wave B frequently mimics a new uptrend before Wave C resumes lower."
+        )
+    elif wave_phase == "complex_wxy":
+        status = "bearish"
+        badge = "W–X–Y Alert"
+        title = "Possible W–X–Y Complex Correction"
+        summary = (
+            "Price rolled over to new lows after an initial A–B–C bounce. "
+            "Avoid forcing a new Wave 1 count until major structural resistance is reclaimed."
+        )
+    elif wave_phase == "wave_2":
+        if deep_w2_warning or not w2_rule_ok or ma_failed:
+            status = "neutral" if w2_rule_ok else "bearish"
+            badge = "W2 Deep (0.886)" if w2_rule_ok else "W2 Invalidated"
+            title = "Deep Wave 2 Pullback — Low Conviction" if w2_rule_ok else "Wave 2 Structure Invalidated"
+            summary = w2_rule_detail
+        elif entry_score >= 2:
+            status = "bullish"
+            badge = "W2 Sweet Spot" if in_w2_sweet else "W2 Reversing"
+            title = f"Wave 2 Pullback Turning Up ({entry_score}/5 Reaction Signs)"
+            summary = (
+                f"Price respected the {scale_mode}-scale Wave 2 zone with {entry_score}/5 Entry Reaction triggers "
+                f"and {len(confluence_reasons)} stacked confluence reasons."
+            )
+        else:
+            status = "neutral"
+            badge = "W2 Coiling"
+            title = "Wave 2 Pullback — Waiting for Reaction"
+            summary = "Price is testing the Wave 2 Fib zone, but fewer than 2 Entry Reaction signs have triggered yet."
+    elif wave_phase == "wave_4":
+        if not w4_rule_ok:
+            status = "bearish"
+            badge = "W4 Overlap"
+            title = "Wave 4 Overlapped Wave 1 High"
+            summary = w4_rule_detail
+        elif entry_score >= 2:
+            status = "bullish"
+            badge = "W4 Support Hold"
+            title = f"Wave 4 Pullback Holding ({entry_score}/5 Reaction Signs)"
+            summary = (
+                f"Wave 4 held cleanly above Wave 1 High with {entry_score}/5 reaction checks. "
+                "Targeting Wave 5 extension zone."
+            )
+        else:
+            status = "neutral"
+            badge = "Wave 4 Flag"
+            title = "Wave 4 Consolidation — Watching Support"
+            summary = "Shallow pullback above Wave 1 High; monitor for bounce confirmation before Wave 5."
+    elif wave_phase == "wave_3":
+        if w2_rule_ok and w3_rule_ok and close >= last_ema21:
+            status = "bullish"
+            badge = "W3 Impulse" + (" (Ext)" if extended_w3_note else "")
+            title = "Active Wave 3 Impulse Expansion"
+            summary = (
+                f"Clean impulse trend above 21 EMA ({scale_mode} scale). "
+                + ("Extended >2.0x — verify wave degree. " if extended_w3_note else "Targeting 1.618 3-point extension. ")
+                + (alternation_note or "")
+            )
+        else:
+            status = "neutral"
+            badge = "Trend Digesting"
+            title = "Impulse Trend Consolidating"
+            summary = "Trend structure remains intact on close basis; monitoring 21 EMA / Wave 1 support."
+    else:
+        status = "bullish" if entry_score >= 3 else "neutral"
+        badge = "Wave C Zone"
+        title = f"Corrective Wave C ({correction_type or 'A-B-C'})"
+        summary = f"Evaluating Wave C completion with {entry_score}/5 reaction signs."
+
+    # Build Lightweight Charts Overlays
+    zigzag_points = [{"time": p.date, "value": round(p.price, 4)} for p in pivots[-14:]]
+    markers = []
+    for piv, lbl in labeled_pivots:
+        is_high = piv.kind == "high"
+        markers.append({
+            "time": piv.date,
+            "position": "aboveBar" if is_high else "belowBar",
+            "color": "#f59e0b" if lbl in ("A", "B", "C") else ("#10b981" if not is_high else "#38bdf8"),
+            "shape": "arrowDown" if is_high else "arrowUp",
+            "text": lbl,
+        })
+
+    # Include 50 and 200 EMA series (trimmed to chart display window in pipeline)
+    def _series_points(s: pd.Series) -> list[dict[str, Any]]:
+        pts = []
+        for idx, val in s.dropna().items():
+            pts.append({"time": idx.strftime("%Y-%m-%d"), "value": round(float(val), 4)})
+        return pts
+
+    scorecards: dict[str, Scorecard] = {
+        "entry_reaction": entry_scorecard,
+        "a_plus": Scorecard(
+            title="A+ High-Conviction Detector",
+            score=a_plus_score,
+            total=len(aplus_items),
+            threshold_alert="A+ High-Conviction Setup Active!" if a_plus_setup else None,
+            items=aplus_items,
+        ),
+    }
+    if w5_scorecard is not None:
+        scorecards["wave5_exhaustion"] = w5_scorecard
+
+    commentary = _build_commentary(
+        wave_phase=wave_phase,
+        levels=levels,
+        w5_exhaustion_triggered=w5_exhaustion_triggered,
+        wxy_alert=wxy_alert,
+    )
+
+    return {
+        "status": status,
+        "badge": badge,
+        "a_plus_setup": a_plus_setup,
+        "wave_phase": wave_phase,
+        "correction_type": correction_type,
+        "alternation_note": alternation_note,
+        "scale_mode": scale_mode,
+        "title": title,
+        "summary": summary,
+        "levels": levels.model_dump(),
+        "rules": [r.model_dump() for r in rules],
+        "metrics": {
+            "rsi_14": round(float(rsi.iloc[-1]), 1),
+            "ema_9": round(last_ema9, 2),
+            "ema_21": round(last_ema21, 2),
+            "ma_50_d": ma_hierarchy.get("sma_50_d"),
+            "ma_200_d": ma_hierarchy.get("sma_200_d"),
+            "ma_50_w": ma_hierarchy.get("sma_50_w"),
+            "ma_200_w": ma_hierarchy.get("sma_200_w"),
+            "confluence_count": len(set(confluence_reasons)),
+            "confluence_reasons": confluence_reasons,
+            "touch_count": touch_count,
+            "entry_reaction_score": f"{entry_score}/{len(entry_items)}",
+            "w5_exhaustion_score": f"{w5_scorecard.score}/{w5_scorecard.total}" if w5_scorecard else None,
+            "pivot_count": len(pivots),
+        },
+        "scorecards": {k: v.model_dump() for k, v in scorecards.items()},
+        "pre_buy_checklist": [c.model_dump() for c in pre_buy_checklist],
+        "commentary": commentary.model_dump(),
+        "overlays": {
+            "zigzag": zigzag_points,
+            "markers": markers,
+            "zones": zones,
+            "price_lines": price_lines,
+            "ema_50": _series_points(ema50),
+            "ema_200": _series_points(ema200),
+            "ema_9": _series_points(ema9),
+            "ema_21": _series_points(ema21),
+        },
+    }
+
+
+def analyze_elliott_wave(
+    df: pd.DataFrame,
+    timeframe: str,
+    ma_hierarchy: dict[str, float | None],
+    weekly_df: pd.DataFrame | None = None,
+) -> PackageResult:
+    """Run Package 1 across all 6 UI variants (Tight/Medium/Wide x Diagonal Overlap Off/On)."""
+    mtf_bullish_div = False
+    if weekly_df is not None and len(weekly_df) >= 25:
+        w_rsi = compute_rsi(weekly_df["close"], 14)
+        mtf_bullish_div, _, _ = _detect_rsi_bullish_divergence(weekly_df, w_rsi, lookback=35)
+
+    variants: dict[str, dict[str, Any]] = {}
+    for sens in ("tight", "medium", "wide"):
+        for diag in (False, True):
+            key = f"{sens}_{'diag' if diag else 'strict'}"
+            variants[key] = _evaluate_variant(
+                df=df,
+                timeframe=timeframe,
+                sensitivity=sens,
+                allow_diagonal_overlap=diag,
+                ma_hierarchy=ma_hierarchy,
+                mtf_bullish_div=mtf_bullish_div,
+            )
+
+    default_v = variants["medium_strict"]
+    return PackageResult(
+        package_id="pkg1_elliott_wave",
+        package_num=1,
+        name="Elliott Wave & Trend Structure",
+        status=default_v["status"],
+        badge=default_v["badge"],
+        a_plus_setup=default_v["a_plus_setup"],
+        wave_phase=default_v["wave_phase"],
+        correction_type=default_v["correction_type"],
+        alternation_note=default_v["alternation_note"],
+        scale_mode=default_v["scale_mode"],
+        title=default_v["title"],
+        summary=default_v["summary"],
+        levels=Levels(**default_v["levels"]),
+        rules=[RuleCheck(**r) for r in default_v["rules"]],
+        metrics=default_v["metrics"],
+        scorecards={k: Scorecard(**v) for k, v in default_v["scorecards"].items()},
+        pre_buy_checklist=[PreBuyCategory(**c) for c in default_v["pre_buy_checklist"]],
+        commentary=CommentaryBlock(**default_v["commentary"]),
+        overlays=default_v["overlays"],
+        variants=variants,
+    )

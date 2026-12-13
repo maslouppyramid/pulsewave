@@ -1,0 +1,176 @@
+export type TimeframeKey = 'daily' | 'weekly';
+export type StatusType = 'bullish' | 'neutral' | 'bearish';
+export type PackageId = 'pkg1_elliott_wave' | 'pkg6_relative_strength';
+export type SensitivityKey = 'tight' | 'medium' | 'wide';
+export type ViewMode = 'matrix' | 'workbench';
+
+export interface CandlePoint {
+  time: string;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  volume: number;
+}
+
+export interface LinePoint {
+  time: string;
+  value: number;
+}
+
+export interface ChartMarker {
+  time: string;
+  position: 'aboveBar' | 'belowBar';
+  color: string;
+  shape: 'arrowUp' | 'arrowDown' | 'circle' | 'square';
+  text: string;
+}
+
+export interface ChartZone {
+  label: string;
+  low: number;
+  high: number;
+  color: string;
+  borderColor: string;
+  kind: 'target' | 'support' | 'confluence' | 'htf';
+}
+
+export interface ChartPriceLine {
+  price: number;
+  title: string;
+  color: string;
+  lineStyle: 'solid' | 'dashed' | 'dotted';
+}
+
+export interface RuleCheck {
+  label: string;
+  passed: boolean;
+  detail?: string;
+}
+
+export interface Levels {
+  target: number | null;
+  target_zone: [number, number] | null;
+  support: number | null;
+  support_zone: [number, number] | null;
+  invalidation: number | null;
+  invalidation_basis: string;
+}
+
+export interface Scorecard {
+  title: string;
+  score: number;
+  total: number;
+  threshold_alert: string | null;
+  items: RuleCheck[];
+}
+
+export interface PreBuyCategory {
+  category: string;
+  items: RuleCheck[];
+}
+
+export interface CommentaryBlock {
+  phase_label: string;
+  reminder: string;
+  warning: string | null;
+  action_plan: string[];
+  failed_level_protocol: string | null;
+}
+
+export interface PackageOverlays {
+  zigzag?: LinePoint[];
+  markers?: ChartMarker[];
+  zones?: ChartZone[];
+  price_lines?: ChartPriceLine[];
+  ema_50?: LinePoint[];
+  ema_200?: LinePoint[];
+  ema_9?: LinePoint[];
+  ema_21?: LinePoint[];
+  rs_line?: LinePoint[];
+  rs_ma?: LinePoint[];
+  mansfield_rs?: LinePoint[];
+}
+
+export interface PackageVariantData {
+  status: StatusType;
+  badge: string;
+  a_plus_setup: boolean;
+  wave_phase: string | null;
+  correction_type: string | null;
+  alternation_note: string | null;
+  scale_mode: 'log' | 'linear' | null;
+  title: string;
+  summary: string;
+  levels: Levels;
+  rules: RuleCheck[];
+  metrics: Record<string, unknown>;
+  scorecards: Record<string, Scorecard>;
+  pre_buy_checklist: PreBuyCategory[];
+  commentary: CommentaryBlock | null;
+  overlays: PackageOverlays;
+}
+
+export interface PackageResult extends PackageVariantData {
+  package_id: PackageId;
+  package_num: number;
+  name: string;
+  variants?: Record<string, PackageVariantData> | null;
+}
+
+export interface TimeframeDataset {
+  candles: CandlePoint[];
+  confluence: {
+    bullish: number;
+    total: number;
+  };
+  packages: Record<PackageId, PackageResult>;
+}
+
+export interface TickerPayload {
+  ticker: string;
+  data_source: string;
+  last_bar_date: string;
+  price: number;
+  change_pct: number;
+  ma_hierarchy: Record<string, number | null>;
+  timeframes: Record<TimeframeKey, TimeframeDataset>;
+}
+
+export interface IndexPackageSummary {
+  status: StatusType;
+  badge: string;
+  a_plus_setup?: boolean;
+  rs_rank?: number;
+}
+
+export interface IndexTimeframeSummary {
+  confluence: {
+    bullish: number;
+    total: number;
+  };
+  a_plus_setup: boolean;
+  wave_phase: string | null;
+  rs_rank: number | null;
+  mansfield_rs: number | null;
+  dist_52w_high_pct: number | null;
+  packages: Record<PackageId, IndexPackageSummary>;
+}
+
+export interface IndexTickerRow {
+  ticker: string;
+  price: number;
+  change_pct: number;
+  last_bar_date: string;
+  timeframes: Record<TimeframeKey, IndexTimeframeSummary>;
+}
+
+export interface IndexPayload {
+  generated_at: string;
+  data_source: string;
+  phase: number;
+  benchmark: string;
+  watchlist: string[];
+  eligible_packages: Record<string, PackageId[]>;
+  tickers: IndexTickerRow[];
+}

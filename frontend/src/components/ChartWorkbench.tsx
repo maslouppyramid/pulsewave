@@ -1,0 +1,494 @@
+import { useEffect, useRef, useState } from 'react';
+import {
+  CandlestickSeries,
+  ColorType,
+  CrosshairMode,
+  HistogramSeries,
+  LineSeries,
+  LineStyle,
+  PriceScaleMode,
+  createChart,
+  createSeriesMarkers,
+  type IChartApi,
+  type Time,
+} from 'lightweight-charts';
+import { Layers, SlidersHorizontal, TrendingUp } from 'lucide-react';
+import { ZonePrimitive } from '../chart/ZonePrimitive';
+import type {
+  PackageId,
+  PackageVariantData,
+  SensitivityKey,
+  TickerPayload,
+  TimeframeKey,
+} from '../types';
+
+interface ChartWorkbenchProps {
+  tickerData: TickerPayload | null;
+  loading: boolean;
+  timeframe: TimeframeKey;
+  onTimeframeChange: (tf: TimeframeKey) => void;
+  activePackage: PackageId;
+  onActivePackageChange: (pkg: PackageId) => void;
+  activeVariant: PackageVariantData | null;
+  sensitivity: SensitivityKey;
+  onSensitivityChange: (s: SensitivityKey) => void;
+  allowDiagonalOverlap: boolean;
+  onAllowDiagonalChange: (v: boolean) => void;
+}
+
+function mapLineStyle(style: 'solid' | 'dashed' | 'dotted'): LineStyle {
+  if (style === 'dashed') return LineStyle.Dashed;
+  if (style === 'dotted') return LineStyle.Dotted;
+  return LineStyle.Solid;
+}
+
+export function ChartWorkbench({
+  tickerData,
+  loading,
+  timeframe,
+  onTimeframeChange,
+  activePackage,
+  onActivePackageChange,
+  activeVariant,
+  sensitivity,
+  onSensitivityChange,
+  allowDiagonalOverlap,
+  onAllowDiagonalChange,
+}: ChartWorkbenchProps) {
+  const mainContainerRef = useRef<HTMLDivElement | null>(null);
+  const rsContainerRef = useRef<HTMLDivElement | null>(null);
+  const [showEmas, setShowEmas] = useState(true);
+
+  const tfData = tickerData?.timeframes[timeframe] ?? null;
+  const isPkg1 = activePackage === 'pkg1_elliott_wave';
+  const isPkg6 = activePackage === 'pkg6_relative_strength';
+
+  // Main Candlestick + Volume + Active Package Overlay Chart
+  useEffect(() => {
+    const container = mainContainerRef.current;
+    if (!container || !tfData || !activeVariant) return;
+
+    const useLog = isPkg1 && activeVariant.scale_mode === 'log';
+    const chart: IChartApi = createChart(container, {
+      layout: {
+        background: { type: ColorType.Solid, color: '#0f1117' },
+        textColor: '#94a3b8',
+        fontFamily: '"JetBrains Mono", ui-monospace, monospace',
+        fontSize: 11,
+      },
+      grid: {
+        vertLines: { color: '#171b26' },
+        horzLines: { color: '#171b26' },
+      },
+      crosshair: {
+        mode: CrosshairMode.Normal,
+        vertLine: { color: '#475569', labelBackgroundColor: '#1e2433' },
+        horzLine: { color: '#475569', labelBackgroundColor: '#1e2433' },
+      },
+      rightPriceScale: {
+        borderColor: '#252a38',
+        mode: useLog ? PriceScaleMode.Logarithmic : PriceScaleMode.Normal,
+        scaleMargins: { top: 0.08, bottom: 0.22 },
+      },
+      timeScale: {
+        borderColor: '#252a38',
+        rightOffset: 8,
+        barSpacing: timeframe === 'weekly' ? 8 : 6,
+      },
+      autoSize: true,
+    });
+
+    const candleSeries = chart.addSeries(CandlestickSeries, {
+      upColor: '#10b981',
+      downColor: '#ef4444',
+      borderUpColor: '#10b981',
+      borderDownColor: '#ef4444',
+      wickUpColor: '#10b981',
+      wickDownColor: '#ef4444',
+    });
+
+    candleSeries.setData(
+      tfData.candles.map((c) => ({
+        time: c.time as Time,
+        open: c.open,
+        high: c.high,
+        low: c.low,
+        close: c.close,
+      })),
+    );
+
+    const volumeSeries = chart.addSeries(HistogramSeries, {
+      priceFormat: { type: 'volume' },
+      priceScaleId: 'volume',
+      priceLineVisible: false,
+      lastValueVisible: false,
+    });
+    chart.priceScale('volume').applyOptions({
+      scaleMargins: { top: 0.82, bottom: 0 },
+    });
+    volumeSeries.setData(
+      tfData.candles.map((c) => ({
+        time: c.time as Time,
+        value: c.volume,
+        color: c.close >= c.open ? 'rgba(16, 185, 129, 0.25)' : 'rgba(239, 68, 68, 0.25)',
+      })),
+    );
+
+    const overlays = activeVariant.overlays;
+
+    // Shaded Fib / Target / Confluence zones (Echo Analysis: Zones, Not Lines)
+    if (isPkg1 && overlays.zones && overlays.zones.length > 0) {
+      const zonePrimitive = new ZonePrimitive(overlays.zones);
+      candleSeries.attachPrimitive(zonePrimitive);
+    }
+
+    // EMAs (50 / 200) on Package 1
+    if (isPkg1 && showEmas) {
+      if (overlays.ema_50 && overlays.ema_50.length > 0) {
+        const ema50 = chart.addSeries(LineSeries, {
+          color: 'rgba(56, 189, 248, 0.7)',
+          lineWidth: 1,
+          priceLineVisible: false,
+          lastValueVisible: false,
+          crosshairMarkerVisible: false,
+        });
+        ema50.setData(overlays.ema_50.map((p) => ({ time: p.time as Time, value: p.value })));
+      }
+      if (overlays.ema_200 && overlays.ema_200.length > 0) {
+        const ema200 = chart.addSeries(LineSeries, {
+          color: 'rgba(245, 158, 11, 0.75)',
+          lineWidth: 2,
+          priceLineVisible: false,
+          lastValueVisible: false,
+          crosshairMarkerVisible: false,
+        });
+        ema200.setData(overlays.ema_200.map((p) => ({ time: p.time as Time, value: p.value })));
+      }
+    }
+
+    // ZigZag Pivot Polyline + 1-5 / A-C Markers
+    if (isPkg1 && overlays.zigzag && overlays.zigzag.length >= 2) {
+      const zzSeries = chart.addSeries(LineSeries, {
+        color: '#e2e8f0',
+        lineWidth: 2,
+        lineStyle: LineStyle.Solid,
+        priceLineVisible: false,
+        lastValueVisible: false,
+      });
+      zzSeries.setData(overlays.zigzag.map((p) => ({ time: p.time as Time, value: p.value })));
+    }
+
+    if (isPkg1 && overlays.markers && overlays.markers.length > 0) {
+      const sortedMarkers = [...overlays.markers]
+        .sort((a, b) => a.time.localeCompare(b.time))
+        .map((m) => ({
+          time: m.time as Time,
+          position: m.position,
+          color: m.color,
+          shape: m.shape,
+          text: m.text,
+        }));
+      createSeriesMarkers(candleSeries, sortedMarkers);
+    }
+
+    // Horizontal price lines (e.g. Dashed Red Close-Based Invalidation Line, 52W High)
+    if (overlays.price_lines) {
+      for (const pl of overlays.price_lines) {
+        candleSeries.createPriceLine({
+          price: pl.price,
+          color: pl.color,
+          lineWidth: 1,
+          lineStyle: mapLineStyle(pl.lineStyle),
+          axisLabelVisible: true,
+          title: pl.title,
+        });
+      }
+    }
+
+    chart.timeScale().fitContent();
+
+    return () => {
+      chart.remove();
+    };
+  }, [activeVariant, isPkg1, showEmas, tfData, timeframe]);
+
+  // Package 6 Dedicated Lower Relative Strength & Mansfield RS Chart
+  useEffect(() => {
+    const container = rsContainerRef.current;
+    if (!container || !tfData || !activeVariant || !isPkg6) return;
+
+    const overlays = activeVariant.overlays;
+    const chart: IChartApi = createChart(container, {
+      layout: {
+        background: { type: ColorType.Solid, color: '#0f1117' },
+        textColor: '#94a3b8',
+        fontFamily: '"JetBrains Mono", ui-monospace, monospace',
+        fontSize: 10,
+      },
+      grid: {
+        vertLines: { color: '#171b26' },
+        horzLines: { color: '#171b26' },
+      },
+      rightPriceScale: {
+        borderColor: '#252a38',
+      },
+      timeScale: {
+        borderColor: '#252a38',
+        rightOffset: 8,
+      },
+      autoSize: true,
+    });
+
+    if (overlays.mansfield_rs && overlays.mansfield_rs.length > 0) {
+      const mf = chart.addSeries(HistogramSeries, {
+        priceScaleId: 'right',
+        priceLineVisible: false,
+      });
+      mf.setData(
+        overlays.mansfield_rs.map((p) => ({
+          time: p.time as Time,
+          value: p.value,
+          color: p.value >= 0 ? 'rgba(16, 185, 129, 0.55)' : 'rgba(239, 68, 68, 0.5)',
+        })),
+      );
+      mf.createPriceLine({
+        price: 0,
+        color: '#64748b',
+        lineWidth: 1,
+        lineStyle: LineStyle.Dashed,
+        axisLabelVisible: false,
+        title: 'SPY Baseline',
+      });
+    }
+
+    if (overlays.rs_line && overlays.rs_line.length > 0) {
+      const rs = chart.addSeries(LineSeries, {
+        color: '#38bdf8',
+        lineWidth: 2,
+        priceScaleId: 'left',
+        priceLineVisible: false,
+      });
+      chart.priceScale('left').applyOptions({
+        visible: true,
+        borderColor: '#252a38',
+      });
+      rs.setData(overlays.rs_line.map((p) => ({ time: p.time as Time, value: p.value })));
+    }
+
+    if (overlays.rs_ma && overlays.rs_ma.length > 0) {
+      const rsMa = chart.addSeries(LineSeries, {
+        color: '#f59e0b',
+        lineWidth: 1,
+        lineStyle: LineStyle.Dashed,
+        priceScaleId: 'left',
+        priceLineVisible: false,
+        lastValueVisible: false,
+      });
+      rsMa.setData(overlays.rs_ma.map((p) => ({ time: p.time as Time, value: p.value })));
+    }
+
+    chart.timeScale().fitContent();
+    return () => {
+      chart.remove();
+    };
+  }, [activeVariant, isPkg6, tfData]);
+
+  const posChg = (tickerData?.change_pct ?? 0) >= 0;
+
+  return (
+    <section className="flex min-w-0 flex-1 flex-col bg-[#0f1117]">
+      {/* Chart Top Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#252a38] bg-[#151821] px-4 py-2">
+        <div className="flex items-center gap-3">
+          {tickerData && (
+            <div className="flex items-baseline gap-2.5">
+              <h1 className="font-mono-num text-base font-bold text-slate-100">
+                {tickerData.ticker}
+              </h1>
+              <span className="font-mono-num text-sm font-semibold text-slate-200">
+                ${tickerData.price.toFixed(2)}
+              </span>
+              <span
+                className={`font-mono-num text-xs font-medium ${
+                  posChg ? 'text-emerald-400' : 'text-red-400'
+                }`}
+              >
+                {posChg ? '+' : ''}
+                {tickerData.change_pct.toFixed(2)}%
+              </span>
+            </div>
+          )}
+
+          {/* M / W / D Switcher */}
+          <div className="flex items-center rounded-md border border-[#252a38] bg-[#0f1117] p-0.5">
+            <button
+              type="button"
+              disabled
+              title="Monthly timeframe unlocks in Phase 3"
+              className="rounded px-2 py-0.5 text-xs font-mono-num text-slate-600 cursor-not-allowed"
+            >
+              M
+            </button>
+            <button
+              id="workbench-tf-weekly"
+              type="button"
+              onClick={() => onTimeframeChange('weekly')}
+              className={`rounded px-2 py-0.5 text-xs font-mono-num font-medium cursor-pointer ${
+                timeframe === 'weekly'
+                  ? 'bg-[#1e2433] text-slate-100'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              W
+            </button>
+            <button
+              id="workbench-tf-daily"
+              type="button"
+              onClick={() => onTimeframeChange('daily')}
+              className={`rounded px-2 py-0.5 text-xs font-mono-num font-medium cursor-pointer ${
+                timeframe === 'daily'
+                  ? 'bg-[#1e2433] text-slate-100'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              D
+            </button>
+          </div>
+        </div>
+
+        {/* Eligible Package Tabs (Only ONE package renders at a time) */}
+        <div className="flex items-center gap-1.5">
+          <button
+            id="workbench-pkg-1"
+            type="button"
+            onClick={() => onActivePackageChange('pkg1_elliott_wave')}
+            className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
+              isPkg1
+                ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+                : 'border-[#252a38] bg-[#0f1117] text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <Layers className="h-3.5 w-3.5" />
+            <span>1 · Elliott Wave</span>
+          </button>
+          <button
+            id="workbench-pkg-6"
+            type="button"
+            onClick={() => onActivePackageChange('pkg6_relative_strength')}
+            className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
+              isPkg6
+                ? 'border-sky-500/40 bg-sky-500/15 text-sky-300'
+                : 'border-[#252a38] bg-[#0f1117] text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <TrendingUp className="h-3.5 w-3.5" />
+            <span>6 · Relative Strength</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Slim Package-Specific Context Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#252a38] bg-[#12151e] px-4 py-1.5 text-xs">
+        {isPkg1 ? (
+          <>
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="flex items-center gap-1.5">
+                <SlidersHorizontal className="h-3.5 w-3.5 text-slate-500" />
+                <span className="text-[11px] text-slate-400">ZigZag:</span>
+                <div className="flex items-center rounded border border-[#252a38] bg-[#0f1117] p-0.5">
+                  {(['tight', 'medium', 'wide'] as SensitivityKey[]).map((s) => (
+                    <button
+                      key={s}
+                      id={`pkg1-sens-${s}`}
+                      type="button"
+                      onClick={() => onSensitivityChange(s)}
+                      className={`rounded px-2 py-0.5 text-[11px] capitalize cursor-pointer ${
+                        sensitivity === s
+                          ? 'bg-[#1e2433] text-slate-100 font-medium'
+                          : 'text-slate-400 hover:text-slate-200'
+                      }`}
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer select-none">
+                <input
+                  id="pkg1-diagonal-toggle"
+                  type="checkbox"
+                  checked={allowDiagonalOverlap}
+                  onChange={(e) => onAllowDiagonalChange(e.target.checked)}
+                  className="h-3.5 w-3.5 rounded border-[#252a38] bg-[#0f1117] accent-emerald-500"
+                />
+                Allow Diagonal Overlap
+              </label>
+
+              <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-400 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={showEmas}
+                  onChange={(e) => setShowEmas(e.target.checked)}
+                  className="h-3.5 w-3.5 rounded border-[#252a38] bg-[#0f1117] accent-sky-500"
+                />
+                50 / 200 EMA
+              </label>
+            </div>
+
+            <div className="flex items-center gap-3 text-[11px] font-mono-num text-slate-400">
+              <span>
+                SCALE:{' '}
+                <strong className="text-slate-200 uppercase">
+                  {activeVariant?.scale_mode ?? 'linear'}
+                </strong>
+              </span>
+              <span className="text-sky-400">― 50 EMA</span>
+              <span className="text-amber-400">― 200 EMA</span>
+              <span className="text-red-400">--- Invalidation</span>
+            </div>
+          </>
+        ) : (
+          <div className="flex w-full items-center justify-between gap-4 text-[11px] text-slate-400">
+            <span className="truncate">
+              Benchmark: <strong className="font-mono-num text-slate-200">SPY</strong> · RS Line (left) &amp; Mansfield RS (right)
+            </span>
+            <div className="flex shrink-0 items-center gap-3 font-mono-num whitespace-nowrap">
+              <span className="text-sky-400">― RS Line</span>
+              <span className="text-amber-400">--- RS MA</span>
+              <span className="text-emerald-400">▮ Mansfield &gt; 0</span>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Chart Canvas Area */}
+      <div className="relative flex min-h-0 flex-1 flex-col">
+        {loading || !tickerData ? (
+          <div className="flex flex-1 items-center justify-center text-xs text-slate-400">
+            {loading ? 'Loading EOD chart data...' : 'Select a synced ticker from the watchlist.'}
+          </div>
+        ) : (
+          <>
+            <div
+              ref={mainContainerRef}
+              className={`w-full ${isPkg6 ? 'h-[62%]' : 'h-full'} min-h-[300px]`}
+            />
+            {isPkg6 && (
+              <div className="flex h-[38%] min-h-[165px] flex-col border-t border-[#252a38]">
+                <div className="flex items-center justify-between bg-[#12151e] px-3 py-1 text-[10px] font-mono-num text-slate-400">
+                  <span>RELATIVE STRENGTH VS SPY &amp; MANSFIELD RS</span>
+                  <span>
+                    RANK #{String(activeVariant?.metrics.rs_rank ?? '—')} /{' '}
+                    {String(activeVariant?.metrics.rs_rank_total ?? '—')}
+                  </span>
+                </div>
+                <div ref={rsContainerRef} className="w-full flex-1" />
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,214 @@
+"""Unit and integration tests for PulseWave Phase 1 backend."""
+
+from __future__ import annotations
+
+import json
+import math
+from pathlib import Path
+from unittest.mock import MagicMock, patch
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from backend.fetch_tiingo import (
+    TiingoAuthError,
+    _normalize_tiingo_rows,
+    fetch_ticker_eod,
+    generate_demo_eod,
+)
+from backend.packages.pkg1_elliott_wave import (
+    analyze_elliott_wave,
+    detect_zigzag_pivots,
+    fib_extension,
+    fib_retrace_ratio,
+    fib_retracement,
+    should_use_log_scale,
+)
+from backend.packages.pkg6_relative_strength import analyze_relative_strength
+from backend.resample import compute_ma_hierarchy, resample_ohlcv
+from backend.run_pipeline import run_pipeline
+
+
+def test_resample_preserves_wicks_and_volume() -> None:
+    dates = pd.bdate_range("2025-01-06", periods=10)  # 2 Mon-Fri weeks
+    df = pd.DataFrame(
+        {
+            "open": [10, 11, 12, 13, 14, 15, 16, 17, 18, 19],
+            "high": [12, 15, 13, 14, 15, 22, 18, 19, 20, 21],
+            "low": [9, 10, 8, 12, 13, 14, 15, 12, 17, 18],
+            "close": [11, 12, 13, 14, 14.5, 16, 17, 18, 19, 20.5],
+            "volume": [100] * 10,
+        },
+        index=dates,
+    )
+    weekly = resample_ohlcv(df, "weekly")
+    assert len(weekly) == 2
+    assert weekly.iloc[0]["open"] == 10
+    assert weekly.iloc[0]["high"] == 15
+    assert weekly.iloc[0]["low"] == 8
+    assert weekly.iloc[0]["close"] == 14.5
+    assert weekly.iloc[0]["volume"] == 500
+    assert weekly.iloc[1]["high"] == 22
+    assert weekly.iloc[1]["low"] == 12
+
+
+def test_fibonacci_log_vs_linear_and_two_tools() -> None:
+    # Weekly always uses log scale; Daily >100% swing uses log scale; smaller Daily uses linear
+    assert should_use_log_scale("weekly", 10.0, 12.0) is True
+    assert should_use_log_scale("daily", 10.0, 25.0) is True
+    assert should_use_log_scale("daily", 10.0, 15.0) is False
+
+    # 2-point Retracement (linear): 10 -> 20, 50% retrace = 15
+    assert math.isclose(fib_retracement(10.0, 20.0, 0.5, use_log=False), 15.0, rel_tol=1e-6)
+    # 2-point Retracement (log): 10 -> 40, 50% log retrace = sqrt(400) = 20
+    assert math.isclose(fib_retracement(10.0, 40.0, 0.5, use_log=True), 20.0, rel_tol=1e-6)
+    assert math.isclose(fib_retrace_ratio(10.0, 40.0, 20.0, use_log=True), 0.5, rel_tol=1e-6)
+
+    # 3-point Trend-Based Extension (linear): W1 10->20, W2 low 14, 1.618 ext = 14 + 16.18 = 30.18
+    assert math.isclose(fib_extension(10.0, 20.0, 14.0, 1.618, use_log=False), 30.18, rel_tol=1e-6)
+    # 3-point Trend-Based Extension (log): W1 10->20 (2x), W2 low 15, 1.0 ext = 30
+    assert math.isclose(fib_extension(10.0, 20.0, 15.0, 1.0, use_log=True), 30.0, rel_tol=1e-6)
+
+
+def test_tiingo_normalization_and_auth_error() -> None:
+    rows = [
+        {
+            "date": "2026-01-02T00:00:00.000Z",
+            "open": 100,
+            "high": 105,
+            "low": 98,
+            "close": 102,
+            "volume": 1000,
+            "adjOpen": 50,
+            "adjHigh": 52.5,
+            "adjLow": 49,
+            "adjClose": 51,
+            "adjVolume": 2000,
+        }
+    ]
+    df = _normalize_tiingo_rows(rows)
+    assert len(df) == 1
+    assert df.iloc[0]["close"] == 51.0
+    assert df.iloc[0]["volume"] == 2000.0
+
+    mock_resp = MagicMock(status_code=403, text='{"detail":"Invalid token."}')
+    with patch("backend.fetch_tiingo.requests.get", return_value=mock_resp), pytest.raises(TiingoAuthError):
+        fetch_ticker_eod("SPY", api_key="bad-key")
+
+
+def test_pkg1_elliott_wave_variants_and_scorecards() -> None:
+    oss_daily = generate_demo_eod("OSS", years=6)
+    oss_weekly = resample_ohlcv(oss_daily, "weekly")
+    oss_monthly = resample_ohlcv(oss_daily, "monthly")
+    ma_h = compute_ma_hierarchy(oss_daily, oss_weekly, oss_monthly)
+
+    pivots_tight = detect_zigzag_pivots(oss_daily, sensitivity="tight", timeframe="daily")
+    pivots_wide = detect_zigzag_pivots(oss_daily, sensitivity="wide", timeframe="daily")
+    assert len(pivots_tight) >= len(pivots_wide) >= 2
+
+    res = analyze_elliott_wave(oss_daily, "daily", ma_h, weekly_df=oss_weekly)
+    assert res.package_id == "pkg1_elliott_wave"
+    assert res.variants is not None
+    assert set(res.variants.keys()) == {
+        "tight_strict",
+        "tight_diag",
+        "medium_strict",
+        "medium_diag",
+        "wide_strict",
+        "wide_diag",
+    }
+    assert res.commentary is not None
+    assert len(res.pre_buy_checklist) == 4
+    assert [c.category for c in res.pre_buy_checklist] == [
+        "Structure",
+        "Momentum",
+        "Levels",
+        "Volume & Discipline",
+    ]
+    assert "entry_reaction" in res.scorecards
+    assert "a_plus" in res.scorecards
+
+    # Weekly must force log scale
+    res_w = analyze_elliott_wave(oss_weekly, "weekly", ma_h)
+    assert res_w.scale_mode == "log"
+
+
+def test_pkg1_wave5_exhaustion_trigger() -> None:
+    hymc_daily = generate_demo_eod("HYMC", years=6)
+    hymc_weekly = resample_ohlcv(hymc_daily, "weekly")
+    hymc_monthly = resample_ohlcv(hymc_daily, "monthly")
+    ma_h = compute_ma_hierarchy(hymc_daily, hymc_weekly, hymc_monthly)
+
+    res = analyze_elliott_wave(hymc_daily, "daily", ma_h, weekly_df=hymc_weekly)
+    # Verify Wave 5 exhaustion detection works across the crafted Wave 5 exhaustion profile
+    has_w5 = any(v.get("wave_phase") == "wave_5" for v in (res.variants or {}).values())
+    assert has_w5
+    for v in (res.variants or {}).values():
+        if v.get("wave_phase") == "wave_5":
+            sc = v["scorecards"]["wave5_exhaustion"]
+            assert sc["total"] == 5
+            if sc["score"] >= 3:
+                assert v["badge"] == "W5 Exhaustion"
+                assert v["status"] == "bearish"
+
+
+def test_pkg6_relative_strength_leader_vs_laggard() -> None:
+    dates = pd.bdate_range("2024-01-02", periods=320)
+    spy = pd.DataFrame(
+        {
+            "open": np.linspace(450, 500, 320),
+            "high": np.linspace(452, 503, 320),
+            "low": np.linspace(448, 497, 320),
+            "close": np.linspace(450, 500, 320),
+            "volume": 50_000_000.0,
+        },
+        index=dates,
+    )
+    leader = pd.DataFrame(
+        {
+            "open": np.linspace(20, 62, 320),
+            "high": np.linspace(20.5, 63, 320),
+            "low": np.linspace(19.5, 61, 320),
+            "close": np.linspace(20, 62, 320),
+            "volume": 2_000_000.0,
+        },
+        index=dates,
+    )
+    laggard = pd.DataFrame(
+        {
+            "open": np.linspace(50, 22, 320),
+            "high": np.linspace(51, 23, 320),
+            "low": np.linspace(49, 21, 320),
+            "close": np.linspace(50, 22, 320),
+            "volume": 1_500_000.0,
+        },
+        index=dates,
+    )
+    res_leader = analyze_relative_strength(leader, spy, "daily")
+    res_laggard = analyze_relative_strength(laggard, spy, "daily")
+
+    assert res_leader.status == "bullish"
+    assert res_leader.metrics["mansfield_rs"] > 0
+    assert res_laggard.status == "bearish"
+    assert res_laggard.metrics["mansfield_rs"] < 0
+
+
+def test_end_to_end_pipeline_demo(tmp_path: Path) -> None:
+    wl = tmp_path / "watchlist.json"
+    wl.write_text(json.dumps(["OSS", "ALAB", "HYMC"]), encoding="utf-8")
+    out_dir = tmp_path / "data"
+    index_doc = run_pipeline(watchlist_path=wl, output_dir=out_dir, years=6, demo=True)
+
+    assert index_doc["data_source"] == "demo_synthetic"
+    assert len(index_doc["tickers"]) == 3
+    assert (out_dir / "index.json").exists()
+    for sym in ("OSS", "ALAB", "HYMC"):
+        f = out_dir / f"{sym}.json"
+        assert f.exists()
+        doc = json.loads(f.read_text(encoding="utf-8"))
+        assert "daily" in doc["timeframes"]
+        assert "weekly" in doc["timeframes"]
+        assert "pkg1_elliott_wave" in doc["timeframes"]["daily"]["packages"]
+        assert "pkg6_relative_strength" in doc["timeframes"]["daily"]["packages"]
+        assert doc["timeframes"]["daily"]["packages"]["pkg6_relative_strength"]["metrics"]["rs_rank"] in (1, 2, 3)
