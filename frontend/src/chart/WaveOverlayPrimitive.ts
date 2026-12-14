@@ -118,15 +118,21 @@ class CycleBackgroundRenderer implements IPrimitivePaneRenderer {
         ctx.lineTo(Math.round(x1) + 0.5, height);
         ctx.stroke();
 
-        // Top-of-pane Cycle Banner pill (only if enough width so banners never overlap)
-        const banner = cyc.banner_label || `C${cyc.cycle_id}`;
+        // Top-of-pane Cycle Banner pill (with compact fallback so narrow ACTIVE / C1 spans always label cleanly)
+        const fullBanner = cyc.banner_label || `C${cyc.cycle_id}`;
+        const shortBanner = isActive ? 'ACTIVE' : `C${cyc.cycle_id}`;
         ctx.setLineDash([]);
         ctx.font = `600 ${Math.round(9 * vRatio)}px "JetBrains Mono", monospace`;
-        const tw = ctx.measureText(banner).width;
+        const fullTw = ctx.measureText(fullBanner).width;
+        const shortTw = ctx.measureText(shortBanner).width;
+        const useFull = spanW >= fullTw + 18 * hRatio;
+        const banner = useFull ? fullBanner : shortBanner;
+        const tw = useFull ? fullTw : shortTw;
         const pillW = tw + 12 * hRatio;
         const pillH = 15 * vRatio;
-        if (spanW >= pillW + 8 * hRatio) {
-          const pillX = x1 + 5 * hRatio;
+        if (spanW >= pillW + 4 * hRatio || isActive) {
+          const rawPillX = x1 + 5 * hRatio;
+          const pillX = Math.max(4 * hRatio, Math.min(width - pillW - 4 * hRatio, rawPillX));
           const pillY = 6 * vRatio;
           ctx.globalAlpha = dimmed ? 0.28 : 0.95;
           ctx.fillStyle = isActive
@@ -387,7 +393,7 @@ class WaveForegroundRenderer implements IPrimitivePaneRenderer {
           const pillH = (isActive || isIsolated ? 17 : 15) * vRatio;
           const dir = pt.kind === 'high' ? -1 : 1;
           let cy = pt.y + dir * (16 * vRatio + pillH / 2);
-          cy = Math.max(26 * vRatio + pillH / 2, Math.min(height - 14 * vRatio - pillH / 2, cy));
+          cy = Math.max(28 * vRatio + pillH / 2, Math.min(height - 14 * vRatio - pillH / 2, cy));
 
           let box: BoxRect = {
             x1: pt.x - pillW / 2,
@@ -395,9 +401,12 @@ class WaveForegroundRenderer implements IPrimitivePaneRenderer {
             x2: pt.x + pillW / 2,
             y2: cy + pillH / 2,
           };
-          // Basic vertical nudge to prevent Macro pill overlap
+          // Basic vertical nudge to prevent Macro pill overlap (never nudging above top banner strip)
           for (let tries = 0; tries < 3 && occupiedRects.some((r) => rectsOverlap(r, box)); tries++) {
-            cy += dir * (pillH + 3 * vRatio);
+            cy = Math.max(
+              28 * vRatio + pillH / 2,
+              Math.min(height - 14 * vRatio - pillH / 2, cy + dir * (pillH + 3 * vRatio)),
+            );
             box = {
               x1: pt.x - pillW / 2,
               y1: cy - pillH / 2,
@@ -461,9 +470,12 @@ class WaveForegroundRenderer implements IPrimitivePaneRenderer {
           if (x < 0 || x > width) continue;
 
           const isLong = sig.kind === 'long';
+          const dropVal = Math.max(0, sig.mfe_pct ?? 0);
           const tag = isLong
             ? `${sig.won ? '▲' : '▼'} ${sig.return_pct >= 0 ? '+' : ''}${sig.return_pct.toFixed(0)}%`
-            : `⚠ -${(sig.mfe_pct ?? 0).toFixed(0)}%`;
+            : dropVal > 0
+              ? `⚠ -${dropVal.toFixed(0)}%`
+              : `⚠ 0%`;
 
           ctx.save();
           ctx.font = `600 ${Math.round(9 * vRatio)}px "JetBrains Mono", monospace`;

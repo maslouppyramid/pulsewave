@@ -109,7 +109,7 @@ export function ChartWorkbench({
       rightPriceScale: {
         borderColor: '#252a38',
         mode: useLog ? PriceScaleMode.Logarithmic : PriceScaleMode.Normal,
-        scaleMargins: { top: 0.12, bottom: 0.22 },
+        scaleMargins: { top: 0.15, bottom: 0.22 },
       },
       timeScale: {
         borderColor: '#252a38',

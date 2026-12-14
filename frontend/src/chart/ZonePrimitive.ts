@@ -126,13 +126,14 @@ class ZonePaneRenderer implements IPrimitivePaneRenderer {
         ctx.lineTo(width, py);
         ctx.stroke();
 
-        // Right-aligned crisp label pill
+        // Compact right-aligned crisp label pill (keeps active candles completely unobstructed)
         ctx.setLineDash([]);
-        const labelText = `${pl.title} $${pl.price.toFixed(2)}`;
-        ctx.font = `600 ${Math.round(9.5 * vRatio)}px "JetBrains Mono", monospace`;
+        const shortTitle = pl.title.toLowerCase().includes('invalidation') ? 'INV' : pl.title;
+        const labelText = `${shortTitle} $${pl.price.toFixed(2)}`;
+        ctx.font = `700 ${Math.round(9.5 * vRatio)}px "JetBrains Mono", monospace`;
         const tw = ctx.measureText(labelText).width;
         const th = 12 * vRatio;
-        const px = width - tw - 14 * hRatio;
+        const px = Math.max(startX + 4 * hRatio, width - tw - 14 * hRatio);
         const pillY = py - th - 3 * vRatio;
         ctx.fillStyle = pl.color;
         ctx.beginPath();

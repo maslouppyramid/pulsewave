@@ -274,9 +274,9 @@ export function SignalInspector({
                           >
                             {isLong
                               ? `${posRet ? '+' : ''}${sig.return_pct.toFixed(1)}%`
-                              : sig.mfe_pct !== null
+                              : sig.mfe_pct !== null && sig.mfe_pct > 0
                                 ? `-${sig.mfe_pct.toFixed(0)}% drop`
-                                : `${sig.return_pct.toFixed(1)}%`}
+                                : `${sig.return_pct >= 0 ? '+' : ''}${sig.return_pct.toFixed(1)}%`}
                           </span>
                         </div>
                         <div className="mt-1 flex items-center justify-between font-mono-num text-[10px] text-slate-400">
