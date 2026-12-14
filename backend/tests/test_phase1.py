@@ -360,6 +360,16 @@ def test_pkg1_trend_gate_wave_b_guard_and_zero_volume_safety() -> None:
     for variant in (res_bull.variants or {}).values():
         assert variant.get("badge") != "Wave B Trap"
 
+    # 4. Ultra-short IPO history (< 15 bars) returns neutral Insufficient Data instead of Impulse
+    df_short = _df_from_waypoints([(0, 100.0), (5, 112.0), (9, 108.0)])
+    ma_short = compute_ma_hierarchy(
+        df_short, resample_ohlcv(df_short, "weekly"), resample_ohlcv(df_short, "monthly")
+    )
+    res_short = analyze_elliott_wave(df_short, "daily", ma_short, include_backtest=False)
+    assert res_short.status == "neutral"
+    assert res_short.badge == "Insufficient Data"
+
+
 
 
 

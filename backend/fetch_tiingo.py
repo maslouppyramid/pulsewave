@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import sys
 import time
 from collections.abc import Iterable
 from datetime import date, timedelta
@@ -106,6 +107,14 @@ def _normalize_tiingo_rows(rows: list[dict]) -> pd.DataFrame:
     return out
 
 
+def _latest_cached_file(cache_dir: Path | None, symbol: str) -> Path | None:
+    """Return the most recent dated Tiingo cache file for symbol, if any exists."""
+    if cache_dir is None or not cache_dir.exists():
+        return None
+    matches = sorted(cache_dir.glob(f"{symbol}_????-??-??.json"))
+    return matches[-1] if matches else None
+
+
 def fetch_ticker_eod(
     ticker: str,
     api_key: str | None = None,
@@ -113,6 +122,7 @@ def fetch_ticker_eod(
     cache_dir: Path | None = None,
     force_refresh: bool = False,
     max_retries: int = 3,
+    allow_stale_fallback: bool = True,
 ) -> pd.DataFrame:
     """Fetch adjusted Daily OHLCV history for a single ticker from Tiingo."""
     load_dotenv()
@@ -173,6 +183,15 @@ def fetch_ticker_eod(
             cache_file.write_text(json.dumps(rows), encoding="utf-8")
         return _normalize_tiingo_rows(rows)
 
+    if allow_stale_fallback:
+        stale = _latest_cached_file(cache_dir, symbol)
+        if stale is not None:
+            print(
+                f"[tiingo] Warning: {last_err}; falling back to prior cache {stale.name}",
+                file=sys.stderr,
+            )
+            return _normalize_tiingo_rows(json.loads(stale.read_text(encoding="utf-8")))
+
     raise TiingoError(f"Failed fetching {symbol} from Tiingo after {max_retries} attempts: {last_err}")
 
 
@@ -183,11 +202,38 @@ def fetch_universe_eod(
     cache_dir: Path | None = None,
     force_refresh: bool = False,
     pause_seconds: float = 0.25,
+    max_fetches: int | None = None,
 ) -> dict[str, pd.DataFrame]:
     """Fetch Daily OHLCV for every ticker plus SPY benchmark."""
     universe = list(dict.fromkeys([t.strip().upper() for t in tickers] + [BENCHMARK_TICKER]))
     results: dict[str, pd.DataFrame] = {}
+    network_fetches = 0
     for idx, symbol in enumerate(universe):
+        today_cached = bool(
+            cache_dir is not None
+            and not force_refresh
+            and (cache_dir / f"{symbol}_{date.today().isoformat()}.json").exists()
+        )
+        if today_cached:
+            results[symbol] = fetch_ticker_eod(
+                symbol,
+                api_key=api_key,
+                years=years,
+                cache_dir=cache_dir,
+                force_refresh=False,
+            )
+            continue
+
+        if max_fetches is not None and network_fetches >= max_fetches:
+            stale = _latest_cached_file(cache_dir, symbol)
+            if stale is not None:
+                print(
+                    f"[tiingo] Fetch budget ({max_fetches}) reached; using prior cache {stale.name} for {symbol}",
+                    file=sys.stderr,
+                )
+                results[symbol] = _normalize_tiingo_rows(json.loads(stale.read_text(encoding="utf-8")))
+                continue
+
         results[symbol] = fetch_ticker_eod(
             symbol,
             api_key=api_key,
@@ -195,6 +241,7 @@ def fetch_universe_eod(
             cache_dir=cache_dir,
             force_refresh=force_refresh,
         )
+        network_fetches += 1
         if pause_seconds > 0 and idx < len(universe) - 1:
             time.sleep(pause_seconds)
     return results

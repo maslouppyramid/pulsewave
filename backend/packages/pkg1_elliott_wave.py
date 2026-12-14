@@ -592,7 +592,11 @@ def _evaluate_variant(
         len(macd_line) >= 5
         and macd_line.iloc[-1] > macd_sig.iloc[-1]
         and any(macd_line.iloc[-k] <= macd_sig.iloc[-k] for k in range(2, 6))
-    ) or bool(macd_line.iloc[-1] > macd_sig.iloc[-1] and macd_line.iloc[-1] > macd_line.iloc[-2])
+    ) or bool(
+        len(macd_line) >= 2
+        and macd_line.iloc[-1] > macd_sig.iloc[-1]
+        and macd_line.iloc[-1] > macd_line.iloc[-2]
+    )
 
     # Default swing scale determination
     recent_low = float(df["low"].tail(180).min())
@@ -1406,7 +1410,15 @@ def _evaluate_variant(
 
     # Status, Badge, Title, Summary
     status: StatusType = "neutral"
-    if a_plus_setup:
+    if len(df) < 15 or len(pivots) < 2:
+        status = "neutral"
+        badge = "Insufficient Data"
+        title = "Insufficient History for Wave Structure"
+        summary = (
+            f"Only {len(df)} {timeframe} bars available; at least 15 bars and 2 confirmed swings "
+            "are needed for reliable Elliott Wave structure."
+        )
+    elif a_plus_setup:
         status = "bullish"
         badge = "A+ Setup"
         title = "A+ High-Conviction Wave 2 Confluence Setup"

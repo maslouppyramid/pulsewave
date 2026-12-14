@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { WatchlistGroup } from '../types';
 
-const STORAGE_KEY = 'pulsewave.watchlist.groups.v2';
+const STORAGE_KEY = 'pulsewave.watchlist.groups.v3';
 
 function slugify(name: string): string {
   const base = name

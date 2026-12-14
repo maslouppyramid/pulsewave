@@ -174,6 +174,7 @@ def run_pipeline(
     years: int = 6,
     demo: bool = False,
     force_refresh: bool = False,
+    max_fetches: int | None = None,
 ) -> dict[str, Any]:
     """Execute the full PulseWave EOD pipeline and emit index.json + per-ticker JSON files."""
     groups = load_watchlist_groups(watchlist_path)
@@ -198,6 +199,7 @@ def run_pipeline(
             years=years,
             cache_dir=cache_dir,
             force_refresh=force_refresh,
+            max_fetches=max_fetches,
         )
         data_source = "tiingo"
 
@@ -347,6 +349,12 @@ def main() -> None:
     parser.add_argument("--years", type=int, default=6)
     parser.add_argument("--demo", action="store_true", help="Use deterministic synthetic demo OHLCV data.")
     parser.add_argument("--force-refresh", action="store_true", help="Bypass daily Tiingo file cache.")
+    parser.add_argument(
+        "--max-fetches",
+        type=int,
+        default=None,
+        help="Optional cap on live network requests before reusing prior cached files.",
+    )
     args = parser.parse_args()
 
     doc = run_pipeline(
@@ -355,6 +363,7 @@ def main() -> None:
         years=args.years,
         demo=args.demo,
         force_refresh=args.force_refresh,
+        max_fetches=args.max_fetches,
     )
     print(
         f"PulseWave pipeline complete ({doc['data_source']}): "

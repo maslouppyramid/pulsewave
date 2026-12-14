@@ -2,8 +2,9 @@ name: Daily EOD Market Sync
 
 on:
   schedule:
-    # Monday-Friday after US market close (~5:30 PM ET)
+    # Two-wave Mon-Fri sync (~5:30 PM & ~6:35 PM ET) so >50 tickers fit within Tiingo's 50 req/hr free tier
     - cron: '30 22 * * 1-5'
+    - cron: '35 23 * * 1-5'
   workflow_dispatch:
     inputs:
       demo:
@@ -29,6 +30,14 @@ jobs:
           cache: 'pip'
           cache-dependency-path: backend/requirements.txt
 
+      - name: Restore Tiingo EOD daily cache
+        uses: actions/cache@v4
+        with:
+          path: backend/.cache
+          key: tiingo-eod-cache-${{ github.run_id }}
+          restore-keys: |
+            tiingo-eod-cache-
+
       - name: Install backend dependencies
         run: pip install -r backend/requirements.txt
 
@@ -39,7 +48,7 @@ jobs:
           if [ "${{ inputs.demo }}" = "true" ]; then
             python backend/run_pipeline.py --demo
           else
-            python backend/run_pipeline.py --force-refresh
+            python backend/run_pipeline.py --max-fetches 45
           fi
 
       - name: Commit and push updated JSON data

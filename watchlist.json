@@ -2,33 +2,125 @@
   "groups": [
     {
       "id": "indexes",
-      "name": "Indexes",
-      "tickers": ["SPY", "QQQ", "IWM", "SMH"]
+      "name": "Indexes & ETFs",
+      "tickers": [
+        "SPY",
+        "QQQ",
+        "IWM",
+        "SMH",
+        "SOXX",
+        "DRAM",
+        "LYTE",
+        "LAZR",
+        "NCLD",
+        "UFO",
+        "NASA",
+        "WGMI",
+        "XBI",
+        "EWY"
+      ]
     },
     {
       "id": "big-tech",
-      "name": "Big Tech",
-      "tickers": ["AAPL", "MSFT", "NVDA", "AMZN", "META"]
+      "name": "Big Tech & AI Leaders",
+      "tickers": [
+        "AAPL",
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "META",
+        "GOOG",
+        "TSLA",
+        "BABA",
+        "RDDT",
+        "ANT"
+      ]
+    },
+    {
+      "id": "semiconductors",
+      "name": "Semiconductors & Memory",
+      "tickers": [
+        "AMD",
+        "AVGO",
+        "ARM",
+        "INTC",
+        "MU",
+        "SNDK",
+        "TSEM",
+        "INDI",
+        "NVTS",
+        "AEHR",
+        "TRT"
+      ]
     },
     {
       "id": "ai-datacenters",
-      "name": "AI Datacenters",
-      "tickers": ["ALAB", "OSS", "VRT", "ANET", "VST", "SMCI"]
+      "name": "AI Datacenters & Neocloud",
+      "tickers": [
+        "ALAB",
+        "OSS",
+        "VRT",
+        "ANET",
+        "VST",
+        "SMCI",
+        "CRDO",
+        "DELL",
+        "NET",
+        "NBIS",
+        "NUAI",
+        "BRUN",
+        "WYFI"
+      ]
+    },
+    {
+      "id": "photonics-optics",
+      "name": "Photonics & Optics",
+      "tickers": [
+        "LPTH",
+        "AAOI",
+        "OPTX",
+        "ALMU"
+      ]
     },
     {
       "id": "space",
       "name": "Space",
-      "tickers": ["RDW", "RKLB", "ASTS", "PL", "ONDS"]
+      "tickers": [
+        "RDW",
+        "RKLB",
+        "ASTS",
+        "PL",
+        "ONDS",
+        "SIDU",
+        "SPIR"
+      ]
     },
     {
       "id": "crypto",
-      "name": "Crypto",
-      "tickers": ["COIN", "MSTR", "MARA", "CLSK"]
+      "name": "Crypto & Miners",
+      "tickers": [
+        "COIN",
+        "MSTR",
+        "MARA",
+        "CLSK",
+        "IREN",
+        "CIFR"
+      ]
     },
     {
       "id": "minerals-industrials",
-      "name": "Minerals & Industrials",
-      "tickers": ["LAC", "AREC", "USAR", "HYMC", "MOS", "VELO", "TE", "LPTH"]
+      "name": "Minerals, Industrials & Biotech",
+      "tickers": [
+        "LAC",
+        "AREC",
+        "USAR",
+        "HYMC",
+        "MOS",
+        "VELO",
+        "TE",
+        "VPG",
+        "IBRX"
+      ]
     }
   ]
 }
