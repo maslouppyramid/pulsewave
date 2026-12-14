@@ -212,3 +212,44 @@ def test_end_to_end_pipeline_demo(tmp_path: Path) -> None:
         assert "pkg1_elliott_wave" in doc["timeframes"]["daily"]["packages"]
         assert "pkg6_relative_strength" in doc["timeframes"]["daily"]["packages"]
         assert doc["timeframes"]["daily"]["packages"]["pkg6_relative_strength"]["metrics"]["rs_rank"] in (1, 2, 3)
+
+
+def _df_from_waypoints(waypoints: list[tuple[int, float]]) -> pd.DataFrame:
+    total = waypoints[-1][0] + 1
+    xs = [w[0] for w in waypoints]
+    ys = [w[1] for w in waypoints]
+    close = np.interp(np.arange(total), xs, ys)
+    dates = pd.bdate_range("2026-01-02", periods=total)
+    return pd.DataFrame(
+        {
+            "open": close,
+            "high": close * 1.01,
+            "low": close * 0.99,
+            "close": close,
+            "volume": np.full(total, 1_000_000.0),
+        },
+        index=dates,
+    )
+
+
+def test_pkg1_anchors_new_cycle_low_and_detects_wxy() -> None:
+    # Pattern like real AREC/RDW: pre-bottom low 0.78 -> bounce 1.09 -> true bottom 0.57 -> W1 1.71 -> W2 1.18
+    df_post_bottom = _df_from_waypoints([
+        (0, 2.95), (25, 0.78), (32, 1.09), (36, 0.57), (46, 1.71), (53, 1.18), (55, 1.24),
+    ])
+    ma_h = compute_ma_hierarchy(df_post_bottom, resample_ohlcv(df_post_bottom, "weekly"), resample_ohlcv(df_post_bottom, "monthly"))
+    res_pb = analyze_elliott_wave(df_post_bottom, "daily", ma_h)
+    assert res_pb.wave_phase == "wave_2"
+    assert res_pb.badge != "W2 Invalidated"
+    assert res_pb.levels.invalidation is not None and res_pb.levels.invalidation < 0.65
+    assert res_pb.scale_mode == "log"  # >100% swing ($0.57 -> $1.71)
+
+    # Pattern like real ALAB/VELO Daily: High -> A -> B -> W(C) -> X -> lower Y
+    df_wxy = _df_from_waypoints([
+        (0, 500.0), (20, 245.0), (45, 400.0), (65, 178.0), (75, 240.0), (85, 167.0),
+    ])
+    ma_h_wxy = compute_ma_hierarchy(df_wxy, resample_ohlcv(df_wxy, "weekly"), resample_ohlcv(df_wxy, "monthly"))
+    res_wxy = analyze_elliott_wave(df_wxy, "daily", ma_h_wxy)
+    assert res_wxy.wave_phase == "complex_wxy"
+    assert res_wxy.badge == "W–X–Y Alert"
+

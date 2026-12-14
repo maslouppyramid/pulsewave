@@ -320,6 +320,7 @@ def _detect_volume_signature(df: pd.DataFrame) -> tuple[bool, str]:
 def _detect_ma_flip_or_reclaim(
     df: pd.DataFrame,
     ma_hierarchy: dict[str, float | None],
+    support_anchor: float | None = None,
 ) -> tuple[bool, bool, str, list[tuple[str, float, float]]]:
     """Check MA hierarchy proximity, Resistance-to-Support flip, or MA failure."""
     close = float(df["close"].iloc[-1])
@@ -349,7 +350,12 @@ def _detect_ma_flip_or_reclaim(
         if val is None or val <= 0:
             continue
         dist = (close - val) / val
-        if -0.04 <= dist <= 0.08:
+        anchor_near = (
+            support_anchor is not None
+            and support_anchor > 0
+            and abs(support_anchor - val) / val <= 0.06
+        )
+        if (-0.05 <= dist <= 0.08) or anchor_near:
             near_supports.append((label, val, weight))
         if -0.06 <= dist < -0.015 and last_vol > avg_vol * 1.25:
             ma_failed = True
@@ -410,18 +416,24 @@ def _classify_abc_correction(
 ) -> tuple[str, list[float], str]:
     """Classify Zigzag, Regular/Expanded/Running Flat, Triangle, or Complex W-X-Y."""
     b_retrace = fib_retrace_ratio(a_start, a_end, b_end, use_log)
+    c_ext_618 = fib_extension(a_start, a_end, b_end, 0.618, use_log)
     c_ext_100 = fib_extension(a_start, a_end, b_end, 1.0, use_log)
+    c_ext_1272 = fib_extension(a_start, a_end, b_end, 1.272, use_log)
     c_ext_1618 = fib_extension(a_start, a_end, b_end, 1.618, use_log)
 
-    # Check Triangle (5 contracting swings near the end)
+    # Check Contracting Triangle (5 swings with strictly lower highs AND higher lows)
     if len(prior_pivots) >= 6:
         last5 = prior_pivots[-5:]
+        highs_t = [p.price for p in last5 if p.kind == "high"]
+        lows_t = [p.price for p in last5 if p.kind == "low"]
         ranges = [abs(last5[i + 1].price - last5[i].price) for i in range(4)]
-        if ranges[0] > ranges[1] > ranges[2] and ranges[3] < ranges[1]:
+        converging_highs = len(highs_t) >= 2 and all(highs_t[i] > highs_t[i + 1] for i in range(len(highs_t) - 1))
+        converging_lows = len(lows_t) >= 2 and all(lows_t[i] < lows_t[i + 1] for i in range(len(lows_t) - 1))
+        if converging_highs and converging_lows and ranges[0] > ranges[1] > ranges[2]:
             thrust = abs(last5[1].price - last5[0].price)
             return (
                 "Triangle (3-3-3-3-3)",
-                [round(min(c_price + thrust * 0.85, c_price + thrust), 2), round(c_price + thrust, 2)],
+                [round(min(lows_t), 2), round(max(lows_t), 2)],
                 f"Contracting A-E triangle detected; projected A-B thrust target ~${c_price + thrust:.2f}",
             )
 
@@ -429,8 +441,8 @@ def _classify_abc_correction(
         if c_price < a_end * 0.99:
             return (
                 "Expanded Flat (3-3-5)",
-                [round(min(c_ext_1618, c_ext_100), 2), round(max(c_ext_1618, c_ext_100), 2)],
-                f"Wave B exceeded A start ({b_retrace*100:.0f}%); C targeting 1.618 ext (${c_ext_1618:.2f})",
+                [round(min(c_ext_1272, c_ext_100), 2), round(max(c_ext_1272, c_ext_100), 2)],
+                f"Wave B exceeded A start ({b_retrace*100:.0f}%); C targeting 1.0–1.272 ext (${c_ext_100:.2f}–${c_ext_1272:.2f}, max 1.618 @ ${c_ext_1618:.2f})",
             )
         return (
             "Running Flat (3-3-5) — Rare, verify count",
@@ -445,8 +457,8 @@ def _classify_abc_correction(
         )
     return (
         "Zigzag (5-3-5)",
-        [round(min(c_ext_1618, c_ext_100), 2), round(max(c_ext_1618, c_ext_100), 2)],
-        f"Wave B retraced {b_retrace*100:.0f}% of A (0.50-0.786 zone); C targets 1.0x (${c_ext_100:.2f}) / 1.618x (${c_ext_1618:.2f})",
+        [round(min(c_ext_100, c_ext_618), 2), round(max(c_ext_100, c_ext_618), 2)],
+        f"Wave B retraced {b_retrace*100:.0f}% of A (0.50-0.786 zone); C targets 0.618x (${c_ext_618:.2f}) – 1.0x (${c_ext_100:.2f})",
     )
 
 
@@ -570,7 +582,7 @@ def _evaluate_variant(
     w4_low: Pivot | None = None
     w5_top: Pivot | None = None
 
-    # Search trailing pivots for best bullish impulse or active correction anchor
+    # Search trailing pivots for best bullish impulse, W-X-Y complex correction, or active A-B-C
     best_wave_count = 0
     if len(pivots) >= 6:
         tail6 = pivots[-6:]
@@ -586,21 +598,22 @@ def _evaluate_variant(
                 w1_start, w1_top, w2_low, w3_top, w4_low, w5_top = tail6
                 best_wave_count = 5
             else:
-                # Active bounce off Wave 4 low before clearing Wave 3 high
                 w1_start, w1_top, w2_low, w3_top, w4_low = tail6[:5]
                 best_wave_count = 4
                 labeled_pivots = [
                     (w1_start, "0"), (w1_top, "1"), (w2_low, "2"), (w3_top, "3"), (w4_low, "4"),
                 ]
-        # Case 2: Wave 1 followed by 3-wave A-B-C Wave 2 pullback + right-edge bounce (0-1-A-B-2(C)-bounce)
+        # Case 2: Wave 1 followed by valid 3-wave A-B-C Wave 2 pullback + bounce (0-1-A-B-2(C)-bounce)
+        # Strictly requires A_low > W0_low AND C_low > W0_low so stale pre-bottom lows are never anchored!
         elif (
             tail6[0].kind == "low"
             and tail6[1].price > tail6[0].price
             and tail6[2].price < tail6[1].price
+            and tail6[2].price > tail6[0].price
             and tail6[3].price > tail6[2].price
             and tail6[3].price <= tail6[1].price * 1.05
             and tail6[4].price < tail6[3].price
-            and tail6[4].price > tail6[0].price * 0.97
+            and tail6[4].price > tail6[0].price
             and tail6[5].price > tail6[4].price
         ):
             w1_start = tail6[0]
@@ -613,6 +626,28 @@ def _evaluate_variant(
                 (tail6[2], "A"),
                 (tail6[3], "B"),
                 (tail6[4], "2 (C)"),
+            ]
+        # Case 3: Descending 6-pivot Complex W-X-Y Correction (High -> A -> B -> C -> X -> lower Y)
+        # Echo Analysis Rule 1.4: A-B-C completes, bounces (X), and rolls over to a new low (Y < C)
+        elif (
+            tail6[0].kind == "high"
+            and tail6[1].price < tail6[0].price
+            and tail6[2].price > tail6[1].price
+            and tail6[2].price < tail6[0].price
+            and tail6[3].price < tail6[1].price
+            and tail6[4].price > tail6[3].price
+            and tail6[4].price < tail6[2].price
+            and tail6[5].price <= tail6[3].price * 1.03
+        ):
+            best_wave_count = -4  # Complex W-X-Y
+            wxy_alert = True
+            labeled_pivots = [
+                (tail6[0], "0"),
+                (tail6[1], "A"),
+                (tail6[2], "B"),
+                (tail6[3], "W (C)"),
+                (tail6[4], "X"),
+                (tail6[5], "Y"),
             ]
 
     if best_wave_count == 0 and len(pivots) >= 5:
@@ -630,10 +665,11 @@ def _evaluate_variant(
             tail5[0].kind == "low"
             and tail5[1].price > tail5[0].price
             and tail5[2].price < tail5[1].price
+            and tail5[2].price > tail5[0].price
             and tail5[3].price > tail5[2].price
             and tail5[3].price <= tail5[1].price * 1.05
             and tail5[4].price < tail5[3].price
-            and tail5[4].price > tail5[0].price * 0.97
+            and tail5[4].price > tail5[0].price
         ):
             w1_start = tail5[0]
             w1_top = tail5[1]
@@ -663,14 +699,20 @@ def _evaluate_variant(
                 w1_start, w1_top, w2_low = tail4[:3]
                 best_wave_count = 2
                 labeled_pivots = [(w1_start, "0"), (w1_top, "1"), (w2_low, "2")]
-        # Bearish A-B-C correction (High -> Low -> High -> Low)
+        # High -> Low -> High -> Low: distinguish true Wave C (making/testing lower low)
+        # from a fresh higher-low 0-1-2 reversal attempt off a cycle low!
         elif (
             tail4[0].kind == "high"
             and tail4[1].price < tail4[0].price
             and tail4[2].price > tail4[1].price
             and tail4[3].price < tail4[2].price
         ):
-            if len(pivots) >= 5 and pivots[-5].kind == "low" and pivots[-5].price < tail4[3].price * 1.03:
+            if (
+                len(pivots) >= 5
+                and pivots[-5].kind == "low"
+                and pivots[-5].price < tail4[1].price
+                and pivots[-5].price < tail4[3].price
+            ):
                 w1_start = pivots[-5]
                 w1_top = tail4[0]
                 w2_low = tail4[3]
@@ -682,8 +724,18 @@ def _evaluate_variant(
                     (tail4[2], "B"),
                     (tail4[3], "2 (C)"),
                 ]
+            elif (
+                tail4[3].price > tail4[1].price * 1.05
+                and (tail4[2].price / max(tail4[1].price, 1e-9) - 1.0) >= 0.20
+            ):
+                # Higher low holding well above cycle bottom after >=20% Wave 1 rally -> developing 0-1-2
+                w1_start = tail4[1]
+                w1_top = tail4[2]
+                w2_low = tail4[3]
+                best_wave_count = 2
+                labeled_pivots = [(w1_start, "0"), (w1_top, "1"), (w2_low, "2")]
             else:
-                best_wave_count = -3  # Pure A-B-C Wave C
+                best_wave_count = -3  # True bearish A-B-C Wave C
                 labeled_pivots = [
                     (tail4[0], "0"),
                     (tail4[1], "A"),
@@ -992,6 +1044,39 @@ def _evaluate_variant(
             invalidation_basis="close",
         )
 
+    elif best_wave_count == -4 and len(labeled_pivots) >= 6:
+        wave_phase = "complex_wxy"
+        wxy_alert = True
+        is_three_wave_pullback = False
+        _, _, pb, pw, px, py = [lp[0] for lp in labeled_pivots[:6]]
+        correction_type = "Complex Correction (W–X–Y) — Lower Highs & Lower Lows"
+        y_lo = round(min(py.price, pw.price) * 0.96, 2)
+        y_hi = round(max(py.price, pw.price), 2)
+        zones.append({
+            "label": "W–X–Y Base Test Zone (Avoid Forcing W1)",
+            "low": y_lo,
+            "high": y_hi,
+            "color": "rgba(239, 68, 68, 0.13)",
+            "borderColor": "rgba(239, 68, 68, 0.55)",
+            "kind": "support",
+        })
+        zones.append({
+            "label": "X-Wave Reclaim Resistance",
+            "low": round(px.price * 0.96, 2),
+            "high": round(px.price * 1.04, 2),
+            "color": "rgba(245, 158, 11, 0.14)",
+            "borderColor": "rgba(245, 158, 11, 0.55)",
+            "kind": "target",
+        })
+        levels = Levels(
+            target=round(px.price, 2),
+            target_zone=[round(px.price, 2), round(pb.price, 2)],
+            support=round(py.price, 2),
+            support_zone=[y_lo, y_hi],
+            invalidation=round(py.price, 2),
+            invalidation_basis="close",
+        )
+
     elif best_wave_count == -3 and len(labeled_pivots) >= 4:
         wave_phase = "wave_c"
         is_three_wave_pullback = True
@@ -1005,7 +1090,7 @@ def _evaluate_variant(
             wave_phase = "complex_wxy"
             correction_type = "Possible Complex W–X–Y Correction"
         zones.append({
-            "label": "Wave C Completion Zone (1.0–1.618 of A)",
+            "label": "Wave C Completion Zone (0.618–1.0 of A)",
             "low": c_zone[0],
             "high": c_zone[1],
             "color": "rgba(16, 185, 129, 0.14)",
@@ -1039,8 +1124,10 @@ def _evaluate_variant(
         })
 
     # 1.3 Support Hierarchy & Confluence Check (>= 2 independent reasons)
-    ma_reclaimed, ma_failed, ma_detail, near_mas = _detect_ma_flip_or_reclaim(df, ma_hierarchy)
     support_anchor = levels.support or close
+    ma_reclaimed, ma_failed, ma_detail, near_mas = _detect_ma_flip_or_reclaim(
+        df, ma_hierarchy, support_anchor=support_anchor
+    )
     touch_count = _count_structural_touches(pivots, support_anchor)
     confluence_reasons: list[str] = []
     if fib_stacking:

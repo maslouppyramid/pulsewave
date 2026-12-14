@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-14T06:11:33.396856+00:00",
+  "generated_at": "2026-12-14T06:19:19.186088+00:00",
   "data_source": "tiingo",
   "phase": 1,
   "benchmark": "SPY",
@@ -41,14 +41,14 @@
             "total": 2
           },
           "a_plus_setup": false,
-          "wave_phase": "wave_c",
+          "wave_phase": "wave_2",
           "rs_rank": 7,
           "mansfield_rs": -50.42,
           "dist_52w_high_pct": -76.44,
           "packages": {
             "pkg1_elliott_wave": {
               "status": "bullish",
-              "badge": "Wave C Zone",
+              "badge": "W2 Sweet Spot",
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {
@@ -91,18 +91,18 @@
       "timeframes": {
         "daily": {
           "confluence": {
-            "bullish": 1,
+            "bullish": 0,
             "total": 2
           },
           "a_plus_setup": false,
-          "wave_phase": "wave_c",
+          "wave_phase": "complex_wxy",
           "rs_rank": 11,
           "mansfield_rs": -76.47,
           "dist_52w_high_pct": -90.93,
           "packages": {
             "pkg1_elliott_wave": {
-              "status": "bullish",
-              "badge": "Wave C Zone",
+              "status": "bearish",
+              "badge": "W\u2013X\u2013Y Alert",
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {
@@ -149,14 +149,14 @@
             "total": 2
           },
           "a_plus_setup": false,
-          "wave_phase": "wave_c",
+          "wave_phase": "wave_2",
           "rs_rank": 12,
           "mansfield_rs": -80.88,
           "dist_52w_high_pct": -91.51,
           "packages": {
             "pkg1_elliott_wave": {
               "status": "neutral",
-              "badge": "Wave C Zone",
+              "badge": "W2 Deep (0.886)",
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {
@@ -172,14 +172,14 @@
             "total": 2
           },
           "a_plus_setup": false,
-          "wave_phase": "wave_c",
+          "wave_phase": "wave_2",
           "rs_rank": 12,
           "mansfield_rs": -80.64,
           "dist_52w_high_pct": -91.51,
           "packages": {
             "pkg1_elliott_wave": {
               "status": "neutral",
-              "badge": "Wave C Zone",
+              "badge": "W2 Deep (0.886)",
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {
@@ -199,18 +199,18 @@
       "timeframes": {
         "daily": {
           "confluence": {
-            "bullish": 0,
+            "bullish": 1,
             "total": 2
           },
           "a_plus_setup": false,
-          "wave_phase": "wave_c",
+          "wave_phase": "wave_2",
           "rs_rank": 8,
           "mansfield_rs": -53.03,
           "dist_52w_high_pct": -73.82,
           "packages": {
             "pkg1_elliott_wave": {
-              "status": "neutral",
-              "badge": "Wave C Zone",
+              "status": "bullish",
+              "badge": "W2 Sweet Spot",
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {
@@ -253,7 +253,7 @@
       "timeframes": {
         "daily": {
           "confluence": {
-            "bullish": 0,
+            "bullish": 1,
             "total": 2
           },
           "a_plus_setup": false,
@@ -263,8 +263,8 @@
           "dist_52w_high_pct": -68.06,
           "packages": {
             "pkg1_elliott_wave": {
-              "status": "bearish",
-              "badge": "W2 Invalidated",
+              "status": "bullish",
+              "badge": "W2 Sweet Spot",
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {
@@ -280,14 +280,14 @@
             "total": 2
           },
           "a_plus_setup": false,
-          "wave_phase": "wave_c",
+          "wave_phase": "wave_2",
           "rs_rank": 5,
           "mansfield_rs": -44.31,
           "dist_52w_high_pct": -68.06,
           "packages": {
             "pkg1_elliott_wave": {
               "status": "neutral",
-              "badge": "Wave C Zone",
+              "badge": "W2 Coiling",
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {
@@ -334,14 +334,14 @@
             "total": 2
           },
           "a_plus_setup": false,
-          "wave_phase": "wave_c",
+          "wave_phase": "complex_wxy",
           "rs_rank": 10,
           "mansfield_rs": -69.51,
           "dist_52w_high_pct": -83.91,
           "packages": {
             "pkg1_elliott_wave": {
-              "status": "neutral",
-              "badge": "Wave C Zone",
+              "status": "bearish",
+              "badge": "W\u2013X\u2013Y Alert",
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {
@@ -371,8 +371,8 @@
           "dist_52w_high_pct": -75.05,
           "packages": {
             "pkg1_elliott_wave": {
-              "status": "bearish",
-              "badge": "W2 Invalidated",
+              "status": "neutral",
+              "badge": "W2 Deep (0.886)",
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {
@@ -425,8 +425,8 @@
           "dist_52w_high_pct": -74.89,
           "packages": {
             "pkg1_elliott_wave": {
-              "status": "bearish",
-              "badge": "W2 Invalidated",
+              "status": "neutral",
+              "badge": "W2 Coiling",
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {
@@ -469,18 +469,18 @@
       "timeframes": {
         "daily": {
           "confluence": {
-            "bullish": 1,
+            "bullish": 0,
             "total": 2
           },
           "a_plus_setup": false,
-          "wave_phase": "wave_c",
+          "wave_phase": "complex_wxy",
           "rs_rank": 2,
           "mansfield_rs": -19.43,
           "dist_52w_high_pct": -62.55,
           "packages": {
             "pkg1_elliott_wave": {
-              "status": "bullish",
-              "badge": "Wave C Zone",
+              "status": "bearish",
+              "badge": "W\u2013X\u2013Y Alert",
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {
@@ -654,18 +654,18 @@
         },
         "weekly": {
           "confluence": {
-            "bullish": 0,
+            "bullish": 1,
             "total": 2
           },
           "a_plus_setup": false,
-          "wave_phase": "wave_c",
+          "wave_phase": "wave_2",
           "rs_rank": 1,
           "mansfield_rs": -8.84,
           "dist_52w_high_pct": -34.03,
           "packages": {
             "pkg1_elliott_wave": {
-              "status": "neutral",
-              "badge": "Wave C Zone",
+              "status": "bullish",
+              "badge": "W2 Sweet Spot",
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {

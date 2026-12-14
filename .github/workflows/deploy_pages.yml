@@ -3,6 +3,9 @@ name: Deploy PulseWave to GitHub Pages
 on:
   push:
     branches: ['main']
+  workflow_run:
+    workflows: ['Daily EOD Market Sync']
+    types: [completed]
   workflow_dispatch:
 
 permissions:
