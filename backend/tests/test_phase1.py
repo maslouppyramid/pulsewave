@@ -291,3 +291,31 @@ def test_pkg1_wave_history_and_walk_forward_backtest_integrity() -> None:
             assert sig["entry_price"] > sig["invalidation"]
 
 
+def test_load_watchlist_groups_and_flat_compat(tmp_path: Path) -> None:
+    from backend.fetch_tiingo import load_watchlist, load_watchlist_groups
+
+    grouped_file = tmp_path / "grouped.json"
+    grouped_file.write_text(
+        json.dumps(
+            {
+                "groups": [
+                    {"id": "indexes", "name": "Indexes", "tickers": ["spy", "QQQ"]},
+                    {"id": "space", "name": "Space", "tickers": ["RKLB", "SPY"]},
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    groups = load_watchlist_groups(grouped_file)
+    assert len(groups) == 2
+    assert groups[0]["tickers"] == ["SPY", "QQQ"]
+    assert load_watchlist(grouped_file) == ["SPY", "QQQ", "RKLB"]
+
+    flat_file = tmp_path / "flat.json"
+    flat_file.write_text(json.dumps(["OSS", "ALAB"]), encoding="utf-8")
+    flat_groups = load_watchlist_groups(flat_file)
+    assert len(flat_groups) == 1
+    assert flat_groups[0]["tickers"] == ["OSS", "ALAB"]
+
+
+

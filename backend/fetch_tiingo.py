@@ -27,18 +27,50 @@ class TiingoAuthError(TiingoError):
     """Raised when Tiingo rejects TIINGO_API_KEY (401/403)."""
 
 
-def load_watchlist(watchlist_path: Path) -> list[str]:
-    """Load and normalize uppercase ticker symbols from watchlist.json."""
+def load_watchlist_groups(watchlist_path: Path) -> list[dict[str, object]]:
+    """Load categorized watchlist groups from watchlist.json (also supports legacy flat lists)."""
     raw = json.loads(watchlist_path.read_text(encoding="utf-8"))
-    if not isinstance(raw, list):
-        raise TypeError(f"Expected JSON array in {watchlist_path}")
+
+    if isinstance(raw, list):
+        raw_groups = [{"id": "default", "name": "Watchlist", "tickers": raw}]
+    elif isinstance(raw, dict) and isinstance(raw.get("groups"), list):
+        raw_groups = raw["groups"]
+    else:
+        raise TypeError(f"Expected JSON array or {{'groups': [...]}} object in {watchlist_path}")
+
+    groups: list[dict[str, object]] = []
+    seen_ids: set[str] = set()
+    for idx, entry in enumerate(raw_groups):
+        if not isinstance(entry, dict) or not isinstance(entry.get("tickers"), list):
+            raise TypeError(f"Invalid group entry at index {idx} in {watchlist_path}")
+        name = str(entry.get("name") or f"Group {idx + 1}").strip()
+        raw_id = str(entry.get("id") or name.lower().replace(" ", "-")).strip()
+        gid = "".join(ch if ch.isalnum() or ch == "-" else "-" for ch in raw_id.lower()).strip("-") or f"group-{idx + 1}"
+        if gid in seen_ids:
+            gid = f"{gid}-{idx + 1}"
+        seen_ids.add(gid)
+
+        seen_syms: set[str] = set()
+        syms: list[str] = []
+        for item in entry["tickers"]:
+            sym = str(item).strip().upper()
+            if sym and sym not in seen_syms:
+                seen_syms.add(sym)
+                syms.append(sym)
+        groups.append({"id": gid, "name": name, "tickers": syms})
+    return groups
+
+
+def load_watchlist(watchlist_path: Path) -> list[str]:
+    """Load and deduplicate all uppercase ticker symbols across watchlist groups."""
+    groups = load_watchlist_groups(watchlist_path)
     seen: set[str] = set()
     tickers: list[str] = []
-    for item in raw:
-        sym = str(item).strip().upper()
-        if sym and sym not in seen:
-            seen.add(sym)
-            tickers.append(sym)
+    for g in groups:
+        for sym in g["tickers"]:  # type: ignore[union-attr]
+            if sym not in seen:
+                seen.add(sym)
+                tickers.append(sym)
     return tickers
 
 

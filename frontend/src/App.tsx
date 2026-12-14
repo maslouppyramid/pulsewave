@@ -39,14 +39,26 @@ export default function App() {
   const [tickerCache, setTickerCache] = useState<Record<string, TickerPayload>>({});
   const [loadingTicker, setLoadingTicker] = useState(false);
 
-  const defaultWatchlist = useMemo(() => indexData?.watchlist ?? [], [indexData]);
+  const defaultGroups = useMemo(() => {
+    if (indexData?.groups && indexData.groups.length > 0) return indexData.groups;
+    if (indexData?.watchlist && indexData.watchlist.length > 0) {
+      return [{ id: 'default', name: 'Watchlist', tickers: indexData.watchlist }];
+    }
+    return [];
+  }, [indexData]);
+
   const {
+    groups,
     tickers: watchlist,
+    createGroup,
+    renameGroup,
+    deleteGroup,
     addTicker,
     removeTicker,
+    moveTicker,
     resetWatchlist,
     exportWatchlistJson,
-  } = useWatchlist(defaultWatchlist);
+  } = useWatchlist(defaultGroups);
 
   // Auto-sync Backtest overlay visibility with Inspector tab (clean Live view by default!)
   const handleInspectorTabChange = useCallback((nextTab: InspectorTab) => {
@@ -239,29 +251,35 @@ export default function App() {
       {view === 'matrix' ? (
         <ConfluenceMatrix
           rows={indexData?.tickers ?? []}
-          watchlist={watchlist}
+          groups={groups}
+          backtestAggregates={indexData?.backtest_aggregates?.[timeframe]}
           timeframe={timeframe}
           onTimeframeChange={setTimeframe}
           onSelectTicker={handleOpenTicker}
-          onAddTicker={(sym) => {
-            addTicker(sym);
+          onCreateGroup={createGroup}
+          onRenameGroup={renameGroup}
+          onDeleteGroup={deleteGroup}
+          onAddTicker={(sym, gid) => {
+            addTicker(sym, gid);
           }}
           onRemoveTicker={removeTicker}
+          onMoveTicker={moveTicker}
           onResetWatchlist={resetWatchlist}
           onExportWatchlist={exportWatchlistJson}
         />
       ) : (
         <div className="flex min-h-0 flex-1 flex-col lg:flex-row overflow-hidden">
           <WatchlistRail
-            watchlist={watchlist}
+            groups={groups}
             rows={indexData?.tickers ?? []}
             selectedTicker={selectedTicker}
             timeframe={timeframe}
             collapsed={railCollapsed}
             onToggleCollapse={() => setRailCollapsed((c) => !c)}
             onSelectTicker={(sym) => setSelectedTicker(sym)}
-            onAddTicker={(sym) => {
-              const added = addTicker(sym);
+            onCreateGroup={createGroup}
+            onAddTicker={(sym, gid) => {
+              const added = addTicker(sym, gid);
               if (added) setSelectedTicker(added);
             }}
             onRemoveTicker={removeTicker}

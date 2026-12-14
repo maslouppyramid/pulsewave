@@ -1,14 +1,34 @@
-[
-  "OSS",
-  "VELO",
-  "TE",
-  "ONDS",
-  "LPTH",
-  "LAC",
-  "AREC",
-  "RDW",
-  "ALAB",
-  "USAR",
-  "HYMC",
-  "MOS"
-]
+{
+  "groups": [
+    {
+      "id": "indexes",
+      "name": "Indexes",
+      "tickers": ["SPY", "QQQ", "IWM", "SMH"]
+    },
+    {
+      "id": "big-tech",
+      "name": "Big Tech",
+      "tickers": ["AAPL", "MSFT", "NVDA", "AMZN", "META"]
+    },
+    {
+      "id": "ai-datacenters",
+      "name": "AI Datacenters",
+      "tickers": ["ALAB", "OSS", "VRT", "ANET", "VST", "SMCI"]
+    },
+    {
+      "id": "space",
+      "name": "Space",
+      "tickers": ["RDW", "RKLB", "ASTS", "PL", "ONDS"]
+    },
+    {
+      "id": "crypto",
+      "name": "Crypto",
+      "tickers": ["COIN", "MSTR", "MARA", "CLSK"]
+    },
+    {
+      "id": "minerals-industrials",
+      "name": "Minerals & Industrials",
+      "tickers": ["LAC", "AREC", "USAR", "HYMC", "MOS", "VELO", "TE", "LPTH"]
+    }
+  ]
+}

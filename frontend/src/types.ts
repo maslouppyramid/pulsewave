@@ -243,6 +243,24 @@ export interface IndexPackageSummary {
   rs_rank?: number;
 }
 
+export interface WatchlistGroup {
+  id: string;
+  name: string;
+  tickers: string[];
+}
+
+export interface BacktestAggregateStats {
+  long_trades: number;
+  long_wins: number;
+  win_rate_pct: number | null;
+  avg_return_pct: number | null;
+  avg_r: number | null;
+  profit_factor: number | null;
+  warning_signals: number;
+  warnings_accurate: number;
+  warning_accuracy_pct: number | null;
+}
+
 export interface IndexTimeframeSummary {
   confluence: {
     bullish: number;
@@ -255,9 +273,13 @@ export interface IndexTimeframeSummary {
   dist_52w_high_pct: number | null;
   pkg1_backtest?: {
     long_trades: number;
+    long_wins?: number;
     win_rate_pct: number | null;
+    avg_return_pct?: number | null;
     avg_r: number | null;
+    profit_factor?: number | null;
     warning_signals: number;
+    warnings_accurate?: number;
     warning_accuracy_pct: number | null;
   };
   packages: Record<PackageId, IndexPackageSummary>;
@@ -265,6 +287,8 @@ export interface IndexTimeframeSummary {
 
 export interface IndexTickerRow {
   ticker: string;
+  group_id?: string;
+  group_name?: string;
   price: number;
   change_pct: number;
   last_bar_date: string;
@@ -276,7 +300,15 @@ export interface IndexPayload {
   data_source: string;
   phase: number;
   benchmark: string;
+  groups?: WatchlistGroup[];
   watchlist: string[];
+  backtest_aggregates?: Record<
+    TimeframeKey,
+    {
+      all: BacktestAggregateStats;
+      by_group: Record<string, BacktestAggregateStats>;
+    }
+  >;
   eligible_packages: Record<string, PackageId[]>;
   tickers: IndexTickerRow[];
 }

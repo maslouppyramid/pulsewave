@@ -1,14 +1,17 @@
-"""PulseWave EOD Analysis Pipeline Orchestrator (Phase 1: Daily & Weekly, Packages 1 & 6)."""
+"""PulseWave EOD Analysis Pipeline Orchestrator (Categorized Watchlist, Parallel Engine, Per-Group Backtest Stats)."""
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pandas as pd
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -19,7 +22,7 @@ from backend.fetch_tiingo import (
     BENCHMARK_TICKER,
     fetch_universe_eod,
     generate_demo_universe,
-    load_watchlist,
+    load_watchlist_groups,
 )
 from backend.packages.pkg1_elliott_wave import analyze_elliott_wave
 from backend.packages.pkg6_relative_strength import analyze_relative_strength
@@ -77,6 +80,94 @@ def _trim_pkg_payload(pkg_dict: dict[str, Any], min_time: str) -> dict[str, Any]
     return pkg_dict
 
 
+def _analyze_single_ticker(args: tuple[str, pd.DataFrame, dict[str, pd.DataFrame], str]) -> tuple[str, dict[str, Any]]:
+    """Worker function analyzing one ticker across Daily & Weekly timeframes."""
+    symbol, daily_df, spy_by_tf, data_source = args
+    weekly_df = resample_ohlcv(daily_df, "weekly")
+    monthly_df = resample_ohlcv(daily_df, "monthly")
+    ma_hierarchy = compute_ma_hierarchy(daily_df, weekly_df, monthly_df)
+
+    latest_close = round(float(daily_df["close"].iloc[-1]), 4)
+    prev_close = float(daily_df["close"].iloc[-2]) if len(daily_df) >= 2 else latest_close
+    change_pct = round(((latest_close / prev_close) - 1.0) * 100.0, 2) if prev_close > 0 else 0.0
+    last_date = daily_df.index[-1].strftime("%Y-%m-%d")
+
+    tf_map: dict[str, Any] = {}
+    for tf, df in (("daily", daily_df), ("weekly", weekly_df)):
+        candles = _df_to_candles(df, CHART_BAR_LIMITS[tf])
+        min_time = candles[0]["time"] if candles else "1900-01-01"
+
+        pkg1 = analyze_elliott_wave(
+            df=df,
+            timeframe=tf,
+            ma_hierarchy=ma_hierarchy,
+            weekly_df=weekly_df if tf == "daily" else None,
+        ).model_dump()
+        pkg1 = _trim_pkg_payload(pkg1, min_time)
+
+        pkg6 = analyze_relative_strength(
+            df=df,
+            spy_df=spy_by_tf[tf],
+            timeframe=tf,
+        ).model_dump()
+        pkg6 = _trim_pkg_payload(pkg6, min_time)
+
+        packages = {
+            "pkg1_elliott_wave": pkg1,
+            "pkg6_relative_strength": pkg6,
+        }
+        bullish_count = sum(1 for p in packages.values() if p["status"] == "bullish")
+        tf_map[tf] = {
+            "candles": candles,
+            "confluence": {
+                "bullish": bullish_count,
+                "total": len(packages),
+            },
+            "packages": packages,
+        }
+
+    payload = {
+        "ticker": symbol,
+        "data_source": data_source,
+        "last_bar_date": last_date,
+        "price": latest_close,
+        "change_pct": change_pct,
+        "ma_hierarchy": ma_hierarchy,
+        "timeframes": tf_map,
+    }
+    return symbol, payload
+
+
+def _aggregate_backtest_signals(signals: list[dict[str, Any]]) -> dict[str, Any]:
+    """Compute portfolio/category walk-forward backtest statistics across a list of signals."""
+    longs = [s for s in signals if s.get("kind") == "long"]
+    warns = [s for s in signals if s.get("kind") == "warning"]
+
+    long_wins = sum(1 for s in longs if s.get("won"))
+    win_rate = round((long_wins / len(longs)) * 100.0, 1) if longs else None
+    avg_ret = round(float(np.mean([s["return_pct"] for s in longs])), 1) if longs else None
+    r_vals = [s["r_multiple"] for s in longs if s.get("r_multiple") is not None]
+    avg_r = round(float(np.mean(r_vals)), 2) if r_vals else None
+    gross_win = sum(s["return_pct"] for s in longs if s["return_pct"] > 0)
+    gross_loss = abs(sum(s["return_pct"] for s in longs if s["return_pct"] < 0))
+    pf = round(gross_win / gross_loss, 2) if gross_loss > 0 else (99.0 if gross_win > 0 else None)
+
+    warn_acc = sum(1 for s in warns if s.get("won"))
+    warn_acc_pct = round((warn_acc / len(warns)) * 100.0, 1) if warns else None
+
+    return {
+        "long_trades": len(longs),
+        "long_wins": long_wins,
+        "win_rate_pct": win_rate,
+        "avg_return_pct": avg_ret,
+        "avg_r": avg_r,
+        "profit_factor": pf,
+        "warning_signals": len(warns),
+        "warnings_accurate": warn_acc,
+        "warning_accuracy_pct": warn_acc_pct,
+    }
+
+
 def run_pipeline(
     watchlist_path: Path = ROOT_DIR / "watchlist.json",
     output_dir: Path = ROOT_DIR / "frontend" / "public" / "data",
@@ -85,7 +176,17 @@ def run_pipeline(
     force_refresh: bool = False,
 ) -> dict[str, Any]:
     """Execute the full PulseWave EOD pipeline and emit index.json + per-ticker JSON files."""
-    tickers = load_watchlist(watchlist_path)
+    groups = load_watchlist_groups(watchlist_path)
+    tickers: list[str] = []
+    ticker_group_map: dict[str, tuple[str, str]] = {}
+    for g in groups:
+        gid = str(g["id"])
+        gname = str(g["name"])
+        for sym in g["tickers"]:  # type: ignore[union-attr]
+            if sym not in ticker_group_map:
+                ticker_group_map[sym] = (gid, gname)
+                tickers.append(sym)
+
     cache_dir = ROOT_DIR / "backend" / ".cache"
 
     if demo:
@@ -107,69 +208,33 @@ def run_pipeline(
     }
 
     output_dir.mkdir(parents=True, exist_ok=True)
+    work_items = [(sym, raw_universe[sym], spy_by_tf, data_source) for sym in tickers]
+
     ticker_payloads: dict[str, dict[str, Any]] = {}
-    rs_rankings: dict[str, list[tuple[str, float]]] = {tf: [] for tf in ACTIVE_TIMEFRAMES}
-
-    for symbol in tickers:
-        daily_df = raw_universe[symbol]
-        weekly_df = resample_ohlcv(daily_df, "weekly")
-        monthly_df = resample_ohlcv(daily_df, "monthly")
-        ma_hierarchy = compute_ma_hierarchy(daily_df, weekly_df, monthly_df)
-
-        latest_close = round(float(daily_df["close"].iloc[-1]), 4)
-        prev_close = float(daily_df["close"].iloc[-2]) if len(daily_df) >= 2 else latest_close
-        change_pct = round(((latest_close / prev_close) - 1.0) * 100.0, 2) if prev_close > 0 else 0.0
-        last_date = daily_df.index[-1].strftime("%Y-%m-%d")
-
-        tf_map: dict[str, Any] = {}
-        for tf, df in (("daily", daily_df), ("weekly", weekly_df)):
-            candles = _df_to_candles(df, CHART_BAR_LIMITS[tf])
-            min_time = candles[0]["time"] if candles else "1900-01-01"
-
-            pkg1 = analyze_elliott_wave(
-                df=df,
-                timeframe=tf,
-                ma_hierarchy=ma_hierarchy,
-                weekly_df=weekly_df if tf == "daily" else None,
-            ).model_dump()
-            pkg1 = _trim_pkg_payload(pkg1, min_time)
-
-            pkg6 = analyze_relative_strength(
-                df=df,
-                spy_df=spy_by_tf[tf],
-                timeframe=tf,
-            ).model_dump()
-            pkg6 = _trim_pkg_payload(pkg6, min_time)
-
-            rs_rankings[tf].append((symbol, float(pkg6.get("metrics", {}).get("rs_score_raw", 0.0))))
-
-            packages = {
-                "pkg1_elliott_wave": pkg1,
-                "pkg6_relative_strength": pkg6,
-            }
-            bullish_count = sum(1 for p in packages.values() if p["status"] == "bullish")
-            tf_map[tf] = {
-                "candles": candles,
-                "confluence": {
-                    "bullish": bullish_count,
-                    "total": len(packages),
-                },
-                "packages": packages,
-            }
-
-        ticker_payloads[symbol] = {
-            "ticker": symbol,
-            "data_source": data_source,
-            "last_bar_date": last_date,
-            "price": latest_close,
-            "change_pct": change_pct,
-            "ma_hierarchy": ma_hierarchy,
-            "timeframes": tf_map,
-        }
+    workers = min(len(work_items), os.cpu_count() or 2)
+    if workers > 1 and len(work_items) > 4:
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            for sym, payload in pool.map(_analyze_single_ticker, work_items):
+                ticker_payloads[sym] = payload
+    else:
+        for item in work_items:
+            sym, payload = _analyze_single_ticker(item)
+            ticker_payloads[sym] = payload
 
     # Inject watchlist-wide RS rank & percentile into every ticker's Package 6 metrics
     for tf in ACTIVE_TIMEFRAMES:
-        ranked = sorted(rs_rankings[tf], key=lambda item: item[1], reverse=True)
+        rs_scores = [
+            (
+                sym,
+                float(
+                    ticker_payloads[sym]["timeframes"][tf]["packages"]["pkg6_relative_strength"]
+                    .get("metrics", {})
+                    .get("rs_score_raw", 0.0)
+                ),
+            )
+            for sym in tickers
+        ]
+        ranked = sorted(rs_scores, key=lambda item: item[1], reverse=True)
         total_n = max(1, len(ranked))
         for pos, (sym, _) in enumerate(ranked, start=1):
             pkg6 = ticker_payloads[sym]["timeframes"][tf]["packages"]["pkg6_relative_strength"]
@@ -178,10 +243,29 @@ def run_pipeline(
             pkg6["metrics"]["rs_rank_total"] = total_n
             pkg6["metrics"]["rs_percentile"] = pct
 
+    # Compute portfolio-wide and per-group walk-forward backtest aggregates (medium_strict)
+    backtest_aggregates: dict[str, dict[str, Any]] = {}
+    for tf in ACTIVE_TIMEFRAMES:
+        all_sigs: list[dict[str, Any]] = []
+        by_group: dict[str, list[dict[str, Any]]] = {str(g["id"]): [] for g in groups}
+        for sym in tickers:
+            p1 = ticker_payloads[sym]["timeframes"][tf]["packages"]["pkg1_elliott_wave"]
+            sigs = (p1.get("backtest") or {}).get("signals") or []
+            all_sigs.extend(sigs)
+            gid, _ = ticker_group_map[sym]
+            by_group[gid].extend(sigs)
+        backtest_aggregates[tf] = {
+            "all": _aggregate_backtest_signals(all_sigs),
+            "by_group": {gid: _aggregate_backtest_signals(slist) for gid, slist in by_group.items()},
+        }
+
     # Write per-ticker JSON files and build index.json
     index_rows: list[dict[str, Any]] = []
     for symbol in tickers:
         payload = ticker_payloads[symbol]
+        gid, gname = ticker_group_map[symbol]
+        payload["group_id"] = gid
+        payload["group_name"] = gname
         (output_dir / f"{symbol}.json").write_text(
             json.dumps(payload, separators=(",", ":")),
             encoding="utf-8",
@@ -202,9 +286,13 @@ def run_pipeline(
                 "dist_52w_high_pct": p6.get("metrics", {}).get("dist_52w_high_pct"),
                 "pkg1_backtest": {
                     "long_trades": bt_sum.get("long_trades", 0),
+                    "long_wins": bt_sum.get("long_wins", 0),
                     "win_rate_pct": bt_sum.get("win_rate_pct"),
+                    "avg_return_pct": bt_sum.get("avg_return_pct"),
                     "avg_r": bt_sum.get("avg_r"),
+                    "profit_factor": bt_sum.get("profit_factor"),
                     "warning_signals": bt_sum.get("warning_signals", 0),
+                    "warnings_accurate": bt_sum.get("warnings_accurate", 0),
                     "warning_accuracy_pct": bt_sum.get("warning_accuracy_pct"),
                 },
                 "packages": {
@@ -224,6 +312,8 @@ def run_pipeline(
         index_rows.append(
             {
                 "ticker": symbol,
+                "group_id": gid,
+                "group_name": gname,
                 "price": payload["price"],
                 "change_pct": payload["change_pct"],
                 "last_bar_date": payload["last_bar_date"],
@@ -236,7 +326,9 @@ def run_pipeline(
         "data_source": data_source,
         "phase": 1,
         "benchmark": BENCHMARK_TICKER,
+        "groups": groups,
         "watchlist": tickers,
+        "backtest_aggregates": backtest_aggregates,
         "eligible_packages": {
             "daily": ["pkg1_elliott_wave", "pkg6_relative_strength"],
             "weekly": ["pkg1_elliott_wave", "pkg6_relative_strength"],
@@ -266,7 +358,7 @@ def main() -> None:
     )
     print(
         f"PulseWave pipeline complete ({doc['data_source']}): "
-        f"{len(doc['tickers'])} tickers written to {args.output_dir}"
+        f"{len(doc['tickers'])} tickers across {len(doc['groups'])} groups written to {args.output_dir}"
     )
 
 
