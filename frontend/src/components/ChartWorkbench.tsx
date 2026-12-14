@@ -12,15 +12,22 @@ import {
   type IChartApi,
   type Time,
 } from 'lightweight-charts';
-import { Layers, SlidersHorizontal, TrendingUp } from 'lucide-react';
+import { Layers, RotateCcw, SlidersHorizontal, TrendingUp } from 'lucide-react';
 import { ZonePrimitive } from '../chart/ZonePrimitive';
 import type {
+  ChartMarker,
   PackageId,
   PackageVariantData,
   SensitivityKey,
   TickerPayload,
   TimeframeKey,
 } from '../types';
+
+export interface ChartFocusRange {
+  from: string;
+  to: string;
+  label: string;
+}
 
 interface ChartWorkbenchProps {
   tickerData: TickerPayload | null;
@@ -34,6 +41,8 @@ interface ChartWorkbenchProps {
   onSensitivityChange: (s: SensitivityKey) => void;
   allowDiagonalOverlap: boolean;
   onAllowDiagonalChange: (v: boolean) => void;
+  focusRange: ChartFocusRange | null;
+  onClearFocusRange: () => void;
 }
 
 function mapLineStyle(style: 'solid' | 'dashed' | 'dotted'): LineStyle {
@@ -54,10 +63,16 @@ export function ChartWorkbench({
   onSensitivityChange,
   allowDiagonalOverlap,
   onAllowDiagonalChange,
+  focusRange,
+  onClearFocusRange,
 }: ChartWorkbenchProps) {
   const mainContainerRef = useRef<HTMLDivElement | null>(null);
   const rsContainerRef = useRef<HTMLDivElement | null>(null);
+  const chartApiRef = useRef<IChartApi | null>(null);
+
   const [showEmas, setShowEmas] = useState(true);
+  const [showPastWaves, setShowPastWaves] = useState(true);
+  const [showBacktestMarkers, setShowBacktestMarkers] = useState(true);
 
   const tfData = tickerData?.timeframes[timeframe] ?? null;
   const isPkg1 = activePackage === 'pkg1_elliott_wave';
@@ -97,6 +112,7 @@ export function ChartWorkbench({
       },
       autoSize: true,
     });
+    chartApiRef.current = chart;
 
     const candleSeries = chart.addSeries(CandlestickSeries, {
       upColor: '#10b981',
@@ -146,7 +162,7 @@ export function ChartWorkbench({
     if (isPkg1 && showEmas) {
       if (overlays.ema_50 && overlays.ema_50.length > 0) {
         const ema50 = chart.addSeries(LineSeries, {
-          color: 'rgba(56, 189, 248, 0.7)',
+          color: 'rgba(56, 189, 248, 0.6)',
           lineWidth: 1,
           priceLineVisible: false,
           lastValueVisible: false,
@@ -156,7 +172,7 @@ export function ChartWorkbench({
       }
       if (overlays.ema_200 && overlays.ema_200.length > 0) {
         const ema200 = chart.addSeries(LineSeries, {
-          color: 'rgba(245, 158, 11, 0.75)',
+          color: 'rgba(245, 158, 11, 0.7)',
           lineWidth: 2,
           priceLineVisible: false,
           lastValueVisible: false,
@@ -166,32 +182,61 @@ export function ChartWorkbench({
       }
     }
 
-    // ZigZag Pivot Polyline + 1-5 / A-C Markers
-    if (isPkg1 && overlays.zigzag && overlays.zigzag.length >= 2) {
-      const zzSeries = chart.addSeries(LineSeries, {
-        color: '#e2e8f0',
-        lineWidth: 2,
-        lineStyle: LineStyle.Solid,
-        priceLineVisible: false,
-        lastValueVisible: false,
-      });
-      zzSeries.setData(overlays.zigzag.map((p) => ({ time: p.time as Time, value: p.value })));
+    // Past Completed Wave Cycles ZigZag (muted slate dashed) vs Active Cycle ZigZag (bright white solid)
+    if (isPkg1) {
+      const pastZz = overlays.past_zigzag ?? [];
+      const activeZz = overlays.active_zigzag ?? overlays.zigzag ?? [];
+
+      if (showPastWaves && pastZz.length >= 2) {
+        const pastSeries = chart.addSeries(LineSeries, {
+          color: 'rgba(148, 163, 184, 0.5)',
+          lineWidth: 1,
+          lineStyle: LineStyle.Dashed,
+          priceLineVisible: false,
+          lastValueVisible: false,
+          crosshairMarkerVisible: false,
+        });
+        pastSeries.setData(pastZz.map((p) => ({ time: p.time as Time, value: p.value })));
+      }
+
+      if (activeZz.length >= 2) {
+        const activeSeries = chart.addSeries(LineSeries, {
+          color: '#f8fafc',
+          lineWidth: 2,
+          lineStyle: LineStyle.Solid,
+          priceLineVisible: false,
+          lastValueVisible: false,
+        });
+        activeSeries.setData(activeZz.map((p) => ({ time: p.time as Time, value: p.value })));
+      }
+
+      // Combine Active Wave Markers + Past Wave Markers + Walk-Forward Backtest Markers
+      const combinedMarkers: ChartMarker[] = [];
+      if (showPastWaves && overlays.past_markers) {
+        combinedMarkers.push(...overlays.past_markers);
+      }
+      if (overlays.markers) {
+        combinedMarkers.push(...overlays.markers);
+      }
+      if (showBacktestMarkers && overlays.backtest_markers) {
+        combinedMarkers.push(...overlays.backtest_markers);
+      }
+
+      if (combinedMarkers.length > 0) {
+        const sortedMarkers = [...combinedMarkers]
+          .sort((a, b) => a.time.localeCompare(b.time))
+          .map((m) => ({
+            time: m.time as Time,
+            position: m.position,
+            color: m.color,
+            shape: m.shape,
+            text: m.text,
+          }));
+        createSeriesMarkers(candleSeries, sortedMarkers);
+      }
     }
 
-    if (isPkg1 && overlays.markers && overlays.markers.length > 0) {
-      const sortedMarkers = [...overlays.markers]
-        .sort((a, b) => a.time.localeCompare(b.time))
-        .map((m) => ({
-          time: m.time as Time,
-          position: m.position,
-          color: m.color,
-          shape: m.shape,
-          text: m.text,
-        }));
-      createSeriesMarkers(candleSeries, sortedMarkers);
-    }
-
-    // Horizontal price lines (e.g. Dashed Red Close-Based Invalidation Line, 52W High)
+    // Horizontal price lines (Dashed Red Close-Based Invalidation Line, 52W High)
     if (overlays.price_lines) {
       for (const pl of overlays.price_lines) {
         candleSeries.createPriceLine({
@@ -208,9 +253,41 @@ export function ChartWorkbench({
     chart.timeScale().fitContent();
 
     return () => {
+      chartApiRef.current = null;
       chart.remove();
     };
-  }, [activeVariant, isPkg1, showEmas, tfData, timeframe]);
+  }, [activeVariant, isPkg1, showBacktestMarkers, showEmas, showPastWaves, tfData, timeframe]);
+
+  // Zoom chart to a clicked historical wave cycle or walk-forward backtest trade
+  useEffect(() => {
+    const chart = chartApiRef.current;
+    if (!chart || !tfData) return;
+    if (!focusRange) {
+      chart.timeScale().fitContent();
+      return;
+    }
+    const times = tfData.candles.map((c) => c.time);
+    const pad = timeframe === 'weekly' ? 8 : 20;
+    const fromIdx = Math.max(
+      0,
+      times.findIndex((t) => t >= focusRange.from) - pad,
+    );
+    const rawToIdx = times.findIndex((t) => t >= focusRange.to);
+    const toIdx = Math.min(
+      times.length - 1,
+      (rawToIdx === -1 ? times.length - 1 : rawToIdx) + pad,
+    );
+    if (fromIdx < toIdx && times[fromIdx] && times[toIdx]) {
+      try {
+        chart.timeScale().setVisibleRange({
+          from: times[fromIdx] as Time,
+          to: times[toIdx] as Time,
+        });
+      } catch {
+        chart.timeScale().fitContent();
+      }
+    }
+  }, [focusRange, tfData, timeframe]);
 
   // Package 6 Dedicated Lower Relative Strength & Mansfield RS Chart
   useEffect(() => {
@@ -354,9 +431,20 @@ export function ChartWorkbench({
               D
             </button>
           </div>
+
+          {focusRange && (
+            <button
+              type="button"
+              onClick={onClearFocusRange}
+              className="inline-flex items-center gap-1 rounded-md border border-sky-500/40 bg-sky-500/15 px-2 py-0.5 text-[11px] text-sky-300 hover:bg-sky-500/25 cursor-pointer"
+            >
+              <RotateCcw className="h-3 w-3" />
+              Reset Zoom ({focusRange.label})
+            </button>
+          )}
         </div>
 
-        {/* Eligible Package Tabs (Only ONE package renders at a time) */}
+        {/* Eligible Package Tabs */}
         <div className="flex items-center gap-1.5">
           <button
             id="workbench-pkg-1"
@@ -414,6 +502,28 @@ export function ChartWorkbench({
                 </div>
               </div>
 
+              <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-200 cursor-pointer select-none">
+                <input
+                  id="pkg1-past-waves-toggle"
+                  type="checkbox"
+                  checked={showPastWaves}
+                  onChange={(e) => setShowPastWaves(e.target.checked)}
+                  className="h-3.5 w-3.5 rounded border-[#252a38] bg-[#0f1117] accent-slate-400"
+                />
+                Past Waves
+              </label>
+
+              <label className="inline-flex items-center gap-1.5 text-[11px] text-emerald-300 cursor-pointer select-none">
+                <input
+                  id="pkg1-backtest-markers-toggle"
+                  type="checkbox"
+                  checked={showBacktestMarkers}
+                  onChange={(e) => setShowBacktestMarkers(e.target.checked)}
+                  className="h-3.5 w-3.5 rounded border-[#252a38] bg-[#0f1117] accent-emerald-500"
+                />
+                Backtest Signals
+              </label>
+
               <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer select-none">
                 <input
                   id="pkg1-diagonal-toggle"
@@ -422,7 +532,7 @@ export function ChartWorkbench({
                   onChange={(e) => onAllowDiagonalChange(e.target.checked)}
                   className="h-3.5 w-3.5 rounded border-[#252a38] bg-[#0f1117] accent-emerald-500"
                 />
-                Allow Diagonal Overlap
+                Diagonal Overlap
               </label>
 
               <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-400 cursor-pointer select-none">
@@ -432,20 +542,20 @@ export function ChartWorkbench({
                   onChange={(e) => setShowEmas(e.target.checked)}
                   className="h-3.5 w-3.5 rounded border-[#252a38] bg-[#0f1117] accent-sky-500"
                 />
-                50 / 200 EMA
+                50/200 EMA
               </label>
             </div>
 
-            <div className="flex items-center gap-3 text-[11px] font-mono-num text-slate-400">
+            <div className="flex items-center gap-3 text-[11px] font-mono-num text-slate-400 whitespace-nowrap">
               <span>
                 SCALE:{' '}
                 <strong className="text-slate-200 uppercase">
                   {activeVariant?.scale_mode ?? 'linear'}
                 </strong>
               </span>
-              <span className="text-sky-400">― 50 EMA</span>
-              <span className="text-amber-400">― 200 EMA</span>
-              <span className="text-red-400">--- Invalidation</span>
+              <span className="text-slate-400">--- Past</span>
+              <span className="text-slate-100">― Active</span>
+              <span className="text-red-400">--- Inv.</span>
             </div>
           </>
         ) : (

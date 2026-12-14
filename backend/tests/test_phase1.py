@@ -249,7 +249,32 @@ def test_pkg1_anchors_new_cycle_low_and_detects_wxy() -> None:
         (0, 500.0), (20, 245.0), (45, 400.0), (65, 178.0), (75, 240.0), (85, 167.0),
     ])
     ma_h_wxy = compute_ma_hierarchy(df_wxy, resample_ohlcv(df_wxy, "weekly"), resample_ohlcv(df_wxy, "monthly"))
-    res_wxy = analyze_elliott_wave(df_wxy, "daily", ma_h_wxy)
+    res_wxy = analyze_elliott_wave(df_wxy, "daily", ma_h_wxy, include_backtest=False)
     assert res_wxy.wave_phase == "complex_wxy"
     assert res_wxy.badge == "W–X–Y Alert"
+
+
+def test_pkg1_wave_history_and_walk_forward_backtest_integrity() -> None:
+    oss_demo = generate_demo_eod("OSS", years=6)
+    oss_w = resample_ohlcv(oss_demo, "weekly")
+    oss_m = resample_ohlcv(oss_demo, "monthly")
+    ma_h = compute_ma_hierarchy(oss_demo, oss_w, oss_m)
+
+    res = analyze_elliott_wave(oss_demo, "daily", ma_h, weekly_df=oss_w, include_backtest=True)
+    assert len(res.wave_history) >= 2
+    assert res.wave_history[0]["status"] == "active"
+    assert "past_zigzag" in res.overlays
+    assert "active_zigzag" in res.overlays
+    assert "past_markers" in res.overlays
+    assert "backtest_markers" in res.overlays
+
+    bt = res.backtest
+    assert bt is not None
+    assert "Zero-lookahead" in bt["methodology"]
+    for sig in bt["signals"]:
+        assert sig["signal_date"] <= sig["entry_date"] <= sig["exit_date"]
+        if sig["kind"] == "long":
+            assert sig["invalidation"] is not None
+            assert sig["entry_price"] > sig["invalidation"]
+
 

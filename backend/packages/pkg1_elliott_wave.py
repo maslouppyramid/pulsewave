@@ -30,6 +30,8 @@ from backend.packages.base import (
     Scorecard,
     StatusType,
 )
+from backend.packages.pkg1_backtest import run_walk_forward_backtest
+from backend.packages.pkg1_wave_history import parse_historical_wave_cycles
 from backend.resample import compute_atr, compute_ema, compute_macd, compute_rsi, compute_sma
 
 
@@ -92,6 +94,8 @@ def detect_zigzag_pivots(
     df: pd.DataFrame,
     sensitivity: str = "medium",
     timeframe: str = "daily",
+    dates: list[str] | None = None,
+    atr_series: pd.Series | None = None,
 ) -> list[Pivot]:
     """Strictly wick-to-wick (High/Low) ZigZag pivot detector."""
     if len(df) < 15:
@@ -100,9 +104,9 @@ def detect_zigzag_pivots(
     highs = df["high"].to_numpy(dtype=float)
     lows = df["low"].to_numpy(dtype=float)
     closes = df["close"].to_numpy(dtype=float)
-    dates = [idx.strftime("%Y-%m-%d") for idx in df.index]
+    date_list = dates if dates is not None else [idx.strftime("%Y-%m-%d") for idx in df.index]
 
-    atr = compute_atr(df, 14)
+    atr = atr_series if atr_series is not None else compute_atr(df, 14)
     atr_pct = float((atr / df["close"]).dropna().tail(60).median()) if not atr.dropna().empty else 0.03
 
     if timeframe == "weekly":
@@ -133,12 +137,12 @@ def detect_zigzag_pivots(
             up_move = (h / extreme_low - 1.0) if extreme_low > 0 else 0.0
             down_move = (1.0 - lo / extreme_high) if extreme_high > 0 else 0.0
             if up_move >= threshold and up_move >= down_move:
-                pivots.append(Pivot(extreme_low_idx, dates[extreme_low_idx], float(extreme_low), "low"))
+                pivots.append(Pivot(extreme_low_idx, date_list[extreme_low_idx], float(extreme_low), "low"))
                 trend = 1
                 extreme_idx = i
                 extreme_high = h
             elif down_move >= threshold:
-                pivots.append(Pivot(extreme_high_idx, dates[extreme_high_idx], float(extreme_high), "high"))
+                pivots.append(Pivot(extreme_high_idx, date_list[extreme_high_idx], float(extreme_high), "high"))
                 trend = -1
                 extreme_idx = i
                 extreme_low = lo
@@ -147,7 +151,7 @@ def detect_zigzag_pivots(
                 extreme_high = h
                 extreme_idx = i
             elif extreme_high > 0 and (1.0 - lo / extreme_high) >= threshold:
-                pivots.append(Pivot(extreme_idx, dates[extreme_idx], float(extreme_high), "high"))
+                pivots.append(Pivot(extreme_idx, date_list[extreme_idx], float(extreme_high), "high"))
                 trend = -1
                 extreme_idx = i
                 extreme_low = lo
@@ -156,16 +160,16 @@ def detect_zigzag_pivots(
                 extreme_low = lo
                 extreme_idx = i
             elif extreme_low > 0 and (h / extreme_low - 1.0) >= threshold:
-                pivots.append(Pivot(extreme_idx, dates[extreme_idx], float(extreme_low), "low"))
+                pivots.append(Pivot(extreme_idx, date_list[extreme_idx], float(extreme_low), "low"))
                 trend = 1
                 extreme_idx = i
                 extreme_high = h
 
     # Append active right-edge extreme pivot if meaningful
     if trend == 1 and (not pivots or pivots[-1].idx != extreme_idx):
-        pivots.append(Pivot(extreme_idx, dates[extreme_idx], float(extreme_high), "high"))
+        pivots.append(Pivot(extreme_idx, date_list[extreme_idx], float(extreme_high), "high"))
     elif trend == -1 and (not pivots or pivots[-1].idx != extreme_idx):
-        pivots.append(Pivot(extreme_idx, dates[extreme_idx], float(extreme_low), "low"))
+        pivots.append(Pivot(extreme_idx, date_list[extreme_idx], float(extreme_low), "low"))
 
     # If the last bar itself is further than last confirmed pivot in the opposite direction (>35% of threshold)
     if pivots:
@@ -175,23 +179,23 @@ def detect_zigzag_pivots(
             if last.kind == "high" and lows[end_i] < last.price * (1.0 - threshold * 0.45):
                 sub_i = last.idx + int(np.argmin(lows[last.idx :]))
                 if sub_i > last.idx:
-                    pivots.append(Pivot(sub_i, dates[sub_i], float(lows[sub_i]), "low"))
+                    pivots.append(Pivot(sub_i, date_list[sub_i], float(lows[sub_i]), "low"))
             elif last.kind == "low" and highs[end_i] > last.price * (1.0 + threshold * 0.45):
                 sub_i = last.idx + int(np.argmax(highs[last.idx :]))
                 if sub_i > last.idx:
-                    pivots.append(Pivot(sub_i, dates[sub_i], float(highs[sub_i]), "high"))
+                    pivots.append(Pivot(sub_i, date_list[sub_i], float(highs[sub_i]), "high"))
     elif len(df) >= 2:
         min_i = int(np.argmin(lows))
         max_i = int(np.argmax(highs))
         if min_i < max_i:
             pivots = [
-                Pivot(min_i, dates[min_i], float(lows[min_i]), "low"),
-                Pivot(max_i, dates[max_i], float(highs[max_i]), "high"),
+                Pivot(min_i, date_list[min_i], float(lows[min_i]), "low"),
+                Pivot(max_i, date_list[max_i], float(highs[max_i]), "high"),
             ]
         else:
             pivots = [
-                Pivot(max_i, dates[max_i], float(highs[max_i]), "high"),
-                Pivot(min_i, dates[min_i], float(lows[min_i]), "low"),
+                Pivot(max_i, date_list[max_i], float(highs[max_i]), "high"),
+                Pivot(min_i, date_list[min_i], float(lows[min_i]), "low"),
             ]
 
     # Ensure strictly alternating pivot kinds
@@ -541,16 +545,35 @@ def _evaluate_variant(
     allow_diagonal_overlap: bool,
     ma_hierarchy: dict[str, float | None],
     mtf_bullish_div: bool,
+    include_history: bool = True,
+    include_backtest: bool = True,
+    precomp: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Run full enhanced Package 1 analysis for one (sensitivity, allow_diagonal_overlap) pair."""
-    pivots = detect_zigzag_pivots(df, sensitivity=sensitivity, timeframe=timeframe)
+    if precomp is not None:
+        pivots = detect_zigzag_pivots(
+            df,
+            sensitivity=sensitivity,
+            timeframe=timeframe,
+            dates=precomp["dates"],
+            atr_series=precomp["atr"],
+        )
+        rsi = precomp["rsi"]
+        macd_line = precomp["macd_line"]
+        macd_sig = precomp["macd_sig"]
+        ema9 = precomp["ema9"]
+        ema21 = precomp["ema21"]
+        ema50 = precomp["ema50"]
+        ema200 = precomp["ema200"]
+    else:
+        pivots = detect_zigzag_pivots(df, sensitivity=sensitivity, timeframe=timeframe)
+        rsi = compute_rsi(df["close"], 14)
+        macd_line, macd_sig, _ = compute_macd(df["close"])
+        ema9 = compute_ema(df["close"], 9)
+        ema21 = compute_ema(df["close"], 21)
+        ema50 = compute_ema(df["close"], 50)
+        ema200 = compute_ema(df["close"], 200)
     close = float(df["close"].iloc[-1])
-    rsi = compute_rsi(df["close"], 14)
-    macd_line, macd_sig, _ = compute_macd(df["close"])
-    ema9 = compute_ema(df["close"], 9)
-    ema21 = compute_ema(df["close"], 21)
-    ema50 = compute_ema(df["close"], 50)
-    ema200 = compute_ema(df["close"], 200)
 
     last_ema9 = float(ema9.iloc[-1])
     last_ema21 = float(ema21.iloc[-1])
@@ -749,8 +772,14 @@ def _evaluate_variant(
             w1_start, w1_top, w2_low = tail3
             best_wave_count = 2
         elif tail3[0].kind == "high" and tail3[1].price < tail3[0].price and tail3[2].price > tail3[1].price:
-            best_wave_count = -2  # True Wave B counter-trend bounce after Wave A
-            labeled_pivots = [(tail3[0], "0"), (tail3[1], "A"), (tail3[2], "B")]
+            if tail3[2].price <= tail3[0].price * 1.25 and close <= tail3[0].price * 1.12:
+                best_wave_count = -2  # True Wave B counter-trend bounce after Wave A
+                labeled_pivots = [(tail3[0], "0"), (tail3[1], "A"), (tail3[2], "B")]
+            else:
+                # Decisive breakout above prior peak -> fresh Wave 1 impulse off tail3[1] low
+                w1_start, w1_top = tail3[1], tail3[2]
+                best_wave_count = 1
+                labeled_pivots = [(w1_start, "0"), (w1_top, "1")]
 
     if best_wave_count == 0 and len(pivots) >= 2:
         tail2 = pivots[-2:]
@@ -1444,18 +1473,84 @@ def _evaluate_variant(
         title = f"Corrective Wave C ({correction_type or 'A-B-C'})"
         summary = f"Evaluating Wave C completion with {entry_score}/5 reaction signs."
 
-    # Build Lightweight Charts Overlays
-    zigzag_points = [{"time": p.date, "value": round(p.price, 4)} for p in pivots[-14:]]
+    # Fast path for inner walk-forward backtest checkpoints (skip heavy series/commentary serialization)
+    if not include_history and not include_backtest:
+        return {
+            "status": status,
+            "badge": badge,
+            "a_plus_setup": a_plus_setup,
+            "wave_phase": wave_phase,
+            "levels": levels.model_dump(),
+        }
+
+    # Build Active vs Historical Wave Overlays
+    active_start_idx = labeled_pivots[0][0].idx if labeled_pivots else None
+    active_zigzag_pivots = (
+        [p for p in pivots if active_start_idx is None or p.idx >= active_start_idx]
+        if pivots
+        else []
+    )
+    active_zigzag = [{"time": p.date, "value": round(p.price, 4)} for p in active_zigzag_pivots]
+    zigzag_points = [{"time": p.date, "value": round(p.price, 4)} for p in pivots]
+
     markers = []
     for piv, lbl in labeled_pivots:
         is_high = piv.kind == "high"
         markers.append({
             "time": piv.date,
             "position": "aboveBar" if is_high else "belowBar",
-            "color": "#f59e0b" if lbl in ("A", "B", "C") else ("#10b981" if not is_high else "#38bdf8"),
+            "color": "#f59e0b" if lbl in ("A", "B", "C", "X", "Y", "W (C)") else ("#10b981" if not is_high else "#38bdf8"),
             "shape": "arrowDown" if is_high else "arrowUp",
             "text": lbl,
         })
+
+    # Full chronological past wave history
+    history_payload = (
+        parse_historical_wave_cycles(
+            pivots=pivots,
+            df=df,
+            active_start_idx=active_start_idx,
+            use_log=use_log,
+            allow_diagonal_overlap=allow_diagonal_overlap,
+        )
+        if include_history
+        else {"past_markers": [], "past_zigzag": [], "cycles": []}
+    )
+    wave_history = list(history_payload["cycles"])
+    if labeled_pivots:
+        first_p = labeled_pivots[0][0]
+        last_date_str = df.index[-1].strftime("%Y-%m-%d")
+        active_chg = ((close / first_p.price) - 1.0) * 100.0 if first_p.price > 0 else 0.0
+        wave_history.append(
+            {
+                "cycle_id": len(wave_history) + 1,
+                "kind": wave_phase,
+                "label": f"Active: {badge}",
+                "start_date": first_p.date,
+                "end_date": last_date_str,
+                "start_price": round(first_p.price, 2),
+                "end_price": round(close, 2),
+                "change_pct": round(active_chg, 1),
+                "rules_passed": sum(1 for r in rules[:3] if r.passed),
+                "rules_total": 3,
+                "fib_summary": correction_type or title,
+                "status": "active",
+            }
+        )
+    wave_history_recent_first = list(reversed(wave_history))
+
+    # Zero-lookahead walk-forward backtest using this exact engine
+    backtest_payload = (
+        run_walk_forward_backtest(
+            df=df,
+            timeframe=timeframe,
+            sensitivity=sensitivity,
+            allow_diagonal_overlap=allow_diagonal_overlap,
+            evaluate_fn=_evaluate_variant,
+        )
+        if include_backtest
+        else None
+    )
 
     # Include 50 and 200 EMA series (trimmed to chart display window in pipeline)
     def _series_points(s: pd.Series) -> list[dict[str, Any]]:
@@ -1510,13 +1605,20 @@ def _evaluate_variant(
             "entry_reaction_score": f"{entry_score}/{len(entry_items)}",
             "w5_exhaustion_score": f"{w5_scorecard.score}/{w5_scorecard.total}" if w5_scorecard else None,
             "pivot_count": len(pivots),
+            "past_cycles_count": len(history_payload["cycles"]),
         },
         "scorecards": {k: v.model_dump() for k, v in scorecards.items()},
         "pre_buy_checklist": [c.model_dump() for c in pre_buy_checklist],
         "commentary": commentary.model_dump(),
+        "wave_history": wave_history_recent_first,
+        "backtest": backtest_payload,
         "overlays": {
             "zigzag": zigzag_points,
+            "past_zigzag": history_payload["past_zigzag"],
+            "active_zigzag": active_zigzag,
             "markers": markers,
+            "past_markers": history_payload["past_markers"],
+            "backtest_markers": backtest_payload["markers"] if backtest_payload else [],
             "zones": zones,
             "price_lines": price_lines,
             "ema_50": _series_points(ema50),
@@ -1532,6 +1634,7 @@ def analyze_elliott_wave(
     timeframe: str,
     ma_hierarchy: dict[str, float | None],
     weekly_df: pd.DataFrame | None = None,
+    include_backtest: bool = True,
 ) -> PackageResult:
     """Run Package 1 across all 6 UI variants (Tight/Medium/Wide x Diagonal Overlap Off/On)."""
     mtf_bullish_div = False
@@ -1550,6 +1653,8 @@ def analyze_elliott_wave(
                 allow_diagonal_overlap=diag,
                 ma_hierarchy=ma_hierarchy,
                 mtf_bullish_div=mtf_bullish_div,
+                include_history=True,
+                include_backtest=include_backtest,
             )
 
     default_v = variants["medium_strict"]
@@ -1572,6 +1677,8 @@ def analyze_elliott_wave(
         scorecards={k: Scorecard(**v) for k, v in default_v["scorecards"].items()},
         pre_buy_checklist=[PreBuyCategory(**c) for c in default_v["pre_buy_checklist"]],
         commentary=CommentaryBlock(**default_v["commentary"]),
+        wave_history=default_v["wave_history"],
+        backtest=default_v["backtest"],
         overlays=default_v["overlays"],
         variants=variants,
     )

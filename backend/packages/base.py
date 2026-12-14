@@ -64,5 +64,7 @@ class PackageResult(BaseModel):
     scorecards: dict[str, Scorecard] = Field(default_factory=dict)
     pre_buy_checklist: list[PreBuyCategory] = Field(default_factory=list)
     commentary: CommentaryBlock | None = None
+    wave_history: list[dict[str, Any]] = Field(default_factory=list)
+    backtest: dict[str, Any] | None = None
     overlays: dict[str, Any] = Field(default_factory=dict)
     variants: dict[str, dict[str, Any]] | None = None

@@ -78,9 +78,73 @@ export interface CommentaryBlock {
   failed_level_protocol: string | null;
 }
 
+export interface WaveCycleItem {
+  cycle_id: number;
+  kind: string;
+  label: string;
+  start_date: string;
+  end_date: string;
+  start_price: number;
+  end_price: number;
+  change_pct: number;
+  rules_passed: number;
+  rules_total: number;
+  fib_summary: string;
+  status: 'completed' | 'invalidated' | 'active';
+}
+
+export interface BacktestSummary {
+  long_trades: number;
+  long_wins: number;
+  long_losses: number;
+  win_rate_pct: number | null;
+  avg_return_pct: number | null;
+  avg_r: number | null;
+  profit_factor: number | null;
+  avg_mfe_pct: number | null;
+  avg_mae_pct: number | null;
+  warning_signals: number;
+  warnings_accurate: number;
+  warning_accuracy_pct: number | null;
+  avg_drawdown_avoided_pct: number | null;
+}
+
+export interface BacktestSignal {
+  id: number;
+  kind: 'long' | 'warning';
+  signal_date: string;
+  entry_date: string;
+  exit_date: string;
+  badge: string;
+  entry_price: number;
+  invalidation: number | null;
+  target: number | null;
+  exit_price: number;
+  return_pct: number;
+  r_multiple: number | null;
+  mfe_pct: number | null;
+  mae_pct: number | null;
+  outcome: string;
+  won: boolean;
+  bars_held: number;
+}
+
+export interface BacktestPayload {
+  methodology: string;
+  window_start: string | null;
+  window_end: string | null;
+  summary: BacktestSummary;
+  signals: BacktestSignal[];
+  markers: ChartMarker[];
+}
+
 export interface PackageOverlays {
   zigzag?: LinePoint[];
+  past_zigzag?: LinePoint[];
+  active_zigzag?: LinePoint[];
   markers?: ChartMarker[];
+  past_markers?: ChartMarker[];
+  backtest_markers?: ChartMarker[];
   zones?: ChartZone[];
   price_lines?: ChartPriceLine[];
   ema_50?: LinePoint[];
@@ -108,6 +172,8 @@ export interface PackageVariantData {
   scorecards: Record<string, Scorecard>;
   pre_buy_checklist: PreBuyCategory[];
   commentary: CommentaryBlock | null;
+  wave_history?: WaveCycleItem[];
+  backtest?: BacktestPayload | null;
   overlays: PackageOverlays;
 }
 
@@ -154,6 +220,13 @@ export interface IndexTimeframeSummary {
   rs_rank: number | null;
   mansfield_rs: number | null;
   dist_52w_high_pct: number | null;
+  pkg1_backtest?: {
+    long_trades: number;
+    win_rate_pct: number | null;
+    avg_r: number | null;
+    warning_signals: number;
+    warning_accuracy_pct: number | null;
+  };
   packages: Record<PackageId, IndexPackageSummary>;
 }
 

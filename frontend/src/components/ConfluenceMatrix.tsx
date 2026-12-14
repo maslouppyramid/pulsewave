@@ -302,6 +302,7 @@ export function ConfluenceMatrix({
                 <th className="py-2.5 px-3 text-right">Price &amp; Chg</th>
                 <th className="py-2.5 px-3 text-center">Confluence</th>
                 <th className="py-2.5 px-3">Pkg 1 · Elliott Wave</th>
+                <th className="py-2.5 px-3 text-right">Pkg 1 Backtest (0-LA)</th>
                 <th className="py-2.5 px-3">Pkg 6 · Relative Strength</th>
                 <th className="py-2.5 px-3 text-right">Mansfield RS</th>
                 <th className="py-2.5 px-3 text-right">52W High</th>
@@ -319,7 +320,7 @@ export function ConfluenceMatrix({
                       <td className="py-3 pl-4 pr-3 font-mono-num font-semibold text-slate-300">
                         {sym}
                       </td>
-                      <td colSpan={6} className="py-3 px-3 text-xs text-slate-500">
+                      <td colSpan={7} className="py-3 px-3 text-xs text-slate-500">
                         Pending next EOD sync — export{' '}
                         <span className="font-mono-num text-slate-400">watchlist.json</span> and
                         run pipeline to fetch Tiingo history.
@@ -400,6 +401,28 @@ export function ConfluenceMatrix({
                       >
                         {p1.badge}
                       </button>
+                    </td>
+                    <td className="py-3 px-3 text-right font-mono-num text-xs">
+                      {tf.pkg1_backtest && tf.pkg1_backtest.long_trades > 0 ? (
+                        <div>
+                          <span
+                            className={
+                              (tf.pkg1_backtest.avg_r ?? 0) >= 0
+                                ? 'text-emerald-400 font-medium'
+                                : 'text-red-400 font-medium'
+                            }
+                          >
+                            {tf.pkg1_backtest.win_rate_pct?.toFixed(0)}% ·{' '}
+                            {(tf.pkg1_backtest.avg_r ?? 0) >= 0 ? '+' : ''}
+                            {(tf.pkg1_backtest.avg_r ?? 0).toFixed(2)}R
+                          </span>
+                          <div className="text-[10px] text-slate-500">
+                            {tf.pkg1_backtest.long_trades}L / {tf.pkg1_backtest.warning_signals}W
+                          </div>
+                        </div>
+                      ) : (
+                        <span className="text-slate-500">—</span>
+                      )}
                     </td>
                     <td className="py-3 px-3">
                       <button

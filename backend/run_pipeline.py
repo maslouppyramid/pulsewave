@@ -47,15 +47,25 @@ def _df_to_candles(df: pd.DataFrame, limit: int) -> list[dict[str, Any]]:
 
 
 def _trim_overlay_series(overlays: dict[str, Any], min_time: str) -> dict[str, Any]:
-    """Keep overlay line/marker points within the rendered candle window (preserving zigzag anchors)."""
+    """Keep overlay line/marker points within the rendered candle window."""
     trimmed = dict(overlays)
-    for key in ("ema_50", "ema_200", "ema_9", "ema_21", "rs_line", "rs_ma", "mansfield_rs"):
+    for key in (
+        "ema_50",
+        "ema_200",
+        "ema_9",
+        "ema_21",
+        "rs_line",
+        "rs_ma",
+        "mansfield_rs",
+        "zigzag",
+        "past_zigzag",
+        "active_zigzag",
+    ):
         if key in trimmed and isinstance(trimmed[key], list):
             trimmed[key] = [pt for pt in trimmed[key] if pt.get("time", "") >= min_time]
-    if "zigzag" in trimmed and isinstance(trimmed["zigzag"], list):
-        trimmed["zigzag"] = [pt for pt in trimmed["zigzag"] if pt.get("time", "") >= min_time]
-    if "markers" in trimmed and isinstance(trimmed["markers"], list):
-        trimmed["markers"] = [m for m in trimmed["markers"] if m.get("time", "") >= min_time]
+    for mkey in ("markers", "past_markers", "backtest_markers"):
+        if mkey in trimmed and isinstance(trimmed[mkey], list):
+            trimmed[mkey] = [m for m in trimmed[mkey] if m.get("time", "") >= min_time]
     return trimmed
 
 
@@ -182,6 +192,7 @@ def run_pipeline(
             tf_data = payload["timeframes"][tf]
             p1 = tf_data["packages"]["pkg1_elliott_wave"]
             p6 = tf_data["packages"]["pkg6_relative_strength"]
+            bt_sum = (p1.get("backtest") or {}).get("summary") or {}
             tf_summary[tf] = {
                 "confluence": tf_data["confluence"],
                 "a_plus_setup": bool(p1.get("a_plus_setup", False)),
@@ -189,6 +200,13 @@ def run_pipeline(
                 "rs_rank": p6.get("metrics", {}).get("rs_rank"),
                 "mansfield_rs": p6.get("metrics", {}).get("mansfield_rs"),
                 "dist_52w_high_pct": p6.get("metrics", {}).get("dist_52w_high_pct"),
+                "pkg1_backtest": {
+                    "long_trades": bt_sum.get("long_trades", 0),
+                    "win_rate_pct": bt_sum.get("win_rate_pct"),
+                    "avg_r": bt_sum.get("avg_r"),
+                    "warning_signals": bt_sum.get("warning_signals", 0),
+                    "warning_accuracy_pct": bt_sum.get("warning_accuracy_pct"),
+                },
                 "packages": {
                     "pkg1_elliott_wave": {
                         "status": p1["status"],

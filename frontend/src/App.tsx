@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ChartWorkbench } from './components/ChartWorkbench';
+import { ChartWorkbench, type ChartFocusRange } from './components/ChartWorkbench';
 import { ConfluenceMatrix } from './components/ConfluenceMatrix';
 import { SignalInspector } from './components/SignalInspector';
 import { TopNav } from './components/TopNav';
@@ -25,6 +25,7 @@ export default function App() {
   const [sensitivity, setSensitivity] = useState<SensitivityKey>('medium');
   const [allowDiagonalOverlap, setAllowDiagonalOverlap] = useState(false);
   const [railCollapsed, setRailCollapsed] = useState(false);
+  const [focusRange, setFocusRange] = useState<ChartFocusRange | null>(null);
 
   const [tickerCache, setTickerCache] = useState<Record<string, TickerPayload>>({});
   const [loadingTicker, setLoadingTicker] = useState(false);
@@ -37,6 +38,11 @@ export default function App() {
     resetWatchlist,
     exportWatchlistJson,
   } = useWatchlist(defaultWatchlist);
+
+  // Reset chart focus zoom when switching ticker, timeframe, or sensitivity
+  useEffect(() => {
+    setFocusRange(null);
+  }, [selectedTicker, timeframe, sensitivity, allowDiagonalOverlap, activePackage]);
 
   // Load master index.json
   useEffect(() => {
@@ -206,11 +212,14 @@ export default function App() {
             onSensitivityChange={setSensitivity}
             allowDiagonalOverlap={allowDiagonalOverlap}
             onAllowDiagonalChange={setAllowDiagonalOverlap}
+            focusRange={focusRange}
+            onClearFocusRange={() => setFocusRange(null)}
           />
           <SignalInspector
             ticker={selectedTicker}
             activePackage={activePackage}
             variant={activeVariant}
+            onFocusRange={setFocusRange}
           />
         </div>
       )}
