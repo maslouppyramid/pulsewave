@@ -8,14 +8,15 @@ import {
   LineStyle,
   PriceScaleMode,
   createChart,
-  createSeriesMarkers,
   type IChartApi,
   type Time,
 } from 'lightweight-charts';
 import { Layers, RotateCcw, SlidersHorizontal, TrendingUp } from 'lucide-react';
+import { WaveOverlayPrimitive } from '../chart/WaveOverlayPrimitive';
 import { ZonePrimitive } from '../chart/ZonePrimitive';
 import type {
-  ChartMarker,
+  BacktestSignal,
+  DegreeMode,
   PackageId,
   PackageVariantData,
   SensitivityKey,
@@ -41,14 +42,14 @@ interface ChartWorkbenchProps {
   onSensitivityChange: (s: SensitivityKey) => void;
   allowDiagonalOverlap: boolean;
   onAllowDiagonalChange: (v: boolean) => void;
+  degreeMode: DegreeMode;
+  onDegreeModeChange: (m: DegreeMode) => void;
+  showBacktestSignals: boolean;
+  onShowBacktestSignalsChange: (v: boolean) => void;
+  isolatedCycleId: number | null;
+  selectedTrade: BacktestSignal | null;
   focusRange: ChartFocusRange | null;
-  onClearFocusRange: () => void;
-}
-
-function mapLineStyle(style: 'solid' | 'dashed' | 'dotted'): LineStyle {
-  if (style === 'dashed') return LineStyle.Dashed;
-  if (style === 'dotted') return LineStyle.Dotted;
-  return LineStyle.Solid;
+  onClearFocus: () => void;
 }
 
 export function ChartWorkbench({
@@ -63,22 +64,27 @@ export function ChartWorkbench({
   onSensitivityChange,
   allowDiagonalOverlap,
   onAllowDiagonalChange,
+  degreeMode,
+  onDegreeModeChange,
+  showBacktestSignals,
+  onShowBacktestSignalsChange,
+  isolatedCycleId,
+  selectedTrade,
   focusRange,
-  onClearFocusRange,
+  onClearFocus,
 }: ChartWorkbenchProps) {
   const mainContainerRef = useRef<HTMLDivElement | null>(null);
   const rsContainerRef = useRef<HTMLDivElement | null>(null);
   const chartApiRef = useRef<IChartApi | null>(null);
 
   const [showEmas, setShowEmas] = useState(true);
-  const [showPastWaves, setShowPastWaves] = useState(true);
-  const [showBacktestMarkers, setShowBacktestMarkers] = useState(true);
+  const [showPastCycles, setShowPastCycles] = useState(true);
 
   const tfData = tickerData?.timeframes[timeframe] ?? null;
   const isPkg1 = activePackage === 'pkg1_elliott_wave';
   const isPkg6 = activePackage === 'pkg6_relative_strength';
 
-  // Main Candlestick + Volume + Active Package Overlay Chart
+  // Main Candlestick + Volume + Custom Canvas Two-Degree Wave & Time-Bounded Zone Chart
   useEffect(() => {
     const container = mainContainerRef.current;
     if (!container || !tfData || !activeVariant) return;
@@ -103,11 +109,11 @@ export function ChartWorkbench({
       rightPriceScale: {
         borderColor: '#252a38',
         mode: useLog ? PriceScaleMode.Logarithmic : PriceScaleMode.Normal,
-        scaleMargins: { top: 0.08, bottom: 0.22 },
+        scaleMargins: { top: 0.12, bottom: 0.22 },
       },
       timeScale: {
         borderColor: '#252a38',
-        rightOffset: 8,
+        rightOffset: 10,
         barSpacing: timeframe === 'weekly' ? 8 : 6,
       },
       autoSize: true,
@@ -123,6 +129,7 @@ export function ChartWorkbench({
       wickDownColor: '#ef4444',
     });
 
+    const candleTimes = tfData.candles.map((c) => c.time);
     candleSeries.setData(
       tfData.candles.map((c) => ({
         time: c.time as Time,
@@ -140,29 +147,23 @@ export function ChartWorkbench({
       lastValueVisible: false,
     });
     chart.priceScale('volume').applyOptions({
-      scaleMargins: { top: 0.82, bottom: 0 },
+      scaleMargins: { top: 0.84, bottom: 0 },
     });
     volumeSeries.setData(
       tfData.candles.map((c) => ({
         time: c.time as Time,
         value: c.volume,
-        color: c.close >= c.open ? 'rgba(16, 185, 129, 0.25)' : 'rgba(239, 68, 68, 0.25)',
+        color: c.close >= c.open ? 'rgba(16, 185, 129, 0.22)' : 'rgba(239, 68, 68, 0.22)',
       })),
     );
 
     const overlays = activeVariant.overlays;
 
-    // Shaded Fib / Target / Confluence zones (Echo Analysis: Zones, Not Lines)
-    if (isPkg1 && overlays.zones && overlays.zones.length > 0) {
-      const zonePrimitive = new ZonePrimitive(overlays.zones);
-      candleSeries.attachPrimitive(zonePrimitive);
-    }
-
     // EMAs (50 / 200) on Package 1
     if (isPkg1 && showEmas) {
       if (overlays.ema_50 && overlays.ema_50.length > 0) {
         const ema50 = chart.addSeries(LineSeries, {
-          color: 'rgba(56, 189, 248, 0.6)',
+          color: 'rgba(56, 189, 248, 0.45)',
           lineWidth: 1,
           priceLineVisible: false,
           lastValueVisible: false,
@@ -172,7 +173,7 @@ export function ChartWorkbench({
       }
       if (overlays.ema_200 && overlays.ema_200.length > 0) {
         const ema200 = chart.addSeries(LineSeries, {
-          color: 'rgba(245, 158, 11, 0.7)',
+          color: 'rgba(245, 158, 11, 0.55)',
           lineWidth: 2,
           priceLineVisible: false,
           lastValueVisible: false,
@@ -182,68 +183,52 @@ export function ChartWorkbench({
       }
     }
 
-    // Past Completed Wave Cycles ZigZag (muted slate dashed) vs Active Cycle ZigZag (bright white solid)
     if (isPkg1) {
-      const pastZz = overlays.past_zigzag ?? [];
-      const activeZz = overlays.active_zigzag ?? overlays.zigzag ?? [];
+      const cycles = overlays.wave_cycles ?? [];
+      const isolatedCycle =
+        isolatedCycleId !== null
+          ? cycles.find((c) => c.cycle_id === isolatedCycleId) ?? null
+          : null;
 
-      if (showPastWaves && pastZz.length >= 2) {
-        const pastSeries = chart.addSeries(LineSeries, {
-          color: 'rgba(148, 163, 184, 0.5)',
-          lineWidth: 1,
-          lineStyle: LineStyle.Dashed,
-          priceLineVisible: false,
-          lastValueVisible: false,
-          crosshairMarkerVisible: false,
-        });
-        pastSeries.setData(pastZz.map((p) => ({ time: p.time as Time, value: p.value })));
-      }
+      // Time-bounded Fib Zones + Close-Based Invalidation Line:
+      // If a past cycle is isolated, show THAT cycle's historical Fib zones;
+      // if a backtest trade is selected, hide active live zones so the Trade Audit Bracket stands out cleanly!
+      const displayZones = selectedTrade
+        ? []
+        : isolatedCycle && isolatedCycle.status !== 'active'
+          ? (isolatedCycle.fib_zones ?? [])
+          : (overlays.zones ?? []);
 
-      if (activeZz.length >= 2) {
-        const activeSeries = chart.addSeries(LineSeries, {
-          color: '#f8fafc',
-          lineWidth: 2,
-          lineStyle: LineStyle.Solid,
-          priceLineVisible: false,
-          lastValueVisible: false,
-        });
-        activeSeries.setData(activeZz.map((p) => ({ time: p.time as Time, value: p.value })));
-      }
+      const displayLines =
+        selectedTrade || (isolatedCycle && isolatedCycle.status !== 'active')
+          ? []
+          : (overlays.price_lines ?? []);
 
-      // Combine Active Wave Markers + Past Wave Markers + Walk-Forward Backtest Markers
-      const combinedMarkers: ChartMarker[] = [];
-      if (showPastWaves && overlays.past_markers) {
-        combinedMarkers.push(...overlays.past_markers);
-      }
-      if (overlays.markers) {
-        combinedMarkers.push(...overlays.markers);
-      }
-      if (showBacktestMarkers && overlays.backtest_markers) {
-        combinedMarkers.push(...overlays.backtest_markers);
-      }
+      const zonePrimitive = new ZonePrimitive(displayZones, displayLines);
+      candleSeries.attachPrimitive(zonePrimitive);
 
-      if (combinedMarkers.length > 0) {
-        const sortedMarkers = [...combinedMarkers]
-          .sort((a, b) => a.time.localeCompare(b.time))
-          .map((m) => ({
-            time: m.time as Time,
-            position: m.position,
-            color: m.color,
-            shape: m.shape,
-            text: m.text,
-          }));
-        createSeriesMarkers(candleSeries, sortedMarkers);
-      }
-    }
-
-    // Horizontal price lines (Dashed Red Close-Based Invalidation Line, 52W High)
-    if (overlays.price_lines) {
+      // Two-degree Macro + Nested Subwaves + Cycle Dividers/Banners + Optional Backtest Trade Bracket
+      const wavePrimitive = new WaveOverlayPrimitive(
+        {
+          cycles,
+          degreeMode,
+          showPastCycles,
+          isolatedCycleId,
+          showBacktestSignals,
+          backtestSignals: activeVariant.backtest?.signals ?? [],
+          selectedTrade,
+        },
+        candleTimes,
+      );
+      candleSeries.attachPrimitive(wavePrimitive);
+    } else if (overlays.price_lines) {
+      // Package 6 horizontal 52W High reference line
       for (const pl of overlays.price_lines) {
         candleSeries.createPriceLine({
           price: pl.price,
           color: pl.color,
           lineWidth: 1,
-          lineStyle: mapLineStyle(pl.lineStyle),
+          lineStyle: LineStyle.Dotted,
           axisLabelVisible: true,
           title: pl.title,
         });
@@ -256,9 +241,20 @@ export function ChartWorkbench({
       chartApiRef.current = null;
       chart.remove();
     };
-  }, [activeVariant, isPkg1, showBacktestMarkers, showEmas, showPastWaves, tfData, timeframe]);
+  }, [
+    activeVariant,
+    degreeMode,
+    isPkg1,
+    isolatedCycleId,
+    selectedTrade,
+    showBacktestSignals,
+    showEmas,
+    showPastCycles,
+    tfData,
+    timeframe,
+  ]);
 
-  // Zoom chart to a clicked historical wave cycle or walk-forward backtest trade
+  // Smoothly zoom chart to isolated cycle or audited backtest trade
   useEffect(() => {
     const chart = chartApiRef.current;
     if (!chart || !tfData) return;
@@ -267,15 +263,13 @@ export function ChartWorkbench({
       return;
     }
     const times = tfData.candles.map((c) => c.time);
-    const pad = timeframe === 'weekly' ? 8 : 20;
-    const fromIdx = Math.max(
-      0,
-      times.findIndex((t) => t >= focusRange.from) - pad,
-    );
-    const rawToIdx = times.findIndex((t) => t >= focusRange.to);
+    const pad = timeframe === 'weekly' ? 8 : 22;
+    const rawFrom = times.findIndex((t) => t >= focusRange.from);
+    const fromIdx = Math.max(0, (rawFrom === -1 ? 0 : rawFrom) - pad);
+    const rawTo = times.findIndex((t) => t >= focusRange.to);
     const toIdx = Math.min(
       times.length - 1,
-      (rawToIdx === -1 ? times.length - 1 : rawToIdx) + pad,
+      (rawTo === -1 ? times.length - 1 : rawTo) + pad,
     );
     if (fromIdx < toIdx && times[fromIdx] && times[toIdx]) {
       try {
@@ -306,13 +300,8 @@ export function ChartWorkbench({
         vertLines: { color: '#171b26' },
         horzLines: { color: '#171b26' },
       },
-      rightPriceScale: {
-        borderColor: '#252a38',
-      },
-      timeScale: {
-        borderColor: '#252a38',
-        rightOffset: 8,
-      },
+      rightPriceScale: { borderColor: '#252a38' },
+      timeScale: { borderColor: '#252a38', rightOffset: 8 },
       autoSize: true,
     });
 
@@ -376,9 +365,9 @@ export function ChartWorkbench({
     <section className="flex min-w-0 flex-1 flex-col bg-[#0f1117]">
       {/* Chart Top Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#252a38] bg-[#151821] px-4 py-2">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 min-w-0">
           {tickerData && (
-            <div className="flex items-baseline gap-2.5">
+            <div className="flex items-baseline gap-2.5 shrink-0">
               <h1 className="font-mono-num text-base font-bold text-slate-100">
                 {tickerData.ticker}
               </h1>
@@ -397,7 +386,7 @@ export function ChartWorkbench({
           )}
 
           {/* M / W / D Switcher */}
-          <div className="flex items-center rounded-md border border-[#252a38] bg-[#0f1117] p-0.5">
+          <div className="flex shrink-0 items-center rounded-md border border-[#252a38] bg-[#0f1117] p-0.5">
             <button
               type="button"
               disabled
@@ -434,18 +423,19 @@ export function ChartWorkbench({
 
           {focusRange && (
             <button
+              id="workbench-reset-zoom"
               type="button"
-              onClick={onClearFocusRange}
-              className="inline-flex items-center gap-1 rounded-md border border-sky-500/40 bg-sky-500/15 px-2 py-0.5 text-[11px] text-sky-300 hover:bg-sky-500/25 cursor-pointer"
+              onClick={onClearFocus}
+              className="inline-flex items-center gap-1 rounded-md border border-sky-500/40 bg-sky-500/15 px-2 py-0.5 text-[11px] text-sky-300 hover:bg-sky-500/25 cursor-pointer truncate max-w-[210px]"
             >
-              <RotateCcw className="h-3 w-3" />
-              Reset Zoom ({focusRange.label})
+              <RotateCcw className="h-3 w-3 shrink-0" />
+              <span className="truncate">Reset · {focusRange.label}</span>
             </button>
           )}
         </div>
 
         {/* Eligible Package Tabs */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1.5">
           <button
             id="workbench-pkg-1"
             type="button"
@@ -479,10 +469,38 @@ export function ChartWorkbench({
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#252a38] bg-[#12151e] px-4 py-1.5 text-xs">
         {isPkg1 ? (
           <>
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
+              {/* 3-Way Elliott Wave Degree Switcher */}
               <div className="flex items-center gap-1.5">
-                <SlidersHorizontal className="h-3.5 w-3.5 text-slate-500" />
-                <span className="text-[11px] text-slate-400">ZigZag:</span>
+                <span className="text-[11px] text-slate-400">Degree:</span>
+                <div className="flex items-center rounded border border-[#252a38] bg-[#0f1117] p-0.5">
+                  {(
+                    [
+                      ['macro', 'Macro'],
+                      ['active_sub', 'Macro + Active Sub'],
+                      ['all_sub', 'All Sub'],
+                    ] as Array<[DegreeMode, string]>
+                  ).map(([mode, lbl]) => (
+                    <button
+                      key={mode}
+                      id={`pkg1-degree-${mode}`}
+                      type="button"
+                      onClick={() => onDegreeModeChange(mode)}
+                      className={`rounded px-2 py-0.5 text-[11px] cursor-pointer whitespace-nowrap ${
+                        degreeMode === mode
+                          ? 'bg-[#1e2433] text-emerald-300 font-medium'
+                          : 'text-slate-400 hover:text-slate-200'
+                      }`}
+                    >
+                      {lbl}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Active Pivot Sensitivity */}
+              <div className="flex items-center gap-1">
+                <SlidersHorizontal className="h-3 w-3 text-slate-500" />
                 <div className="flex items-center rounded border border-[#252a38] bg-[#0f1117] p-0.5">
                   {(['tight', 'medium', 'wide'] as SensitivityKey[]).map((s) => (
                     <button
@@ -490,7 +508,7 @@ export function ChartWorkbench({
                       id={`pkg1-sens-${s}`}
                       type="button"
                       onClick={() => onSensitivityChange(s)}
-                      className={`rounded px-2 py-0.5 text-[11px] capitalize cursor-pointer ${
+                      className={`rounded px-1.5 py-0.5 text-[10px] capitalize cursor-pointer ${
                         sensitivity === s
                           ? 'bg-[#1e2433] text-slate-100 font-medium'
                           : 'text-slate-400 hover:text-slate-200'
@@ -502,60 +520,60 @@ export function ChartWorkbench({
                 </div>
               </div>
 
-              <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-200 cursor-pointer select-none">
+              <label className="inline-flex items-center gap-1 text-[11px] text-slate-300 cursor-pointer select-none">
                 <input
-                  id="pkg1-past-waves-toggle"
+                  id="pkg1-past-cycles-toggle"
                   type="checkbox"
-                  checked={showPastWaves}
-                  onChange={(e) => setShowPastWaves(e.target.checked)}
-                  className="h-3.5 w-3.5 rounded border-[#252a38] bg-[#0f1117] accent-slate-400"
+                  checked={showPastCycles}
+                  onChange={(e) => setShowPastCycles(e.target.checked)}
+                  className="h-3 w-3 rounded border-[#252a38] bg-[#0f1117] accent-slate-400"
                 />
-                Past Waves
+                Past Cycles
               </label>
 
-              <label className="inline-flex items-center gap-1.5 text-[11px] text-emerald-300 cursor-pointer select-none">
+              <label className="inline-flex items-center gap-1 text-[11px] text-emerald-300 cursor-pointer select-none">
                 <input
                   id="pkg1-backtest-markers-toggle"
                   type="checkbox"
-                  checked={showBacktestMarkers}
-                  onChange={(e) => setShowBacktestMarkers(e.target.checked)}
-                  className="h-3.5 w-3.5 rounded border-[#252a38] bg-[#0f1117] accent-emerald-500"
+                  checked={showBacktestSignals}
+                  onChange={(e) => onShowBacktestSignalsChange(e.target.checked)}
+                  className="h-3 w-3 rounded border-[#252a38] bg-[#0f1117] accent-emerald-500"
                 />
-                Backtest Signals
+                Backtest
               </label>
 
-              <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer select-none">
+              <label className="inline-flex items-center gap-1 text-[11px] text-slate-400 cursor-pointer select-none">
                 <input
                   id="pkg1-diagonal-toggle"
                   type="checkbox"
                   checked={allowDiagonalOverlap}
                   onChange={(e) => onAllowDiagonalChange(e.target.checked)}
-                  className="h-3.5 w-3.5 rounded border-[#252a38] bg-[#0f1117] accent-emerald-500"
+                  className="h-3 w-3 rounded border-[#252a38] bg-[#0f1117] accent-emerald-500"
                 />
-                Diagonal Overlap
+                Diag
               </label>
 
-              <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-400 cursor-pointer select-none">
+              <label className="inline-flex items-center gap-1 text-[11px] text-slate-400 cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={showEmas}
                   onChange={(e) => setShowEmas(e.target.checked)}
-                  className="h-3.5 w-3.5 rounded border-[#252a38] bg-[#0f1117] accent-sky-500"
+                  className="h-3 w-3 rounded border-[#252a38] bg-[#0f1117] accent-sky-500"
                 />
-                50/200 EMA
+                EMA
               </label>
             </div>
 
-            <div className="flex items-center gap-3 text-[11px] font-mono-num text-slate-400 whitespace-nowrap">
+            <div className="flex items-center gap-2.5 text-[10px] font-mono-num text-slate-400 whitespace-nowrap">
               <span>
-                SCALE:{' '}
                 <strong className="text-slate-200 uppercase">
                   {activeVariant?.scale_mode ?? 'linear'}
                 </strong>
               </span>
-              <span className="text-slate-400">--- Past</span>
-              <span className="text-slate-100">― Active</span>
-              <span className="text-red-400">--- Inv.</span>
+              <span className="text-emerald-400">○ Start</span>
+              <span className="text-sky-400">◆ End</span>
+              <span className="text-slate-200">[(I–V)] Macro</span>
+              <span className="text-sky-300">1–5 / a–c Sub</span>
             </div>
           </>
         ) : (

@@ -11,17 +11,26 @@ import {
   Target,
   XCircle,
 } from 'lucide-react';
-import type { ChartFocusRange } from './ChartWorkbench';
-import type { PackageId, PackageVariantData, StatusType } from '../types';
+import type {
+  BacktestSignal,
+  PackageId,
+  PackageVariantData,
+  StatusType,
+  WaveCycleItem,
+} from '../types';
+export type InspectorTab = 'live' | 'history';
 
 interface SignalInspectorProps {
   ticker: string;
   activePackage: PackageId;
   variant: PackageVariantData | null;
-  onFocusRange: (range: ChartFocusRange) => void;
+  inspectorTab: InspectorTab;
+  onInspectorTabChange: (t: InspectorTab) => void;
+  isolatedCycleId: number | null;
+  selectedTradeId: number | null;
+  onSelectCycle: (cycle: WaveCycleItem) => void;
+  onSelectTrade: (trade: BacktestSignal) => void;
 }
-
-type InspectorTab = 'live' | 'history';
 
 function statusBadgeStyle(status: StatusType, aPlus?: boolean): string {
   if (aPlus) return 'border-emerald-400/50 bg-emerald-500/20 text-emerald-300';
@@ -45,10 +54,14 @@ export function SignalInspector({
   ticker,
   activePackage,
   variant,
-  onFocusRange,
+  inspectorTab: tab,
+  onInspectorTabChange: setTab,
+  isolatedCycleId,
+  selectedTradeId,
+  onSelectCycle,
+  onSelectTrade,
 }: SignalInspectorProps) {
   const [checklistOpen, setChecklistOpen] = useState(true);
-  const [tab, setTab] = useState<InspectorTab>('live');
 
   if (!variant) {
     return (
@@ -209,25 +222,24 @@ export function SignalInspector({
             <div className="rounded-lg border border-[#252a38] bg-[#0f1117] p-3 space-y-2">
               <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                 <span>Walk-Forward Signal Log</span>
-                <span className="text-[10px] font-normal text-slate-500">Click row to zoom chart</span>
+                <span className="text-[10px] font-normal text-slate-500">Click to audit trade bracket</span>
               </div>
               {backtest && backtest.signals.length > 0 ? (
                 <div className="space-y-1.5 max-h-72 overflow-y-auto pr-1">
                   {backtest.signals.map((sig) => {
                     const isLong = sig.kind === 'long';
                     const posRet = sig.return_pct >= 0;
+                    const selected = selectedTradeId === sig.id;
                     return (
                       <button
                         key={sig.id}
                         type="button"
-                        onClick={() =>
-                          onFocusRange({
-                            from: sig.entry_date,
-                            to: sig.exit_date,
-                            label: `${sig.badge} ${sig.entry_date}`,
-                          })
-                        }
-                        className="w-full text-left rounded border border-[#1e2433] bg-[#151821] px-2.5 py-2 hover:border-slate-500/70 transition-colors cursor-pointer"
+                        onClick={() => onSelectTrade(sig)}
+                        className={`w-full text-left rounded border px-2.5 py-2 transition-colors cursor-pointer ${
+                          selected
+                            ? 'border-sky-400 bg-sky-500/12'
+                            : 'border-[#1e2433] bg-[#151821] hover:border-slate-500/70'
+                        }`}
                       >
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-1.5 min-w-0">
@@ -293,58 +305,57 @@ export function SignalInspector({
             {/* Historical Wave Cycles Audit Log */}
             <div className="rounded-lg border border-[#252a38] bg-[#0f1117] p-3 space-y-2">
               <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                <span>Detected Wave Cycles ({waveHistory.length})</span>
-                <span className="text-[10px] font-normal text-slate-500">Click cycle to zoom</span>
+                <span>Detected Macro Cycles ({waveHistory.length})</span>
+                <span className="text-[10px] font-normal text-slate-500">Click to isolate &amp; show Fibs</span>
               </div>
               <div className="space-y-1.5 max-h-72 overflow-y-auto pr-1">
-                {waveHistory.map((cyc) => (
-                  <button
-                    key={cyc.cycle_id}
-                    type="button"
-                    onClick={() =>
-                      onFocusRange({
-                        from: cyc.start_date,
-                        to: cyc.end_date,
-                        label: `Cycle #${cyc.cycle_id}`,
-                      })
-                    }
-                    className={`w-full text-left rounded border px-2.5 py-2 transition-colors cursor-pointer ${
-                      cyc.status === 'active'
-                        ? 'border-emerald-500/40 bg-emerald-500/8 hover:border-emerald-400/70'
-                        : cyc.status === 'invalidated'
-                          ? 'border-red-500/25 bg-[#151821] hover:border-red-400/50'
-                          : 'border-[#1e2433] bg-[#151821] hover:border-slate-500/70'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-medium text-slate-100 truncate">
-                        #{cyc.cycle_id} · {cyc.label}
-                      </span>
-                      <span
-                        className={`font-mono-num text-xs font-semibold shrink-0 ${
-                          cyc.change_pct >= 0 ? 'text-emerald-400' : 'text-red-400'
-                        }`}
-                      >
-                        {cyc.change_pct >= 0 ? '+' : ''}
-                        {cyc.change_pct.toFixed(1)}%
-                      </span>
-                    </div>
-                    <div className="mt-0.5 flex items-center justify-between font-mono-num text-[10px] text-slate-400">
-                      <span>
-                        {cyc.start_date} → {cyc.end_date}
-                      </span>
-                      <span>
-                        ${cyc.start_price.toFixed(2)} → ${cyc.end_price.toFixed(2)}
-                      </span>
-                    </div>
-                    <div className="mt-1 flex items-center justify-between text-[10px] text-slate-500">
-                      <span className="truncate">{cyc.fib_summary}</span>
-                      <span className="font-mono-num text-slate-400 shrink-0 ml-2">
-                        Rules {cyc.rules_passed}/{cyc.rules_total}
-                      </span>
-                    </div>
-                  </button>
-                ))}
+                {waveHistory.map((cyc) => {
+                  const isolated = isolatedCycleId === cyc.cycle_id;
+                  return (
+                    <button
+                      key={cyc.cycle_id}
+                      type="button"
+                      onClick={() => onSelectCycle(cyc)}
+                      className={`w-full text-left rounded border px-2.5 py-2 transition-colors cursor-pointer ${
+                        isolated
+                          ? 'border-sky-400 bg-sky-500/14'
+                          : cyc.status === 'active'
+                            ? 'border-emerald-500/40 bg-emerald-500/8 hover:border-emerald-400/70'
+                            : cyc.status === 'invalidated'
+                              ? 'border-red-500/25 bg-[#151821] hover:border-red-400/50'
+                              : 'border-[#1e2433] bg-[#151821] hover:border-slate-500/70'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-medium text-slate-100 truncate">
+                          C{cyc.cycle_id} · {cyc.label}
+                        </span>
+                        <span
+                          className={`font-mono-num text-xs font-semibold shrink-0 ${
+                            cyc.change_pct >= 0 ? 'text-emerald-400' : 'text-red-400'
+                          }`}
+                        >
+                          {cyc.change_pct >= 0 ? '+' : ''}
+                          {cyc.change_pct.toFixed(1)}%
+                        </span>
+                      </div>
+                      <div className="mt-0.5 flex items-center justify-between font-mono-num text-[10px] text-slate-400">
+                        <span>
+                          {cyc.start_date} → {cyc.end_date}
+                        </span>
+                        <span>
+                          ${cyc.start_price.toFixed(2)} → ${cyc.end_price.toFixed(2)}
+                        </span>
+                      </div>
+                      <div className="mt-1 flex items-center justify-between text-[10px] text-slate-500">
+                        <span className="truncate">{cyc.fib_summary}</span>
+                        <span className="font-mono-num text-slate-400 shrink-0 ml-2">
+                          Rules {cyc.rules_passed}/{cyc.rules_total}
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </>

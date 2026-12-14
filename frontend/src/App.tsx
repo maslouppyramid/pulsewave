@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChartWorkbench, type ChartFocusRange } from './components/ChartWorkbench';
 import { ConfluenceMatrix } from './components/ConfluenceMatrix';
-import { SignalInspector } from './components/SignalInspector';
+import { SignalInspector, type InspectorTab } from './components/SignalInspector';
 import { TopNav } from './components/TopNav';
 import { WatchlistRail } from './components/WatchlistRail';
 import { useWatchlist } from './hooks/useWatchlist';
 import type {
+  BacktestSignal,
+  DegreeMode,
   IndexPayload,
   PackageId,
   PackageVariantData,
@@ -13,6 +15,7 @@ import type {
   TickerPayload,
   TimeframeKey,
   ViewMode,
+  WaveCycleItem,
 } from './types';
 
 export default function App() {
@@ -24,8 +27,14 @@ export default function App() {
   const [activePackage, setActivePackage] = useState<PackageId>('pkg1_elliott_wave');
   const [sensitivity, setSensitivity] = useState<SensitivityKey>('medium');
   const [allowDiagonalOverlap, setAllowDiagonalOverlap] = useState(false);
+  const [degreeMode, setDegreeMode] = useState<DegreeMode>('active_sub');
+  const [inspectorTab, setInspectorTab] = useState<InspectorTab>('live');
+  const [showBacktestSignals, setShowBacktestSignals] = useState(false);
   const [railCollapsed, setRailCollapsed] = useState(false);
+
   const [focusRange, setFocusRange] = useState<ChartFocusRange | null>(null);
+  const [isolatedCycleId, setIsolatedCycleId] = useState<number | null>(null);
+  const [selectedTrade, setSelectedTrade] = useState<BacktestSignal | null>(null);
 
   const [tickerCache, setTickerCache] = useState<Record<string, TickerPayload>>({});
   const [loadingTicker, setLoadingTicker] = useState(false);
@@ -39,9 +48,22 @@ export default function App() {
     exportWatchlistJson,
   } = useWatchlist(defaultWatchlist);
 
-  // Reset chart focus zoom when switching ticker, timeframe, or sensitivity
+  // Auto-sync Backtest overlay visibility with Inspector tab (clean Live view by default!)
+  const handleInspectorTabChange = useCallback((nextTab: InspectorTab) => {
+    setInspectorTab(nextTab);
+    setShowBacktestSignals(nextTab === 'history');
+    if (nextTab === 'live') {
+      setSelectedTrade(null);
+      setIsolatedCycleId(null);
+      setFocusRange(null);
+    }
+  }, []);
+
+  // Reset chart isolation/zoom when switching ticker, timeframe, sensitivity, or package
   useEffect(() => {
     setFocusRange(null);
+    setIsolatedCycleId(null);
+    setSelectedTrade(null);
   }, [selectedTicker, timeframe, sensitivity, allowDiagonalOverlap, activePackage]);
 
   // Load master index.json
@@ -107,6 +129,49 @@ export default function App() {
     setView('workbench');
   }, []);
 
+  const handleSelectCycle = useCallback(
+    (cyc: WaveCycleItem) => {
+      if (isolatedCycleId === cyc.cycle_id) {
+        setIsolatedCycleId(null);
+        setFocusRange(null);
+        return;
+      }
+      setSelectedTrade(null);
+      setIsolatedCycleId(cyc.cycle_id);
+      setFocusRange({
+        from: cyc.start_date,
+        to: cyc.end_date,
+        label: `Cycle #${cyc.cycle_id}`,
+      });
+    },
+    [isolatedCycleId],
+  );
+
+  const handleSelectTrade = useCallback(
+    (trade: BacktestSignal) => {
+      if (selectedTrade?.id === trade.id) {
+        setSelectedTrade(null);
+        setFocusRange(null);
+        return;
+      }
+      setIsolatedCycleId(null);
+      setSelectedTrade(trade);
+      setShowBacktestSignals(true);
+      setFocusRange({
+        from: trade.entry_date,
+        to: trade.exit_date,
+        label: `${trade.badge} ${trade.entry_date}`,
+      });
+    },
+    [selectedTrade],
+  );
+
+  const handleClearFocus = useCallback(() => {
+    setFocusRange(null);
+    setIsolatedCycleId(null);
+    setSelectedTrade(null);
+  }, []);
+
   // Keyboard shortcuts in Chart Workbench: 1 / 6 for packages, ArrowUp / ArrowDown for watchlist
   useEffect(() => {
     if (view !== 'workbench') return;
@@ -118,6 +183,8 @@ export default function App() {
         setActivePackage('pkg1_elliott_wave');
       } else if (e.key === '6') {
         setActivePackage('pkg6_relative_strength');
+      } else if (e.key === 'Escape') {
+        handleClearFocus();
       } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         if (watchlist.length === 0) return;
         e.preventDefault();
@@ -129,7 +196,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selectedTicker, view, watchlist]);
+  }, [handleClearFocus, selectedTicker, view, watchlist]);
 
   const activeTickerData = tickerCache[selectedTicker] ?? null;
 
@@ -212,14 +279,25 @@ export default function App() {
             onSensitivityChange={setSensitivity}
             allowDiagonalOverlap={allowDiagonalOverlap}
             onAllowDiagonalChange={setAllowDiagonalOverlap}
+            degreeMode={degreeMode}
+            onDegreeModeChange={setDegreeMode}
+            showBacktestSignals={showBacktestSignals}
+            onShowBacktestSignalsChange={setShowBacktestSignals}
+            isolatedCycleId={isolatedCycleId}
+            selectedTrade={selectedTrade}
             focusRange={focusRange}
-            onClearFocusRange={() => setFocusRange(null)}
+            onClearFocus={handleClearFocus}
           />
           <SignalInspector
             ticker={selectedTicker}
             activePackage={activePackage}
             variant={activeVariant}
-            onFocusRange={setFocusRange}
+            inspectorTab={inspectorTab}
+            onInspectorTabChange={handleInspectorTabChange}
+            isolatedCycleId={isolatedCycleId}
+            selectedTradeId={selectedTrade?.id ?? null}
+            onSelectCycle={handleSelectCycle}
+            onSelectTrade={handleSelectTrade}
           />
         </div>
       )}

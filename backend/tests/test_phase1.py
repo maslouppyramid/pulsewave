@@ -255,17 +255,30 @@ def test_pkg1_anchors_new_cycle_low_and_detects_wxy() -> None:
 
 
 def test_pkg1_wave_history_and_walk_forward_backtest_integrity() -> None:
+    # Explicit multi-cycle history: Macro C1 impulse + C2 correction + active Wave 2
+    df_multi = _df_from_waypoints([
+        (0, 10.0), (40, 22.0), (65, 14.0), (110, 34.0), (140, 24.0), (175, 42.0),
+        (210, 22.0), (235, 31.0), (275, 15.0),
+        (320, 28.0), (350, 20.0), (365, 22.5),
+    ])
+    ma_m = compute_ma_hierarchy(df_multi, resample_ohlcv(df_multi, "weekly"), resample_ohlcv(df_multi, "monthly"))
+    res_m = analyze_elliott_wave(df_multi, "daily", ma_m, include_backtest=False)
+    cycles = res_m.overlays.get("wave_cycles", [])
+    assert len(cycles) >= 2
+    assert cycles[-1]["status"] == "active"
+    assert any(pt.get("anchor") == "start" for pt in cycles[-1]["macro_points"])
+    if res_m.overlays.get("zones"):
+        assert res_m.overlays["zones"][0].get("start_time") is not None
+
+    # Walk-forward zero-lookahead integrity on 6-year demo series
     oss_demo = generate_demo_eod("OSS", years=6)
     oss_w = resample_ohlcv(oss_demo, "weekly")
     oss_m = resample_ohlcv(oss_demo, "monthly")
     ma_h = compute_ma_hierarchy(oss_demo, oss_w, oss_m)
-
     res = analyze_elliott_wave(oss_demo, "daily", ma_h, weekly_df=oss_w, include_backtest=True)
-    assert len(res.wave_history) >= 2
+    assert len(res.wave_history) >= 1
     assert res.wave_history[0]["status"] == "active"
-    assert "past_zigzag" in res.overlays
-    assert "active_zigzag" in res.overlays
-    assert "past_markers" in res.overlays
+    assert "wave_cycles" in res.overlays
     assert "backtest_markers" in res.overlays
 
     bt = res.backtest

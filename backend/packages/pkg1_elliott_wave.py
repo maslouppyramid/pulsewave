@@ -31,7 +31,7 @@ from backend.packages.base import (
     StatusType,
 )
 from backend.packages.pkg1_backtest import run_walk_forward_backtest
-from backend.packages.pkg1_wave_history import parse_historical_wave_cycles
+from backend.packages.pkg1_wave_history import build_two_degree_wave_structure
 from backend.resample import compute_atr, compute_ema, compute_macd, compute_rsi, compute_sma
 
 
@@ -110,11 +110,22 @@ def detect_zigzag_pivots(
     atr_pct = float((atr / df["close"]).dropna().tail(60).median()) if not atr.dropna().empty else 0.03
 
     if timeframe == "weekly":
-        base_map = {"tight": (0.11, 1.8), "medium": (0.18, 2.8), "wide": (0.28, 4.2)}
+        # (min_pct, atr_mult, max_cap) — strictly separated ceilings for volatile small-caps
+        base_map = {
+            "tight": (0.11, 1.4, 0.26),
+            "medium": (0.18, 2.2, 0.38),
+            "wide": (0.28, 3.3, 0.54),
+            "macro": (0.36, 4.2, 0.66),
+        }
     else:
-        base_map = {"tight": (0.07, 2.2), "medium": (0.13, 3.6), "wide": (0.22, 5.4)}
-    min_pct, atr_mult = base_map.get(sensitivity, base_map["medium"])
-    threshold = min(0.45, max(min_pct, atr_pct * atr_mult))
+        base_map = {
+            "tight": (0.07, 2.0, 0.20),
+            "medium": (0.13, 3.3, 0.32),
+            "wide": (0.22, 4.8, 0.48),
+            "macro": (0.28, 6.0, 0.58),
+        }
+    min_pct, atr_mult, max_cap = base_map.get(sensitivity, base_map["medium"])
+    threshold = min(max_cap, max(min_pct, atr_pct * atr_mult))
 
     pivots: list[Pivot] = []
     trend = 0  # 1 = up seeking high, -1 = down seeking low
@@ -1483,8 +1494,17 @@ def _evaluate_variant(
             "levels": levels.model_dump(),
         }
 
-    # Build Active vs Historical Wave Overlays
+    # Build Active vs Two-Degree Historical Wave Structure
     active_start_idx = labeled_pivots[0][0].idx if labeled_pivots else None
+    active_start_date = labeled_pivots[0][0].date if labeled_pivots else None
+
+    # Time-bound active Fib zones & close-based Invalidation line to the active structure's START (0)
+    if active_start_date:
+        for z in zones:
+            z["start_time"] = active_start_date
+        for pl in price_lines:
+            pl["start_time"] = active_start_date
+
     active_zigzag_pivots = (
         [p for p in pivots if active_start_idx is None or p.idx >= active_start_idx]
         if pivots
@@ -1504,40 +1524,56 @@ def _evaluate_variant(
             "text": lbl,
         })
 
-    # Full chronological past wave history
-    history_payload = (
-        parse_historical_wave_cycles(
-            pivots=pivots,
-            df=df,
-            active_start_idx=active_start_idx,
-            use_log=use_log,
-            allow_diagonal_overlap=allow_diagonal_overlap,
-        )
-        if include_history
-        else {"past_markers": [], "past_zigzag": [], "cycles": []}
-    )
-    wave_history = list(history_payload["cycles"])
-    if labeled_pivots:
-        first_p = labeled_pivots[0][0]
-        last_date_str = df.index[-1].strftime("%Y-%m-%d")
-        active_chg = ((close / first_p.price) - 1.0) * 100.0 if first_p.price > 0 else 0.0
-        wave_history.append(
-            {
-                "cycle_id": len(wave_history) + 1,
-                "kind": wave_phase,
-                "label": f"Active: {badge}",
-                "start_date": first_p.date,
-                "end_date": last_date_str,
-                "start_price": round(first_p.price, 2),
-                "end_price": round(close, 2),
-                "change_pct": round(active_chg, 1),
+    # Two-degree Macro + Nested Subwaves across the visible chart window
+    vis_bars = 260 if timeframe == "weekly" else 520
+    min_vis_date = df.index[max(0, len(df) - vis_bars)].strftime("%Y-%m-%d")
+
+    if include_history:
+        macro_pivs = detect_zigzag_pivots(df, sensitivity="macro", timeframe=timeframe)
+        sub_sens = "tight" if sensitivity in ("tight", "medium") else "medium"
+        sub_pivs = detect_zigzag_pivots(df, sensitivity=sub_sens, timeframe=timeframe)
+        two_deg = build_two_degree_wave_structure(
+            macro_pivots=macro_pivs,
+            sub_pivots=sub_pivs,
+            active_labeled_pivots=labeled_pivots,
+            active_meta={
+                "badge": badge,
+                "wave_phase": wave_phase,
                 "rules_passed": sum(1 for r in rules[:3] if r.passed),
                 "rules_total": 3,
                 "fib_summary": correction_type or title,
-                "status": "active",
-            }
+                "zones": zones,
+            },
+            df=df,
+            use_log=use_log,
+            allow_diagonal_overlap=allow_diagonal_overlap,
+            min_visible_date=min_vis_date,
         )
-    wave_history_recent_first = list(reversed(wave_history))
+        wave_cycles = two_deg["cycles"]
+        wave_history_recent_first = two_deg["cycles_recent_first"]
+        past_zigzag = [
+            {"time": pt["time"], "value": pt["price"]}
+            for cyc in wave_cycles
+            if cyc["status"] != "active"
+            for pt in cyc["macro_points"]
+        ]
+        past_markers = [
+            {
+                "time": pt["time"],
+                "position": "aboveBar" if pt["kind"] == "high" else "belowBar",
+                "color": "#64748b",
+                "shape": "circle",
+                "text": pt["label"],
+            }
+            for cyc in wave_cycles
+            if cyc["status"] != "active"
+            for pt in cyc["macro_points"]
+        ]
+    else:
+        wave_cycles = []
+        wave_history_recent_first = []
+        past_zigzag = []
+        past_markers = []
 
     # Zero-lookahead walk-forward backtest using this exact engine
     backtest_payload = (
@@ -1605,7 +1641,7 @@ def _evaluate_variant(
             "entry_reaction_score": f"{entry_score}/{len(entry_items)}",
             "w5_exhaustion_score": f"{w5_scorecard.score}/{w5_scorecard.total}" if w5_scorecard else None,
             "pivot_count": len(pivots),
-            "past_cycles_count": len(history_payload["cycles"]),
+            "past_cycles_count": max(0, len(wave_cycles) - 1),
         },
         "scorecards": {k: v.model_dump() for k, v in scorecards.items()},
         "pre_buy_checklist": [c.model_dump() for c in pre_buy_checklist],
@@ -1614,10 +1650,12 @@ def _evaluate_variant(
         "backtest": backtest_payload,
         "overlays": {
             "zigzag": zigzag_points,
-            "past_zigzag": history_payload["past_zigzag"],
+            "past_zigzag": past_zigzag,
             "active_zigzag": active_zigzag,
+            "wave_cycles": wave_cycles,
+            "active_start_date": active_start_date,
             "markers": markers,
-            "past_markers": history_payload["past_markers"],
+            "past_markers": past_markers,
             "backtest_markers": backtest_payload["markers"] if backtest_payload else [],
             "zones": zones,
             "price_lines": price_lines,

@@ -26,6 +26,8 @@ export interface ChartMarker {
   text: string;
 }
 
+export type DegreeMode = 'macro' | 'active_sub' | 'all_sub';
+
 export interface ChartZone {
   label: string;
   low: number;
@@ -33,6 +35,8 @@ export interface ChartZone {
   color: string;
   borderColor: string;
   kind: 'target' | 'support' | 'confluence' | 'htf';
+  start_time?: string;
+  end_time?: string;
 }
 
 export interface ChartPriceLine {
@@ -40,6 +44,7 @@ export interface ChartPriceLine {
   title: string;
   color: string;
   lineStyle: 'solid' | 'dashed' | 'dotted';
+  start_time?: string;
 }
 
 export interface RuleCheck {
@@ -78,10 +83,33 @@ export interface CommentaryBlock {
   failed_level_protocol: string | null;
 }
 
+export interface MacroWavePoint {
+  time: string;
+  price: number;
+  kind: 'low' | 'high';
+  label: string;
+  anchor?: 'start' | 'end' | 'invalidated' | 'developing';
+}
+
+export interface SubwavePoint {
+  time: string;
+  price: number;
+  kind: 'low' | 'high';
+  label: string;
+  is_vertex?: boolean;
+}
+
+export interface SubwaveLeg {
+  parent_label: string;
+  is_motive: boolean;
+  points: SubwavePoint[];
+}
+
 export interface WaveCycleItem {
   cycle_id: number;
   kind: string;
   label: string;
+  banner_label?: string;
   start_date: string;
   end_date: string;
   start_price: number;
@@ -91,6 +119,9 @@ export interface WaveCycleItem {
   rules_total: number;
   fib_summary: string;
   status: 'completed' | 'invalidated' | 'active';
+  macro_points?: MacroWavePoint[];
+  subwaves?: SubwaveLeg[];
+  fib_zones?: ChartZone[];
 }
 
 export interface BacktestSummary {
@@ -142,6 +173,8 @@ export interface PackageOverlays {
   zigzag?: LinePoint[];
   past_zigzag?: LinePoint[];
   active_zigzag?: LinePoint[];
+  wave_cycles?: WaveCycleItem[];
+  active_start_date?: string | null;
   markers?: ChartMarker[];
   past_markers?: ChartMarker[];
   backtest_markers?: ChartMarker[];
