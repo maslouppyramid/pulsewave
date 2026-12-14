@@ -783,11 +783,17 @@ def _evaluate_variant(
             w1_start, w1_top, w2_low = tail3
             best_wave_count = 2
         elif tail3[0].kind == "high" and tail3[1].price < tail3[0].price and tail3[2].price > tail3[1].price:
-            if tail3[2].price <= tail3[0].price * 1.25 and close <= tail3[0].price * 1.12:
-                best_wave_count = -2  # True Wave B counter-trend bounce after Wave A
+            wave_a_drop_pct = (tail3[0].price - tail3[1].price) / max(tail3[0].price, 1e-9)
+            min_wave_a_drop = 0.12 if timeframe == "weekly" else 0.10
+            if (
+                wave_a_drop_pct >= min_wave_a_drop
+                and tail3[2].price <= tail3[0].price * 1.05
+                and close <= tail3[0].price * 1.02
+            ):
+                best_wave_count = -2  # True Wave B counter-trend bounce after meaningful Wave A decline
                 labeled_pivots = [(tail3[0], "0"), (tail3[1], "A"), (tail3[2], "B")]
             else:
-                # Decisive breakout above prior peak -> fresh Wave 1 impulse off tail3[1] low
+                # Shallow dip or decisive breakout above prior peak -> fresh Wave 1 impulse off tail3[1] low
                 w1_start, w1_top = tail3[1], tail3[2]
                 best_wave_count = 1
                 labeled_pivots = [(w1_start, "0"), (w1_top, "1")]
@@ -1212,7 +1218,16 @@ def _evaluate_variant(
         items=entry_items,
     )
 
-    # 1.5 B. A+ High-Conviction Setup Detector (all 4 must align)
+    # Strictly causal trend regime flags from point-in-time primary 50/200 SMA
+    primary_50 = ma_hierarchy.get("sma_50_w") if timeframe == "weekly" else ma_hierarchy.get("sma_50_d")
+    primary_200 = ma_hierarchy.get("sma_200_w") if timeframe == "weekly" else ma_hierarchy.get("sma_200_d")
+    below_primary_50 = bool(primary_50 is not None and close < primary_50)
+    below_primary_200 = bool(primary_200 is not None and close < primary_200)
+    confirmed_downtrend = below_primary_200 and below_primary_50
+    w2_trend_blocked = confirmed_downtrend
+    w4_trend_blocked = confirmed_downtrend if timeframe == "weekly" else below_primary_200
+
+    # 1.5 B. A+ High-Conviction Setup Detector (all 4 pillars must align)
     pullback_vol_falling = bool(
         len(df) >= 35
         and float(df["volume"].tail(20).iloc[:-3].mean()) < float(df["volume"].tail(60).iloc[:35].mean()) * 1.05
@@ -1224,31 +1239,34 @@ def _evaluate_variant(
         and w2_low
         and 0.58 <= fib_retrace_ratio(w1_start.price, w1_top.price, w2_low.price, use_log) <= 0.82
     )
-    has_200_ma = any(lbl in ("200 WMA", "200 DMA") for lbl, _, _ in near_mas)
+    has_major_ma = any(lbl in ("200 WMA", "200 DMA", "50 WMA", "50 DMA") for lbl, _, _ in near_mas)
     aplus_items = [
         RuleCheck(
-            label="3-Wave Pullback from Wave 1 on Falling Volume",
-            passed=is_three_wave_pullback and pullback_vol_falling and wave_phase == "wave_2",
-            detail="A-B-C pullback with contracting pullback volume" if is_three_wave_pullback else "Not in 3-wave W2 pullback",
+            label="Wave 2 Pullback (3-Wave or Contracting Volume)",
+            passed=(is_three_wave_pullback or pullback_vol_falling) and wave_phase == "wave_2",
+            detail=(
+                "A-B-C pullback structure" if is_three_wave_pullback
+                else ("Contracting pullback volume" if pullback_vol_falling else "Not in contracting W2 pullback")
+            ),
         ),
         RuleCheck(
-            label="0.618–0.786 Fib + Major MA (200 WMA / 200 DMA) Confluence",
-            passed=in_w2_sweet and has_200_ma,
-            detail=f"W2 sweet spot={'Yes' if in_w2_sweet else 'No'}, 200 MA confluence={'Yes' if has_200_ma else 'No'}",
+            label="0.618–0.786 Fib + Confluence (Major MA or >= 2 Factors)",
+            passed=in_w2_sweet and (has_major_ma or high_prob_confluence),
+            detail=f"W2 sweet spot={'Yes' if in_w2_sweet else 'No'}, Confluence={'Yes' if (has_major_ma or high_prob_confluence) else 'No'}",
         ),
         RuleCheck(
-            label="RSI Oversold (<=35) + Bullish Divergence",
-            passed=rsi_oversold and rsi_bull_div,
-            detail=rsi_detail,
+            label="Volume Confirmation + Strong Reaction (>= 3/5 Signs)",
+            passed=vol_sig and entry_score >= 3,
+            detail=f"Vol={'Yes' if vol_sig else 'No'}, {entry_score}/5 Entry Reaction checks confirmed",
         ),
         RuleCheck(
-            label="Bounce Candle on Rising Volume + 9/21 EMA Reclaim",
-            passed=bullish_candle and vol_sig and ema_reclaim,
-            detail=f"Candle={'Yes' if bullish_candle else 'No'}, Vol={'Yes' if vol_sig else 'No'}, 9/21 EMA={'Yes' if ema_reclaim else 'No'}",
+            label="Primary Trend Intact + Momentum Reclaim",
+            passed=(not w2_trend_blocked) and momentum_reclaim,
+            detail=f"Trend intact={'Yes' if not w2_trend_blocked else 'No'}, Momentum={'Yes' if momentum_reclaim else 'No'}",
         ),
     ]
     a_plus_score = sum(1 for r in aplus_items if r.passed)
-    a_plus_setup = a_plus_score == 4
+    a_plus_setup = (a_plus_score == 4) and w2_rule_ok and (not ma_failed) and (not deep_w2_warning)
 
     # 1.5 C. Wave 5 Exhaustion Scorecard (5 checks; >=3/5 switches to Amber/Red warning)
     w5_scorecard: Scorecard | None = None
@@ -1259,7 +1277,10 @@ def _evaluate_variant(
         w3_vol = float(df["volume"].iloc[w2_low.idx : w3_top.idx + 1].mean())
         w5_vol = float(df["volume"].iloc[w4_low.idx : w5_top.idx + 1].mean())
         last_bar = df.iloc[-1]
-        avg_v20 = float(df["volume"].tail(21).iloc[:-1].mean()) if len(df) > 21 else max(w5_vol, 1.0)
+        avg_v20 = max(
+            float(df["volume"].tail(21).iloc[:-1].mean()) if len(df) > 21 else w5_vol,
+            1.0,
+        )
         vol_div = (w5_vol < w3_vol * 0.90) or (float(last_bar["volume"]) > avg_v20 * 2.2)
         vol_div_detail = f"W5 avg vol {w5_vol:,.0f} vs W3 {w3_vol:,.0f} (last bar {float(last_bar['volume'])/avg_v20:.1f}x)"
 
@@ -1390,8 +1411,8 @@ def _evaluate_variant(
         badge = "A+ Setup"
         title = "A+ High-Conviction Wave 2 Confluence Setup"
         summary = (
-            f"All 4 Echo Analysis A+ criteria aligned: 3-wave pullback into the 0.618–0.786 {scale_mode} Fib zone "
-            f"with major MA confluence, RSI bullish divergence, and bounce reclaim of 9/21 EMA."
+            f"All 4 Echo Analysis A+ criteria aligned: contracting Wave 2 pullback into the 0.618–0.786 {scale_mode} Fib zone "
+            f"with stacked confluence, volume confirmation ({entry_score}/5 Entry Reaction signs), and primary trend & momentum reclaim."
         )
     elif wave_phase == "wave_5" and w5_exhaustion_triggered:
         status = "bearish"
@@ -1410,13 +1431,25 @@ def _evaluate_variant(
             "Monitor RSI/volume divergence and avoid chasing extended breakouts."
         )
     elif wave_phase == "wave_b":
-        status = "bearish"
-        badge = "Wave B Trap"
-        title = "Counter-Trend Wave B Bounce — Caution"
-        summary = (
-            "Bounce following a Wave A decline into the 0.50–0.786 retracement zone. "
-            "Wave B frequently mimics a new uptrend before Wave C resumes lower."
-        )
+        wave_a_depth = 0.0
+        if len(labeled_pivots) >= 2 and labeled_pivots[0][0].price > 0:
+            wave_a_depth = (labeled_pivots[0][0].price - labeled_pivots[1][0].price) / labeled_pivots[0][0].price
+        if (not below_primary_50) and (not below_primary_200) and wave_a_depth < 0.20:
+            status = "neutral"
+            badge = "W-B Caution"
+            title = "Pullback Bounce Inside Uptrend — Monitor Resistance"
+            summary = (
+                f"Price bounced after a {wave_a_depth * 100:.0f}% pullback while holding above its 50 & 200 SMA. "
+                "Watch whether it clears the prior high or rejects into Wave C."
+            )
+        else:
+            status = "bearish"
+            badge = "Wave B Trap"
+            title = "Counter-Trend Wave B Bounce — Caution"
+            summary = (
+                f"Bounce following a {wave_a_depth * 100:.0f}% Wave A decline into the 0.50–0.786 retracement zone. "
+                "Wave B frequently mimics a new uptrend before Wave C resumes lower."
+            )
     elif wave_phase == "complex_wxy":
         status = "bearish"
         badge = "W–X–Y Alert"
@@ -1431,6 +1464,17 @@ def _evaluate_variant(
             badge = "W2 Deep (0.886)" if w2_rule_ok else "W2 Invalidated"
             title = "Deep Wave 2 Pullback — Low Conviction" if w2_rule_ok else "Wave 2 Structure Invalidated"
             summary = w2_rule_detail
+        elif w2_trend_blocked:
+            status = "neutral"
+            badge = "W2 Counter-Trend"
+            ma_label_pair = "50 WMA & 200 WMA" if timeframe == "weekly" else "50 SMA & 200 SMA"
+            reclaim_lbl = "50 WMA" if timeframe == "weekly" else "50 SMA"
+            title = f"Wave 2 Bounce Below {ma_label_pair} — Wait for Reclaim"
+            summary = (
+                f"Price is in a confirmed downtrend below both its {reclaim_lbl} (${primary_50 or 0:.2f}) and "
+                f"200 {'WMA' if timeframe == 'weekly' else 'SMA'} (${primary_200 or 0:.2f}). "
+                f"Avoid catching falling knives until price reclaims the {reclaim_lbl}."
+            )
         elif entry_score >= 2:
             status = "bullish"
             badge = "W2 Sweet Spot" if in_w2_sweet else "W2 Reversing"
@@ -1450,6 +1494,21 @@ def _evaluate_variant(
             badge = "W4 Overlap"
             title = "Wave 4 Overlapped Wave 1 High"
             summary = w4_rule_detail
+        elif w4_trend_blocked:
+            status = "neutral"
+            if timeframe == "weekly":
+                badge = "W4 Counter-Trend"
+                title = "Wave 4 Below 50 & 200 WMA — Unconfirmed"
+                summary = (
+                    f"Price is in a confirmed weekly downtrend below both its 50 WMA (${primary_50 or 0:.2f}) and "
+                    f"200 WMA (${primary_200 or 0:.2f}); a healthy Wave 4 pullback should hold above weekly trend support."
+                )
+            else:
+                badge = "W4 Below 200 MA"
+                title = "Wave 4 Below 200 SMA — Unconfirmed"
+                summary = (
+                    f"Price is below its 200 SMA (${primary_200 or 0:.2f}); a healthy Wave 4 pullback should hold above primary trend support."
+                )
         elif entry_score >= 2:
             status = "bullish"
             badge = "W4 Support Hold"

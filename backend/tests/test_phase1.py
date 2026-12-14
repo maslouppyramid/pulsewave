@@ -318,4 +318,48 @@ def test_load_watchlist_groups_and_flat_compat(tmp_path: Path) -> None:
     assert flat_groups[0]["tickers"] == ["OSS", "ALAB"]
 
 
+def test_pkg1_trend_gate_wave_b_guard_and_zero_volume_safety() -> None:
+    # 1. Zero-volume bars must not trigger ZeroDivisionError in Wave 5 / exhaustion scoring
+    hymc = generate_demo_eod("HYMC", years=6).copy()
+    hymc.loc[hymc.index[-30:], "volume"] = 0.0
+    hymc_w = resample_ohlcv(hymc, "weekly")
+    hymc_m = resample_ohlcv(hymc, "monthly")
+    ma_hymc = compute_ma_hierarchy(hymc, hymc_w, hymc_m)
+    res_zv = analyze_elliott_wave(hymc, "daily", ma_hymc, include_backtest=False)
+    assert res_zv.package_id == "pkg1_elliott_wave"
+
+    # 2. Confirmed downtrend (< 50 & < 200 SMA) downgrades Wave 2 entry to neutral W2 Counter-Trend
+    df_down = _df_from_waypoints([
+        (0, 100.0), (195, 100.0), (212, 28.0), (224, 42.0), (234, 33.0), (237, 35.5),
+    ])
+    # Give strong bounce candle + volume expansion on the final bar while still below 50 & 200 SMA
+    df_down.iloc[-1, df_down.columns.get_loc("open")] = 33.0
+    df_down.iloc[-1, df_down.columns.get_loc("low")] = 32.2
+    df_down.iloc[-1, df_down.columns.get_loc("close")] = 36.2
+    df_down.iloc[-1, df_down.columns.get_loc("high")] = 36.5
+    df_down.iloc[-1, df_down.columns.get_loc("volume")] = 3_500_000.0
+    ma_down = compute_ma_hierarchy(
+        df_down, resample_ohlcv(df_down, "weekly"), resample_ohlcv(df_down, "monthly")
+    )
+    assert ma_down["sma_50_d"] is not None and 36.2 < ma_down["sma_50_d"]
+    assert ma_down["sma_200_d"] is not None and 36.2 < ma_down["sma_200_d"]
+    res_down = analyze_elliott_wave(df_down, "daily", ma_down, include_backtest=False)
+    assert res_down.wave_phase == "wave_2"
+    assert res_down.status == "neutral"
+    assert res_down.badge == "W2 Counter-Trend"
+
+    # 3. Shallow pullback above 50 & 200 SMA must not fire bearish Wave B Trap
+    df_bull_dip = _df_from_waypoints([
+        (0, 50.0), (180, 100.0), (215, 124.0), (225, 110.0), (233, 120.0), (236, 118.5),
+    ])
+    ma_bull = compute_ma_hierarchy(
+        df_bull_dip, resample_ohlcv(df_bull_dip, "weekly"), resample_ohlcv(df_bull_dip, "monthly")
+    )
+    res_bull = analyze_elliott_wave(df_bull_dip, "daily", ma_bull, include_backtest=False)
+    assert res_bull.badge != "Wave B Trap"
+    for variant in (res_bull.variants or {}).values():
+        assert variant.get("badge") != "Wave B Trap"
+
+
+
 

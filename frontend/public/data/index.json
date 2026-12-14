@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-14T11:08:41.069880+00:00",
+  "generated_at": "2026-12-14T13:55:01.654531+00:00",
   "data_source": "tiingo",
   "phase": 1,
   "benchmark": "SPY",
@@ -110,96 +110,96 @@
   "backtest_aggregates": {
     "daily": {
       "all": {
-        "long_trades": 194,
-        "long_wins": 88,
-        "win_rate_pct": 45.4,
-        "avg_return_pct": 8.2,
-        "avg_r": 0.17,
-        "profit_factor": 1.76,
-        "warning_signals": 202,
-        "warnings_accurate": 115,
-        "warning_accuracy_pct": 56.9
+        "long_trades": 163,
+        "long_wins": 77,
+        "win_rate_pct": 47.2,
+        "avg_return_pct": 10.1,
+        "avg_r": 0.21,
+        "profit_factor": 1.93,
+        "warning_signals": 175,
+        "warnings_accurate": 110,
+        "warning_accuracy_pct": 62.9
       },
       "by_group": {
         "indexes": {
-          "long_trades": 11,
+          "long_trades": 10,
           "long_wins": 6,
-          "win_rate_pct": 54.5,
-          "avg_return_pct": 2.7,
-          "avg_r": 0.07,
-          "profit_factor": 1.65,
-          "warning_signals": 29,
-          "warnings_accurate": 2,
-          "warning_accuracy_pct": 6.9
+          "win_rate_pct": 60.0,
+          "avg_return_pct": 3.9,
+          "avg_r": 0.13,
+          "profit_factor": 1.94,
+          "warning_signals": 14,
+          "warnings_accurate": 1,
+          "warning_accuracy_pct": 7.1
         },
         "big-tech": {
-          "long_trades": 26,
-          "long_wins": 12,
-          "win_rate_pct": 46.2,
-          "avg_return_pct": -2.8,
-          "avg_r": -0.18,
-          "profit_factor": 0.63,
-          "warning_signals": 23,
-          "warnings_accurate": 9,
-          "warning_accuracy_pct": 39.1
+          "long_trades": 24,
+          "long_wins": 9,
+          "win_rate_pct": 37.5,
+          "avg_return_pct": -5.4,
+          "avg_r": -0.33,
+          "profit_factor": 0.36,
+          "warning_signals": 19,
+          "warnings_accurate": 8,
+          "warning_accuracy_pct": 42.1
         },
         "ai-datacenters": {
-          "long_trades": 45,
-          "long_wins": 20,
-          "win_rate_pct": 44.4,
-          "avg_return_pct": 6.7,
-          "avg_r": 0.17,
-          "profit_factor": 1.57,
-          "warning_signals": 36,
-          "warnings_accurate": 21,
-          "warning_accuracy_pct": 58.3
+          "long_trades": 41,
+          "long_wins": 17,
+          "win_rate_pct": 41.5,
+          "avg_return_pct": 4.4,
+          "avg_r": 0.11,
+          "profit_factor": 1.37,
+          "warning_signals": 33,
+          "warnings_accurate": 20,
+          "warning_accuracy_pct": 60.6
         },
         "space": {
-          "long_trades": 37,
-          "long_wins": 21,
-          "win_rate_pct": 56.8,
-          "avg_return_pct": 20.1,
-          "avg_r": 0.48,
-          "profit_factor": 3.12,
-          "warning_signals": 25,
-          "warnings_accurate": 21,
-          "warning_accuracy_pct": 84.0
+          "long_trades": 30,
+          "long_wins": 20,
+          "win_rate_pct": 66.7,
+          "avg_return_pct": 28.4,
+          "avg_r": 0.72,
+          "profit_factor": 4.32,
+          "warning_signals": 24,
+          "warnings_accurate": 20,
+          "warning_accuracy_pct": 83.3
         },
         "crypto": {
-          "long_trades": 25,
-          "long_wins": 7,
-          "win_rate_pct": 28.0,
-          "avg_return_pct": -7.7,
-          "avg_r": -0.14,
-          "profit_factor": 0.52,
-          "warning_signals": 37,
-          "warnings_accurate": 22,
-          "warning_accuracy_pct": 59.5
+          "long_trades": 16,
+          "long_wins": 5,
+          "win_rate_pct": 31.2,
+          "avg_return_pct": -7.3,
+          "avg_r": -0.04,
+          "profit_factor": 0.55,
+          "warning_signals": 35,
+          "warnings_accurate": 21,
+          "warning_accuracy_pct": 60.0
         },
         "minerals-industrials": {
-          "long_trades": 50,
-          "long_wins": 22,
-          "win_rate_pct": 44.0,
-          "avg_return_pct": 15.6,
-          "avg_r": 0.32,
-          "profit_factor": 2.33,
-          "warning_signals": 52,
+          "long_trades": 42,
+          "long_wins": 20,
+          "win_rate_pct": 47.6,
+          "avg_return_pct": 19.3,
+          "avg_r": 0.35,
+          "profit_factor": 2.59,
+          "warning_signals": 50,
           "warnings_accurate": 40,
-          "warning_accuracy_pct": 76.9
+          "warning_accuracy_pct": 80.0
         }
       }
     },
     "weekly": {
       "all": {
-        "long_trades": 227,
-        "long_wins": 120,
-        "win_rate_pct": 52.9,
-        "avg_return_pct": 19.4,
-        "avg_r": 0.5,
-        "profit_factor": 2.55,
-        "warning_signals": 287,
-        "warnings_accurate": 202,
-        "warning_accuracy_pct": 70.4
+        "long_trades": 218,
+        "long_wins": 114,
+        "win_rate_pct": 52.3,
+        "avg_return_pct": 18.2,
+        "avg_r": 0.45,
+        "profit_factor": 2.4,
+        "warning_signals": 258,
+        "warnings_accurate": 186,
+        "warning_accuracy_pct": 72.1
       },
       "by_group": {
         "indexes": {
@@ -209,9 +209,9 @@
           "avg_return_pct": 13.3,
           "avg_r": 0.62,
           "profit_factor": 4.76,
-          "warning_signals": 34,
-          "warnings_accurate": 11,
-          "warning_accuracy_pct": 32.4
+          "warning_signals": 21,
+          "warnings_accurate": 9,
+          "warning_accuracy_pct": 42.9
         },
         "big-tech": {
           "long_trades": 35,
@@ -220,53 +220,53 @@
           "avg_return_pct": 13.9,
           "avg_r": 0.29,
           "profit_factor": 4.22,
-          "warning_signals": 28,
+          "warning_signals": 27,
           "warnings_accurate": 14,
-          "warning_accuracy_pct": 50.0
+          "warning_accuracy_pct": 51.9
         },
         "ai-datacenters": {
           "long_trades": 46,
           "long_wins": 27,
           "win_rate_pct": 58.7,
-          "avg_return_pct": 25.9,
+          "avg_return_pct": 25.7,
           "avg_r": 0.59,
-          "profit_factor": 3.27,
-          "warning_signals": 46,
-          "warnings_accurate": 29,
-          "warning_accuracy_pct": 63.0
+          "profit_factor": 3.21,
+          "warning_signals": 41,
+          "warnings_accurate": 24,
+          "warning_accuracy_pct": 58.5
         },
         "space": {
-          "long_trades": 36,
-          "long_wins": 21,
-          "win_rate_pct": 58.3,
-          "avg_return_pct": 30.8,
-          "avg_r": 0.59,
-          "profit_factor": 3.08,
-          "warning_signals": 48,
-          "warnings_accurate": 40,
-          "warning_accuracy_pct": 83.3
+          "long_trades": 35,
+          "long_wins": 20,
+          "win_rate_pct": 57.1,
+          "avg_return_pct": 28.6,
+          "avg_r": 0.52,
+          "profit_factor": 2.88,
+          "warning_signals": 44,
+          "warnings_accurate": 36,
+          "warning_accuracy_pct": 81.8
         },
         "crypto": {
-          "long_trades": 36,
-          "long_wins": 17,
-          "win_rate_pct": 47.2,
-          "avg_return_pct": 12.7,
-          "avg_r": 0.49,
-          "profit_factor": 1.69,
-          "warning_signals": 49,
-          "warnings_accurate": 39,
-          "warning_accuracy_pct": 79.6
+          "long_trades": 33,
+          "long_wins": 14,
+          "win_rate_pct": 42.4,
+          "avg_return_pct": 9.0,
+          "avg_r": 0.29,
+          "profit_factor": 1.43,
+          "warning_signals": 46,
+          "warnings_accurate": 36,
+          "warning_accuracy_pct": 78.3
         },
         "minerals-industrials": {
-          "long_trades": 51,
-          "long_wins": 21,
-          "win_rate_pct": 41.2,
-          "avg_return_pct": 16.8,
-          "avg_r": 0.46,
-          "profit_factor": 1.96,
-          "warning_signals": 82,
-          "warnings_accurate": 69,
-          "warning_accuracy_pct": 84.1
+          "long_trades": 46,
+          "long_wins": 19,
+          "win_rate_pct": 41.3,
+          "avg_return_pct": 14.9,
+          "avg_r": 0.42,
+          "profit_factor": 1.83,
+          "warning_signals": 79,
+          "warnings_accurate": 67,
+          "warning_accuracy_pct": 84.8
         }
       }
     }
@@ -305,17 +305,17 @@
             "long_trades": 1,
             "long_wins": 1,
             "win_rate_pct": 100.0,
-            "avg_return_pct": 7.2,
-            "avg_r": 0.25,
+            "avg_return_pct": 11.8,
+            "avg_r": 0.58,
             "profit_factor": 99.0,
-            "warning_signals": 6,
+            "warning_signals": 0,
             "warnings_accurate": 0,
-            "warning_accuracy_pct": 0.0
+            "warning_accuracy_pct": null
           },
           "packages": {
             "pkg1_elliott_wave": {
               "status": "neutral",
-              "badge": "Wave 4 Flag",
+              "badge": "W4 Below 200 MA",
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {
@@ -342,9 +342,9 @@
             "avg_return_pct": 13.8,
             "avg_r": 0.92,
             "profit_factor": 17.24,
-            "warning_signals": 11,
-            "warnings_accurate": 1,
-            "warning_accuracy_pct": 9.1
+            "warning_signals": 3,
+            "warnings_accurate": 0,
+            "warning_accuracy_pct": 0.0
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -380,20 +380,20 @@
           "mansfield_rs": -2.0,
           "dist_52w_high_pct": -16.03,
           "pkg1_backtest": {
-            "long_trades": 3,
+            "long_trades": 2,
             "long_wins": 1,
-            "win_rate_pct": 33.3,
-            "avg_return_pct": 6.5,
-            "avg_r": 0.18,
-            "profit_factor": 4.31,
-            "warning_signals": 8,
+            "win_rate_pct": 50.0,
+            "avg_return_pct": 12.0,
+            "avg_r": 0.37,
+            "profit_factor": 18.14,
+            "warning_signals": 3,
             "warnings_accurate": 0,
             "warning_accuracy_pct": 0.0
           },
           "packages": {
             "pkg1_elliott_wave": {
               "status": "neutral",
-              "badge": "W2 Coiling",
+              "badge": "W2 Counter-Trend",
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {
@@ -420,9 +420,9 @@
             "avg_return_pct": 13.8,
             "avg_r": 0.52,
             "profit_factor": 7.27,
-            "warning_signals": 12,
-            "warnings_accurate": 5,
-            "warning_accuracy_pct": 41.7
+            "warning_signals": 9,
+            "warnings_accurate": 4,
+            "warning_accuracy_pct": 44.4
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -449,7 +449,7 @@
       "timeframes": {
         "daily": {
           "confluence": {
-            "bullish": 1,
+            "bullish": 0,
             "total": 2
           },
           "a_plus_setup": false,
@@ -464,14 +464,14 @@
             "avg_return_pct": 6.7,
             "avg_r": 0.22,
             "profit_factor": 4.28,
-            "warning_signals": 13,
-            "warnings_accurate": 1,
-            "warning_accuracy_pct": 7.7
+            "warning_signals": 9,
+            "warnings_accurate": 0,
+            "warning_accuracy_pct": 0.0
           },
           "packages": {
             "pkg1_elliott_wave": {
-              "status": "bullish",
-              "badge": "W2 Reversing",
+              "status": "neutral",
+              "badge": "W2 Counter-Trend",
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {
@@ -576,9 +576,9 @@
             "avg_return_pct": 25.6,
             "avg_r": 0.59,
             "profit_factor": 7.56,
-            "warning_signals": 7,
+            "warning_signals": 5,
             "warnings_accurate": 3,
-            "warning_accuracy_pct": 42.9
+            "warning_accuracy_pct": 60.0
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -614,15 +614,15 @@
           "mansfield_rs": 16.07,
           "dist_52w_high_pct": -6.15,
           "pkg1_backtest": {
-            "long_trades": 5,
-            "long_wins": 3,
-            "win_rate_pct": 60.0,
-            "avg_return_pct": -1.0,
-            "avg_r": -0.42,
-            "profit_factor": 0.83,
-            "warning_signals": 13,
-            "warnings_accurate": 4,
-            "warning_accuracy_pct": 30.8
+            "long_trades": 4,
+            "long_wins": 2,
+            "win_rate_pct": 50.0,
+            "avg_return_pct": -3.3,
+            "avg_r": -0.66,
+            "profit_factor": 0.58,
+            "warning_signals": 10,
+            "warnings_accurate": 3,
+            "warning_accuracy_pct": 30.0
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -698,7 +698,7 @@
             "avg_return_pct": -9.5,
             "avg_r": -0.51,
             "profit_factor": 0.0,
-            "warning_signals": 3,
+            "warning_signals": 2,
             "warnings_accurate": 0,
             "warning_accuracy_pct": 0.0
           },
@@ -848,12 +848,12 @@
           "mansfield_rs": 5.98,
           "dist_52w_high_pct": -12.12,
           "pkg1_backtest": {
-            "long_trades": 6,
-            "long_wins": 4,
-            "win_rate_pct": 66.7,
-            "avg_return_pct": 6.7,
-            "avg_r": 0.33,
-            "profit_factor": 2.83,
+            "long_trades": 5,
+            "long_wins": 3,
+            "win_rate_pct": 60.0,
+            "avg_return_pct": 0.1,
+            "avg_r": -0.05,
+            "profit_factor": 1.03,
             "warning_signals": 0,
             "warnings_accurate": 0,
             "warning_accuracy_pct": null
@@ -927,11 +927,11 @@
           "dist_52w_high_pct": -11.86,
           "pkg1_backtest": {
             "long_trades": 5,
-            "long_wins": 2,
-            "win_rate_pct": 40.0,
-            "avg_return_pct": -6.7,
-            "avg_r": 0.06,
-            "profit_factor": 0.34,
+            "long_wins": 1,
+            "win_rate_pct": 20.0,
+            "avg_return_pct": -8.6,
+            "avg_r": -0.03,
+            "profit_factor": 0.26,
             "warning_signals": 1,
             "warnings_accurate": 0,
             "warning_accuracy_pct": 0.0
@@ -966,9 +966,9 @@
             "avg_return_pct": 7.3,
             "avg_r": 0.02,
             "profit_factor": 1.93,
-            "warning_signals": 10,
+            "warning_signals": 9,
             "warnings_accurate": 4,
-            "warning_accuracy_pct": 40.0
+            "warning_accuracy_pct": 44.4
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -1004,12 +1004,12 @@
           "mansfield_rs": -19.43,
           "dist_52w_high_pct": -62.55,
           "pkg1_backtest": {
-            "long_trades": 7,
-            "long_wins": 4,
-            "win_rate_pct": 57.1,
-            "avg_return_pct": 20.9,
-            "avg_r": 0.55,
-            "profit_factor": 2.29,
+            "long_trades": 6,
+            "long_wins": 3,
+            "win_rate_pct": 50.0,
+            "avg_return_pct": 6.8,
+            "avg_r": 0.26,
+            "profit_factor": 1.36,
             "warning_signals": 5,
             "warnings_accurate": 3,
             "warning_accuracy_pct": 60.0
@@ -1073,7 +1073,7 @@
       "timeframes": {
         "daily": {
           "confluence": {
-            "bullish": 1,
+            "bullish": 0,
             "total": 2
           },
           "a_plus_setup": false,
@@ -1088,14 +1088,14 @@
             "avg_return_pct": 12.4,
             "avg_r": 0.48,
             "profit_factor": 2.05,
-            "warning_signals": 6,
-            "warnings_accurate": 4,
-            "warning_accuracy_pct": 66.7
+            "warning_signals": 5,
+            "warnings_accurate": 3,
+            "warning_accuracy_pct": 60.0
           },
           "packages": {
             "pkg1_elliott_wave": {
-              "status": "bullish",
-              "badge": "W2 Sweet Spot",
+              "status": "neutral",
+              "badge": "W2 Counter-Trend",
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {
@@ -1122,9 +1122,9 @@
             "avg_return_pct": -1.2,
             "avg_r": -0.08,
             "profit_factor": 0.94,
-            "warning_signals": 9,
-            "warnings_accurate": 6,
-            "warning_accuracy_pct": 66.7
+            "warning_signals": 8,
+            "warnings_accurate": 5,
+            "warning_accuracy_pct": 62.5
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -1160,12 +1160,12 @@
           "mansfield_rs": -29.81,
           "dist_52w_high_pct": -54.61,
           "pkg1_backtest": {
-            "long_trades": 8,
+            "long_trades": 7,
             "long_wins": 1,
-            "win_rate_pct": 12.5,
-            "avg_return_pct": -17.9,
-            "avg_r": -0.77,
-            "profit_factor": 0.1,
+            "win_rate_pct": 14.3,
+            "avg_return_pct": -15.9,
+            "avg_r": -0.71,
+            "profit_factor": 0.12,
             "warning_signals": 7,
             "warnings_accurate": 3,
             "warning_accuracy_pct": 42.9
@@ -1200,9 +1200,9 @@
             "avg_return_pct": 56.7,
             "avg_r": 1.08,
             "profit_factor": 23.41,
-            "warning_signals": 12,
-            "warnings_accurate": 9,
-            "warning_accuracy_pct": 75.0
+            "warning_signals": 8,
+            "warnings_accurate": 5,
+            "warning_accuracy_pct": 62.5
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -1266,7 +1266,7 @@
             "bullish": 2,
             "total": 2
           },
-          "a_plus_setup": false,
+          "a_plus_setup": true,
           "wave_phase": "wave_2",
           "rs_rank": 2,
           "mansfield_rs": 19.14,
@@ -1285,8 +1285,8 @@
           "packages": {
             "pkg1_elliott_wave": {
               "status": "bullish",
-              "badge": "W2 Sweet Spot",
-              "a_plus_setup": false
+              "badge": "A+ Setup",
+              "a_plus_setup": true
             },
             "pkg6_relative_strength": {
               "status": "bullish",
@@ -1322,14 +1322,14 @@
             "avg_return_pct": 9.2,
             "avg_r": 0.29,
             "profit_factor": 2.93,
-            "warning_signals": 7,
+            "warning_signals": 6,
             "warnings_accurate": 3,
-            "warning_accuracy_pct": 42.9
+            "warning_accuracy_pct": 50.0
           },
           "packages": {
             "pkg1_elliott_wave": {
               "status": "neutral",
-              "badge": "W2 Coiling",
+              "badge": "W2 Counter-Trend",
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {
@@ -1394,15 +1394,15 @@
           "mansfield_rs": -29.96,
           "dist_52w_high_pct": -58.02,
           "pkg1_backtest": {
-            "long_trades": 8,
-            "long_wins": 4,
-            "win_rate_pct": 50.0,
-            "avg_return_pct": 5.0,
-            "avg_r": -0.05,
-            "profit_factor": 1.47,
-            "warning_signals": 5,
+            "long_trades": 6,
+            "long_wins": 2,
+            "win_rate_pct": 33.3,
+            "avg_return_pct": -1.4,
+            "avg_r": -0.4,
+            "profit_factor": 0.9,
+            "warning_signals": 4,
             "warnings_accurate": 3,
-            "warning_accuracy_pct": 60.0
+            "warning_accuracy_pct": 75.0
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -1431,9 +1431,9 @@
             "long_trades": 10,
             "long_wins": 7,
             "win_rate_pct": 70.0,
-            "avg_return_pct": 36.1,
-            "avg_r": 1.12,
-            "profit_factor": 4.56,
+            "avg_return_pct": 35.0,
+            "avg_r": 1.11,
+            "profit_factor": 4.11,
             "warning_signals": 10,
             "warnings_accurate": 7,
             "warning_accuracy_pct": 70.0
@@ -1472,12 +1472,12 @@
           "mansfield_rs": -33.87,
           "dist_52w_high_pct": -74.89,
           "pkg1_backtest": {
-            "long_trades": 9,
-            "long_wins": 3,
-            "win_rate_pct": 33.3,
-            "avg_return_pct": 12.8,
-            "avg_r": 0.13,
-            "profit_factor": 1.9,
+            "long_trades": 6,
+            "long_wins": 4,
+            "win_rate_pct": 66.7,
+            "avg_return_pct": 43.6,
+            "avg_r": 0.92,
+            "profit_factor": 4.64,
             "warning_signals": 4,
             "warnings_accurate": 2,
             "warning_accuracy_pct": 50.0
@@ -1485,7 +1485,7 @@
           "packages": {
             "pkg1_elliott_wave": {
               "status": "neutral",
-              "badge": "W2 Coiling",
+              "badge": "W2 Counter-Trend",
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {
@@ -1512,9 +1512,9 @@
             "avg_return_pct": 32.5,
             "avg_r": 0.59,
             "profit_factor": 3.52,
-            "warning_signals": 12,
-            "warnings_accurate": 9,
-            "warning_accuracy_pct": 75.0
+            "warning_signals": 10,
+            "warnings_accurate": 7,
+            "warning_accuracy_pct": 70.0
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -1550,12 +1550,12 @@
           "mansfield_rs": -25.25,
           "dist_52w_high_pct": -63.02,
           "pkg1_backtest": {
-            "long_trades": 7,
+            "long_trades": 6,
             "long_wins": 4,
-            "win_rate_pct": 57.1,
-            "avg_return_pct": 24.9,
-            "avg_r": 0.3,
-            "profit_factor": 3.69,
+            "win_rate_pct": 66.7,
+            "avg_return_pct": 31.8,
+            "avg_r": 0.61,
+            "profit_factor": 4.95,
             "warning_signals": 2,
             "warnings_accurate": 2,
             "warning_accuracy_pct": 100.0
@@ -1563,7 +1563,7 @@
           "packages": {
             "pkg1_elliott_wave": {
               "status": "neutral",
-              "badge": "W2 Coiling",
+              "badge": "W2 Counter-Trend",
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {
@@ -1590,9 +1590,9 @@
             "avg_return_pct": 47.8,
             "avg_r": 0.83,
             "profit_factor": 9.59,
-            "warning_signals": 6,
-            "warnings_accurate": 3,
-            "warning_accuracy_pct": 50.0
+            "warning_signals": 5,
+            "warnings_accurate": 2,
+            "warning_accuracy_pct": 40.0
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -1697,7 +1697,7 @@
       "timeframes": {
         "daily": {
           "confluence": {
-            "bullish": 1,
+            "bullish": 0,
             "total": 2
           },
           "a_plus_setup": false,
@@ -1706,20 +1706,20 @@
           "mansfield_rs": -50.81,
           "dist_52w_high_pct": -77.11,
           "pkg1_backtest": {
-            "long_trades": 6,
+            "long_trades": 5,
             "long_wins": 4,
-            "win_rate_pct": 66.7,
-            "avg_return_pct": 20.5,
-            "avg_r": 0.45,
-            "profit_factor": 4.13,
-            "warning_signals": 9,
-            "warnings_accurate": 7,
-            "warning_accuracy_pct": 77.8
+            "win_rate_pct": 80.0,
+            "avg_return_pct": 28.9,
+            "avg_r": 0.78,
+            "profit_factor": 9.04,
+            "warning_signals": 8,
+            "warnings_accurate": 6,
+            "warning_accuracy_pct": 75.0
           },
           "packages": {
             "pkg1_elliott_wave": {
-              "status": "bullish",
-              "badge": "W2 Sweet Spot",
+              "status": "neutral",
+              "badge": "W2 Counter-Trend",
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {
@@ -1746,9 +1746,9 @@
             "avg_return_pct": 64.5,
             "avg_r": 1.29,
             "profit_factor": 14.67,
-            "warning_signals": 16,
-            "warnings_accurate": 15,
-            "warning_accuracy_pct": 93.8
+            "warning_signals": 15,
+            "warnings_accurate": 14,
+            "warning_accuracy_pct": 93.3
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -1775,7 +1775,7 @@
       "timeframes": {
         "daily": {
           "confluence": {
-            "bullish": 1,
+            "bullish": 0,
             "total": 2
           },
           "a_plus_setup": false,
@@ -1784,20 +1784,20 @@
           "mansfield_rs": -53.03,
           "dist_52w_high_pct": -73.82,
           "pkg1_backtest": {
-            "long_trades": 10,
-            "long_wins": 7,
-            "win_rate_pct": 70.0,
-            "avg_return_pct": 30.8,
-            "avg_r": 1.18,
-            "profit_factor": 4.25,
+            "long_trades": 8,
+            "long_wins": 5,
+            "win_rate_pct": 62.5,
+            "avg_return_pct": 29.1,
+            "avg_r": 1.08,
+            "profit_factor": 3.46,
             "warning_signals": 6,
             "warnings_accurate": 6,
             "warning_accuracy_pct": 100.0
           },
           "packages": {
             "pkg1_elliott_wave": {
-              "status": "bullish",
-              "badge": "W2 Sweet Spot",
+              "status": "neutral",
+              "badge": "W2 Counter-Trend",
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {
@@ -1818,12 +1818,12 @@
           "mansfield_rs": -52.5,
           "dist_52w_high_pct": -73.82,
           "pkg1_backtest": {
-            "long_trades": 9,
-            "long_wins": 4,
-            "win_rate_pct": 44.4,
-            "avg_return_pct": 4.9,
-            "avg_r": 0.27,
-            "profit_factor": 1.18,
+            "long_trades": 8,
+            "long_wins": 3,
+            "win_rate_pct": 37.5,
+            "avg_return_pct": -7.9,
+            "avg_r": -0.07,
+            "profit_factor": 0.74,
             "warning_signals": 7,
             "warnings_accurate": 7,
             "warning_accuracy_pct": 100.0
@@ -1853,7 +1853,7 @@
       "timeframes": {
         "daily": {
           "confluence": {
-            "bullish": 1,
+            "bullish": 0,
             "total": 2
           },
           "a_plus_setup": false,
@@ -1862,20 +1862,20 @@
           "mansfield_rs": -44.0,
           "dist_52w_high_pct": -64.94,
           "pkg1_backtest": {
-            "long_trades": 6,
-            "long_wins": 2,
+            "long_trades": 3,
+            "long_wins": 1,
             "win_rate_pct": 33.3,
-            "avg_return_pct": -3.5,
+            "avg_return_pct": 14.3,
             "avg_r": 0.32,
-            "profit_factor": 0.64,
+            "profit_factor": 3.52,
             "warning_signals": 8,
             "warnings_accurate": 4,
             "warning_accuracy_pct": 50.0
           },
           "packages": {
             "pkg1_elliott_wave": {
-              "status": "bullish",
-              "badge": "W2 Sweet Spot",
+              "status": "neutral",
+              "badge": "W2 Counter-Trend",
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {
@@ -1940,12 +1940,12 @@
           "mansfield_rs": -53.76,
           "dist_52w_high_pct": -69.46,
           "pkg1_backtest": {
-            "long_trades": 7,
-            "long_wins": 3,
-            "win_rate_pct": 42.9,
-            "avg_return_pct": -3.2,
-            "avg_r": 0.05,
-            "profit_factor": 0.77,
+            "long_trades": 4,
+            "long_wins": 2,
+            "win_rate_pct": 50.0,
+            "avg_return_pct": -6.0,
+            "avg_r": 0.19,
+            "profit_factor": 0.58,
             "warning_signals": 11,
             "warnings_accurate": 8,
             "warning_accuracy_pct": 72.7
@@ -1974,12 +1974,12 @@
           "mansfield_rs": -53.36,
           "dist_52w_high_pct": -69.46,
           "pkg1_backtest": {
-            "long_trades": 8,
-            "long_wins": 5,
-            "win_rate_pct": 62.5,
-            "avg_return_pct": 12.0,
-            "avg_r": 0.85,
-            "profit_factor": 1.93,
+            "long_trades": 7,
+            "long_wins": 4,
+            "win_rate_pct": 57.1,
+            "avg_return_pct": 6.7,
+            "avg_r": 0.58,
+            "profit_factor": 1.46,
             "warning_signals": 11,
             "warnings_accurate": 8,
             "warning_accuracy_pct": 72.7
@@ -2018,15 +2018,15 @@
           "mansfield_rs": -53.36,
           "dist_52w_high_pct": -71.76,
           "pkg1_backtest": {
-            "long_trades": 6,
+            "long_trades": 4,
             "long_wins": 1,
-            "win_rate_pct": 16.7,
-            "avg_return_pct": -11.7,
-            "avg_r": -0.66,
-            "profit_factor": 0.42,
-            "warning_signals": 10,
-            "warnings_accurate": 6,
-            "warning_accuracy_pct": 60.0
+            "win_rate_pct": 25.0,
+            "avg_return_pct": -19.5,
+            "avg_r": -0.62,
+            "profit_factor": 0.08,
+            "warning_signals": 8,
+            "warnings_accurate": 5,
+            "warning_accuracy_pct": 62.5
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -2052,15 +2052,15 @@
           "mansfield_rs": -52.94,
           "dist_52w_high_pct": -71.76,
           "pkg1_backtest": {
-            "long_trades": 10,
-            "long_wins": 4,
-            "win_rate_pct": 40.0,
-            "avg_return_pct": 3.7,
-            "avg_r": 0.14,
-            "profit_factor": 1.16,
-            "warning_signals": 18,
-            "warnings_accurate": 16,
-            "warning_accuracy_pct": 88.9
+            "long_trades": 8,
+            "long_wins": 2,
+            "win_rate_pct": 25.0,
+            "avg_return_pct": -8.0,
+            "avg_r": -0.31,
+            "profit_factor": 0.75,
+            "warning_signals": 16,
+            "warnings_accurate": 14,
+            "warning_accuracy_pct": 87.5
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -2096,12 +2096,12 @@
           "mansfield_rs": -59.32,
           "dist_52w_high_pct": -76.08,
           "pkg1_backtest": {
-            "long_trades": 6,
+            "long_trades": 5,
             "long_wins": 1,
-            "win_rate_pct": 16.7,
-            "avg_return_pct": -13.3,
-            "avg_r": -0.3,
-            "profit_factor": 0.36,
+            "win_rate_pct": 20.0,
+            "avg_return_pct": -11.5,
+            "avg_r": 0.01,
+            "profit_factor": 0.44,
             "warning_signals": 8,
             "warnings_accurate": 4,
             "warning_accuracy_pct": 50.0
@@ -2133,12 +2133,12 @@
             "long_trades": 10,
             "long_wins": 3,
             "win_rate_pct": 30.0,
-            "avg_return_pct": 10.1,
-            "avg_r": 0.25,
-            "profit_factor": 1.43,
-            "warning_signals": 11,
-            "warnings_accurate": 9,
-            "warning_accuracy_pct": 81.8
+            "avg_return_pct": 9.1,
+            "avg_r": 0.13,
+            "profit_factor": 1.38,
+            "warning_signals": 10,
+            "warnings_accurate": 8,
+            "warning_accuracy_pct": 80.0
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -2174,12 +2174,12 @@
           "mansfield_rs": -69.95,
           "dist_52w_high_pct": -83.91,
           "pkg1_backtest": {
-            "long_trades": 6,
+            "long_trades": 3,
             "long_wins": 1,
-            "win_rate_pct": 16.7,
-            "avg_return_pct": -12.5,
-            "avg_r": -0.5,
-            "profit_factor": 0.21,
+            "win_rate_pct": 33.3,
+            "avg_return_pct": -10.1,
+            "avg_r": -0.12,
+            "profit_factor": 0.51,
             "warning_signals": 8,
             "warnings_accurate": 5,
             "warning_accuracy_pct": 62.5
@@ -2252,12 +2252,12 @@
           "mansfield_rs": -46.36,
           "dist_52w_high_pct": -75.05,
           "pkg1_backtest": {
-            "long_trades": 7,
+            "long_trades": 6,
             "long_wins": 2,
-            "win_rate_pct": 28.6,
-            "avg_return_pct": -0.2,
-            "avg_r": -0.36,
-            "profit_factor": 0.99,
+            "win_rate_pct": 33.3,
+            "avg_return_pct": 1.1,
+            "avg_r": -0.23,
+            "profit_factor": 1.06,
             "warning_signals": 9,
             "warnings_accurate": 8,
             "warning_accuracy_pct": 88.9
@@ -2286,15 +2286,15 @@
           "mansfield_rs": -45.82,
           "dist_52w_high_pct": -75.05,
           "pkg1_backtest": {
-            "long_trades": 7,
+            "long_trades": 6,
             "long_wins": 2,
-            "win_rate_pct": 28.6,
-            "avg_return_pct": 7.1,
-            "avg_r": -0.03,
-            "profit_factor": 1.26,
-            "warning_signals": 12,
-            "warnings_accurate": 10,
-            "warning_accuracy_pct": 83.3
+            "win_rate_pct": 33.3,
+            "avg_return_pct": 15.1,
+            "avg_r": 0.15,
+            "profit_factor": 1.61,
+            "warning_signals": 11,
+            "warnings_accurate": 9,
+            "warning_accuracy_pct": 81.8
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -2370,9 +2370,9 @@
             "avg_return_pct": 46.6,
             "avg_r": 1.38,
             "profit_factor": 6.8,
-            "warning_signals": 5,
-            "warnings_accurate": 4,
-            "warning_accuracy_pct": 80.0
+            "warning_signals": 4,
+            "warnings_accurate": 3,
+            "warning_accuracy_pct": 75.0
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -2442,12 +2442,12 @@
           "mansfield_rs": -35.91,
           "dist_52w_high_pct": -70.2,
           "pkg1_backtest": {
-            "long_trades": 9,
-            "long_wins": 4,
-            "win_rate_pct": 44.4,
-            "avg_return_pct": 25.2,
-            "avg_r": 0.83,
-            "profit_factor": 2.85,
+            "long_trades": 8,
+            "long_wins": 3,
+            "win_rate_pct": 37.5,
+            "avg_return_pct": 8.8,
+            "avg_r": 0.34,
+            "profit_factor": 1.57,
             "warning_signals": 17,
             "warnings_accurate": 15,
             "warning_accuracy_pct": 88.2
@@ -2486,12 +2486,12 @@
           "mansfield_rs": -8.94,
           "dist_52w_high_pct": -34.03,
           "pkg1_backtest": {
-            "long_trades": 6,
-            "long_wins": 1,
-            "win_rate_pct": 16.7,
-            "avg_return_pct": -1.8,
-            "avg_r": 0.11,
-            "profit_factor": 0.69,
+            "long_trades": 4,
+            "long_wins": 0,
+            "win_rate_pct": 0.0,
+            "avg_return_pct": -7.4,
+            "avg_r": -0.54,
+            "profit_factor": 0.0,
             "warning_signals": 3,
             "warnings_accurate": 2,
             "warning_accuracy_pct": 66.7
@@ -2511,7 +2511,7 @@
         },
         "weekly": {
           "confluence": {
-            "bullish": 1,
+            "bullish": 0,
             "total": 2
           },
           "a_plus_setup": false,
@@ -2520,11 +2520,11 @@
           "mansfield_rs": -8.84,
           "dist_52w_high_pct": -34.03,
           "pkg1_backtest": {
-            "long_trades": 6,
+            "long_trades": 4,
             "long_wins": 0,
             "win_rate_pct": 0.0,
-            "avg_return_pct": -15.6,
-            "avg_r": -0.8,
+            "avg_return_pct": -16.8,
+            "avg_r": -0.68,
             "profit_factor": 0.0,
             "warning_signals": 13,
             "warnings_accurate": 12,
@@ -2532,8 +2532,8 @@
           },
           "packages": {
             "pkg1_elliott_wave": {
-              "status": "bullish",
-              "badge": "W2 Sweet Spot",
+              "status": "neutral",
+              "badge": "W2 Counter-Trend",
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {
@@ -2642,12 +2642,12 @@
           "mansfield_rs": -80.88,
           "dist_52w_high_pct": -91.51,
           "pkg1_backtest": {
-            "long_trades": 8,
-            "long_wins": 4,
+            "long_trades": 6,
+            "long_wins": 3,
             "win_rate_pct": 50.0,
-            "avg_return_pct": 7.1,
-            "avg_r": 0.47,
-            "profit_factor": 1.49,
+            "avg_return_pct": 9.2,
+            "avg_r": 0.26,
+            "profit_factor": 1.65,
             "warning_signals": 8,
             "warnings_accurate": 7,
             "warning_accuracy_pct": 87.5
@@ -2676,15 +2676,15 @@
           "mansfield_rs": -80.64,
           "dist_52w_high_pct": -91.51,
           "pkg1_backtest": {
-            "long_trades": 11,
-            "long_wins": 5,
-            "win_rate_pct": 45.5,
-            "avg_return_pct": 13.3,
-            "avg_r": 0.64,
-            "profit_factor": 1.57,
-            "warning_signals": 17,
+            "long_trades": 10,
+            "long_wins": 4,
+            "win_rate_pct": 40.0,
+            "avg_return_pct": 6.8,
+            "avg_r": 0.4,
+            "profit_factor": 1.26,
+            "warning_signals": 16,
             "warnings_accurate": 13,
-            "warning_accuracy_pct": 76.5
+            "warning_accuracy_pct": 81.2
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -2711,7 +2711,7 @@
       "timeframes": {
         "daily": {
           "confluence": {
-            "bullish": 1,
+            "bullish": 0,
             "total": 2
           },
           "a_plus_setup": false,
@@ -2726,14 +2726,14 @@
             "avg_return_pct": 38.3,
             "avg_r": 0.73,
             "profit_factor": 4.39,
-            "warning_signals": 7,
+            "warning_signals": 5,
             "warnings_accurate": 5,
-            "warning_accuracy_pct": 71.4
+            "warning_accuracy_pct": 100.0
           },
           "packages": {
             "pkg1_elliott_wave": {
-              "status": "bullish",
-              "badge": "W2 Sweet Spot",
+              "status": "neutral",
+              "badge": "W2 Counter-Trend",
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {
