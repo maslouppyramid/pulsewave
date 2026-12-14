@@ -84,7 +84,11 @@ def fetch_ticker_eod(
 ) -> pd.DataFrame:
     """Fetch adjusted Daily OHLCV history for a single ticker from Tiingo."""
     load_dotenv()
-    token = (api_key or os.environ.get("TIINGO_API_KEY", "")).strip()
+    token = (
+        api_key
+        or os.environ.get("TIINGO_API_KEY_RAW", "")
+        or os.environ.get("TIINGO_API_KEY", "")
+    ).strip()
     if not token:
         raise TiingoAuthError("TIINGO_API_KEY environment variable is not set.")
 
