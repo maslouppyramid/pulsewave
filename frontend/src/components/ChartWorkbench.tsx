@@ -11,7 +11,8 @@ import {
   type IChartApi,
   type Time,
 } from 'lightweight-charts';
-import { Layers, RotateCcw, SlidersHorizontal, TrendingUp } from 'lucide-react';
+import { Compass, GitFork, Layers, RotateCcw, SlidersHorizontal, TrendingUp } from 'lucide-react';
+import { MacroGeometryPrimitive } from '../chart/MacroGeometryPrimitive';
 import { WaveOverlayPrimitive } from '../chart/WaveOverlayPrimitive';
 import { ZonePrimitive } from '../chart/ZonePrimitive';
 import type {
@@ -79,17 +80,57 @@ export function ChartWorkbench({
 
   const [showEmas, setShowEmas] = useState(true);
   const [showPastCycles, setShowPastCycles] = useState(true);
+  const [showMacroFibs, setShowMacroFibs] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('pulsewave.chart.showMacroFibs') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const [showGannFan, setShowGannFan] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('pulsewave.chart.showGannFan') === '1';
+    } catch {
+      return false;
+    }
+  });
+
+  const toggleMacroFibs = () => {
+    setShowMacroFibs((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('pulsewave.chart.showMacroFibs', next ? '1' : '0');
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
+
+  const toggleGannFan = () => {
+    setShowGannFan((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('pulsewave.chart.showGannFan', next ? '1' : '0');
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
 
   const tfData = tickerData?.timeframes[timeframe] ?? null;
+  const macroGeometry = tfData?.shared_overlays?.macro_geometry ?? null;
+  const hasMacroGeometry = Boolean(macroGeometry?.available);
   const isPkg1 = activePackage === 'pkg1_elliott_wave';
   const isPkg6 = activePackage === 'pkg6_relative_strength';
 
-  // Main Candlestick + Volume + Custom Canvas Two-Degree Wave & Time-Bounded Zone Chart
+  // Main Candlestick + Volume + Shared Macro Geometry + Package Overlays Chart
   useEffect(() => {
     const container = mainContainerRef.current;
     if (!container || !tfData || !activeVariant) return;
 
-    const useLog = isPkg1 && activeVariant.scale_mode === 'log';
+    const useLog = isPkg1 ? activeVariant.scale_mode === 'log' : timeframe === 'weekly';
     const chart: IChartApi = createChart(container, {
       layout: {
         background: { type: ColorType.Solid, color: '#0f1117' },
@@ -158,6 +199,19 @@ export function ChartWorkbench({
     );
 
     const overlays = activeVariant.overlays;
+
+    // Shared Long-Term Macro Geometry Layer (renders underneath candles & package overlays on ALL packages)
+    if ((showMacroFibs || showGannFan) && macroGeometry?.available) {
+      const macroPrimitive = new MacroGeometryPrimitive(
+        {
+          geometry: macroGeometry,
+          showMacroFibs,
+          showGannFan,
+        },
+        candleTimes,
+      );
+      candleSeries.attachPrimitive(macroPrimitive);
+    }
 
     // EMAs (50 / 200) on Package 1
     if (isPkg1 && showEmas) {
@@ -246,9 +300,12 @@ export function ChartWorkbench({
     degreeMode,
     isPkg1,
     isolatedCycleId,
+    macroGeometry,
     selectedTrade,
     showBacktestSignals,
     showEmas,
+    showGannFan,
+    showMacroFibs,
     showPastCycles,
     tfData,
     timeframe,
@@ -418,6 +475,52 @@ export function ChartWorkbench({
               }`}
             >
               D
+            </button>
+          </div>
+
+          {/* Shared Cross-Package Macro Geometry Toggles (works in Pkg 1, Pkg 6 & future packages) */}
+          <div className="flex shrink-0 items-center gap-1">
+            <button
+              id="workbench-toggle-macro-fibs"
+              type="button"
+              disabled={!hasMacroGeometry}
+              onClick={toggleMacroFibs}
+              title={
+                hasMacroGeometry
+                  ? `Toggle Long-Term Macro Log-Fibs, Fib Speed Fan & Symmetrical Channel · ${macroGeometry?.anchor_summary ?? ''}`
+                  : 'Insufficient history for 6Y Macro Fibs'
+              }
+              className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors ${
+                !hasMacroGeometry
+                  ? 'border-[#252a38] bg-[#0f1117] text-slate-600 cursor-not-allowed'
+                  : showMacroFibs
+                    ? 'border-violet-400/50 bg-violet-500/20 text-violet-200 cursor-pointer'
+                    : 'border-[#252a38] bg-[#0f1117] text-slate-400 hover:text-slate-200 cursor-pointer'
+              }`}
+            >
+              <GitFork className="h-3 w-3" />
+              <span>Macro Fibs</span>
+            </button>
+            <button
+              id="workbench-toggle-gann-fan"
+              type="button"
+              disabled={!hasMacroGeometry}
+              onClick={toggleGannFan}
+              title={
+                hasMacroGeometry
+                  ? `Toggle Symmetrical Gann Fan Angles (1x1, 2x1, 1x2, 1x4) · ${macroGeometry?.anchor_summary ?? ''}`
+                  : 'Insufficient history for 6Y Gann Fan'
+              }
+              className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors ${
+                !hasMacroGeometry
+                  ? 'border-[#252a38] bg-[#0f1117] text-slate-600 cursor-not-allowed'
+                  : showGannFan
+                    ? 'border-amber-400/50 bg-amber-500/20 text-amber-200 cursor-pointer'
+                    : 'border-[#252a38] bg-[#0f1117] text-slate-400 hover:text-slate-200 cursor-pointer'
+              }`}
+            >
+              <Compass className="h-3 w-3" />
+              <span>Gann Fan</span>
             </button>
           </div>
 

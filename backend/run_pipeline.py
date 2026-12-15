@@ -24,6 +24,7 @@ from backend.fetch_tiingo import (
     generate_demo_universe,
     load_watchlist_groups,
 )
+from backend.packages.macro_geometry import compute_macro_geometry_overlays
 from backend.packages.pkg1_elliott_wave import analyze_elliott_wave
 from backend.packages.pkg6_relative_strength import analyze_relative_strength
 from backend.resample import compute_ma_hierarchy, resample_ohlcv
@@ -92,9 +93,20 @@ def _analyze_single_ticker(args: tuple[str, pd.DataFrame, dict[str, pd.DataFrame
     change_pct = round(((latest_close / prev_close) - 1.0) * 100.0, 2) if prev_close > 0 else 0.0
     last_date = daily_df.index[-1].strftime("%Y-%m-%d")
 
+    candles_by_tf = {
+        "daily": _df_to_candles(daily_df, CHART_BAR_LIMITS["daily"]),
+        "weekly": _df_to_candles(weekly_df, CHART_BAR_LIMITS["weekly"]),
+    }
+    macro_geom_by_tf = compute_macro_geometry_overlays(
+        daily_df=daily_df,
+        weekly_df=weekly_df,
+        daily_visible_dates=[c["time"] for c in candles_by_tf["daily"]],
+        weekly_visible_dates=[c["time"] for c in candles_by_tf["weekly"]],
+    )
+
     tf_map: dict[str, Any] = {}
     for tf, df in (("daily", daily_df), ("weekly", weekly_df)):
-        candles = _df_to_candles(df, CHART_BAR_LIMITS[tf])
+        candles = candles_by_tf[tf]
         min_time = candles[0]["time"] if candles else "1900-01-01"
 
         pkg1 = analyze_elliott_wave(
@@ -122,6 +134,9 @@ def _analyze_single_ticker(args: tuple[str, pd.DataFrame, dict[str, pd.DataFrame
             "confluence": {
                 "bullish": bullish_count,
                 "total": len(packages),
+            },
+            "shared_overlays": {
+                "macro_geometry": macro_geom_by_tf[tf],
             },
             "packages": packages,
         }

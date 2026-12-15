@@ -217,11 +217,66 @@ export interface PackageResult extends PackageVariantData {
   variants?: Record<string, PackageVariantData> | null;
 }
 
+export interface MacroFibLevel {
+  ratio: number;
+  label: string;
+  price: number;
+  kind: 'retrace' | 'extreme' | 'extension';
+  emphasis: boolean;
+  start_time: string;
+}
+
+export interface GeometryPoint {
+  time: string;
+  price: number;
+}
+
+export interface GeometryRay {
+  label: string;
+  multiplier?: number;
+  emphasis?: boolean;
+  active_price: number;
+  projected_price: number;
+  points: GeometryPoint[];
+}
+
+export interface GeometryFan {
+  id: string;
+  kind: 'fib_fan' | 'gann_fan';
+  direction: 'up' | 'down';
+  secondary: boolean;
+  label: string;
+  anchor_a: GeometryPoint;
+  anchor_b: GeometryPoint;
+  rays: GeometryRay[];
+}
+
+export interface SymmetricalChannel {
+  direction: 'up' | 'down';
+  upper: GeometryRay;
+  median: GeometryRay;
+  lower: GeometryRay;
+}
+
+export interface MacroGeometryOverlay {
+  available: boolean;
+  anchor_summary?: string;
+  macro_fibs?: {
+    horizontal_levels: MacroFibLevel[];
+    fib_fans: GeometryFan[];
+    channel: SymmetricalChannel | null;
+  };
+  gann_fans?: GeometryFan[];
+}
+
 export interface TimeframeDataset {
   candles: CandlePoint[];
   confluence: {
     bullish: number;
     total: number;
+  };
+  shared_overlays?: {
+    macro_geometry?: MacroGeometryOverlay;
   };
   packages: Record<PackageId, PackageResult>;
 }

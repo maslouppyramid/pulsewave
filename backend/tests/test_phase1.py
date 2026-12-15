@@ -370,6 +370,45 @@ def test_pkg1_trend_gate_wave_b_guard_and_zero_volume_safety() -> None:
     assert res_short.badge == "Insufficient Data"
 
 
+def test_macro_geometry_overlays_and_clamping() -> None:
+    from backend.packages.macro_geometry import compute_macro_geometry_overlays
+
+    oss_d = generate_demo_eod("OSS", years=6)
+    oss_w = resample_ohlcv(oss_d, "weekly")
+    d_vis = [idx.strftime("%Y-%m-%d") for idx in oss_d.tail(520).index]
+    w_vis = [idx.strftime("%Y-%m-%d") for idx in oss_w.tail(260).index]
+
+    geom = compute_macro_geometry_overlays(oss_d, oss_w, d_vis, w_vis)
+    for tf, vis_dates in (("daily", d_vis), ("weekly", w_vis)):
+        g = geom[tf]
+        assert g["available"] is True
+        assert "macro_fibs" in g and "gann_fans" in g
+        assert len(g["macro_fibs"]["horizontal_levels"]) >= 2
+        assert len(g["macro_fibs"]["fib_fans"]) >= 1
+        assert len(g["gann_fans"]) >= 1
+        # Every sampled ray point must lie strictly within the visible candle date window
+        min_dt, max_dt = vis_dates[0], vis_dates[-1]
+        for fan in g["macro_fibs"]["fib_fans"] + g["gann_fans"]:
+            for ray in fan["rays"]:
+                assert len(ray["points"]) >= 2
+                for pt in ray["points"]:
+                    assert min_dt <= pt["time"] <= max_dt
+                    assert pt["price"] > 0
+
+    # Short IPO history (< 15 bars) returns available=False gracefully
+    df_tiny = _df_from_waypoints([(0, 50.0), (8, 60.0)])
+    df_tiny_w = resample_ohlcv(df_tiny, "weekly")
+    tiny_geom = compute_macro_geometry_overlays(
+        df_tiny,
+        df_tiny_w,
+        [idx.strftime("%Y-%m-%d") for idx in df_tiny.index],
+        [idx.strftime("%Y-%m-%d") for idx in df_tiny_w.index],
+    )
+    assert tiny_geom["daily"]["available"] is False
+    assert tiny_geom["weekly"]["available"] is False
+
+
+
 
 
 
