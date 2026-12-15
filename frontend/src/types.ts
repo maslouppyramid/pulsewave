@@ -258,6 +258,44 @@ export interface SymmetricalChannel {
   lower: GeometryRay;
 }
 
+export interface GannSquarePriceLevel {
+  ratio: number;
+  label: string;
+  price: number;
+  emphasis: boolean;
+  start_time: string;
+  end_time: string;
+}
+
+export interface GannSquareTimeLine {
+  ratio: number;
+  label: string;
+  time: string;
+  future_bars: number;
+  emphasis: boolean;
+}
+
+export interface GannSquareDiagonal {
+  kind: 'primary' | 'diamond' | 'mirror' | 'mirror_sub';
+  points: GeometryPoint[];
+  projected_price: number | null;
+}
+
+export interface GannSquareOverlay {
+  available: boolean;
+  box_start_time?: string;
+  box_end_time?: string;
+  extended_end_time?: string;
+  price_low?: number;
+  price_high?: number;
+  span_bars?: number;
+  has_mirror?: boolean;
+  next_turn?: { label: string; bars_ahead: number } | null;
+  price_levels?: GannSquarePriceLevel[];
+  time_lines?: GannSquareTimeLine[];
+  diagonals?: GannSquareDiagonal[];
+}
+
 export interface MacroGeometryOverlay {
   available: boolean;
   anchor_summary?: string;
@@ -267,6 +305,7 @@ export interface MacroGeometryOverlay {
     channel: SymmetricalChannel | null;
   };
   gann_fans?: GeometryFan[];
+  gann_square?: GannSquareOverlay | null;
 }
 
 export interface TimeframeDataset {

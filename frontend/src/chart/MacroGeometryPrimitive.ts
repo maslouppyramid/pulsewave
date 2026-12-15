@@ -2,6 +2,7 @@ import type {
   ISeriesPrimitive,
   IPrimitivePaneRenderer,
   IPrimitivePaneView,
+  Logical,
   SeriesAttachedParameter,
   Time,
 } from 'lightweight-charts';
@@ -11,6 +12,7 @@ export interface MacroGeometryPrimitiveOptions {
   geometry: MacroGeometryOverlay | null;
   showMacroFibs: boolean;
   showGannFan: boolean;
+  showGannSquare: boolean;
 }
 
 interface CoordPt {
@@ -43,17 +45,20 @@ class MacroGeometryRenderer implements IPrimitivePaneRenderer {
   private readonly opts: MacroGeometryPrimitiveOptions;
   private readonly priceToCoord: (price: number) => number | null;
   private readonly timeToCoord: (time: string) => number | null;
+  private readonly logicalToCoord: (logical: number) => number | null;
   private readonly candleTimes: string[];
 
   constructor(
     opts: MacroGeometryPrimitiveOptions,
     priceToCoord: (price: number) => number | null,
     timeToCoord: (time: string) => number | null,
+    logicalToCoord: (logical: number) => number | null,
     candleTimes: string[],
   ) {
     this.opts = opts;
     this.priceToCoord = priceToCoord;
     this.timeToCoord = timeToCoord;
+    this.logicalToCoord = logicalToCoord;
     this.candleTimes = candleTimes;
   }
 
@@ -90,8 +95,8 @@ class MacroGeometryRenderer implements IPrimitivePaneRenderer {
   }
 
   draw(target: Parameters<IPrimitivePaneRenderer['draw']>[0]) {
-    const { geometry, showMacroFibs, showGannFan } = this.opts;
-    if (!geometry || !geometry.available || (!showMacroFibs && !showGannFan)) return;
+    const { geometry, showMacroFibs, showGannFan, showGannSquare } = this.opts;
+    if (!geometry || !geometry.available || (!showMacroFibs && !showGannFan && !showGannSquare)) return;
 
     target.useBitmapCoordinateSpace((scope) => {
       const ctx = scope.context;
@@ -360,6 +365,178 @@ class MacroGeometryRenderer implements IPrimitivePaneRenderer {
         }
       }
 
+      // ================================================================
+      // TOGGLE 3: GANN SQUARE (PRICE EIGHTHS × TIME CYCLES + DIAGONALS)
+      // ================================================================
+      const gsq = geometry.gann_square;
+      if (showGannSquare && gsq?.available) {
+        const yTopRaw = gsq.price_high !== undefined ? this.priceToCoord(gsq.price_high) : null;
+        const yBotRaw = gsq.price_low !== undefined ? this.priceToCoord(gsq.price_low) : null;
+        const xStartRaw = gsq.box_start_time
+          ? resolveTimeX(gsq.box_start_time, this.timeToCoord, this.candleTimes)
+          : null;
+        const xBoxEndRaw = gsq.box_end_time
+          ? resolveTimeX(gsq.box_end_time, this.timeToCoord, this.candleTimes)
+          : null;
+        const xExtEndRaw = gsq.extended_end_time
+          ? resolveTimeX(gsq.extended_end_time, this.timeToCoord, this.candleTimes)
+          : null;
+
+        // Clamp vertical frame onto visible viewport even when 8/8 or 0/8 sits off-axis
+        const boxTopY = yTopRaw !== null ? Math.max(8 * vRatio, Math.min(height - 16 * vRatio, yTopRaw * vRatio)) : 8 * vRatio;
+        const boxBotY = yBotRaw !== null ? Math.max(8 * vRatio, Math.min(height - 16 * vRatio, yBotRaw * vRatio)) : height - 20 * vRatio;
+        const frameTop = Math.min(boxTopY, boxBotY);
+        const frameH = Math.max(4 * vRatio, Math.abs(boxBotY - boxTopY));
+
+        if (xStartRaw !== null && xBoxEndRaw !== null && frameH > 4 * vRatio) {
+          const sx1 = Math.max(0, Math.min(width, xStartRaw * hRatio));
+          const sx2 = Math.max(sx1, Math.min(width, xBoxEndRaw * hRatio));
+          const extX2 = xExtEndRaw !== null ? Math.max(sx2, Math.min(width, xExtEndRaw * hRatio)) : sx2;
+
+          // Square 1 background tint + perimeter
+          if (sx2 > sx1 + 4 * hRatio) {
+            ctx.save();
+            ctx.fillStyle = 'rgba(45, 212, 191, 0.028)';
+            ctx.fillRect(sx1, frameTop, sx2 - sx1, frameH);
+            ctx.strokeStyle = 'rgba(45, 212, 191, 0.34)';
+            ctx.lineWidth = Math.max(1, hRatio);
+            ctx.setLineDash([4 * hRatio, 4 * hRatio]);
+            ctx.strokeRect(sx1, frameTop, sx2 - sx1, frameH);
+            ctx.restore();
+          }
+
+          // Square 2 mirrored continuation tint + perimeter
+          if (gsq.has_mirror && extX2 > sx2 + 4 * hRatio) {
+            ctx.save();
+            ctx.fillStyle = 'rgba(45, 212, 191, 0.018)';
+            ctx.fillRect(sx2, frameTop, extX2 - sx2, frameH);
+            ctx.strokeStyle = 'rgba(45, 212, 191, 0.22)';
+            ctx.lineWidth = Math.max(1, hRatio);
+            ctx.setLineDash([3 * hRatio, 5 * hRatio]);
+            ctx.strokeRect(sx2, frameTop, extX2 - sx2, frameH);
+            ctx.restore();
+          }
+        }
+
+        // Horizontal Gann Eighths (0/8 .. 8/8)
+        const sqPriceLabels: number[] = [];
+        for (const lvl of gsq.price_levels ?? []) {
+          const yRaw = this.priceToCoord(lvl.price);
+          if (yRaw === null) continue;
+          const py = Math.round(yRaw * vRatio) + 0.5;
+          if (py < 12 * vRatio || py > height - 18 * vRatio) continue;
+
+          const x0Raw = resolveTimeX(lvl.start_time, this.timeToCoord, this.candleTimes);
+          const x1Raw = resolveTimeX(lvl.end_time, this.timeToCoord, this.candleTimes);
+          if (x0Raw === null || x1Raw === null) continue;
+          const lx1 = Math.max(0, Math.min(width - 20 * hRatio, x0Raw * hRatio));
+          const lx2 = gsq.has_mirror
+            ? Math.min(width, Math.max(lx1 + 12 * hRatio, x1Raw * hRatio + 28 * hRatio))
+            : Math.max(lx1 + 8 * hRatio, Math.min(width, x1Raw * hRatio));
+
+          ctx.save();
+          ctx.strokeStyle =
+            lvl.ratio === 0.5
+              ? 'rgba(45, 212, 191, 0.62)'
+              : lvl.emphasis
+                ? 'rgba(45, 212, 191, 0.44)'
+                : 'rgba(45, 212, 191, 0.22)';
+          ctx.lineWidth = Math.max(1, (lvl.ratio === 0.5 ? 1.35 : 0.9) * vRatio);
+          ctx.setLineDash(lvl.ratio === 0.5 ? [] : [3 * hRatio, 4 * hRatio]);
+          ctx.beginPath();
+          ctx.moveTo(lx1, py);
+          ctx.lineTo(lx2, py);
+          ctx.stroke();
+          ctx.restore();
+
+          const lblY = tryReserveY(sqPriceLabels, py);
+          if (lblY !== null && tryReserveY(usedLeftLabelYs, py) !== null) {
+            drawPillLabel(
+              `G ${lvl.label} ${formatPrice(lvl.price)}`,
+              lx1 + 6 * hRatio,
+              lblY,
+              lvl.emphasis ? '#5eead4' : 'rgba(45, 212, 191, 0.80)',
+              'left',
+            );
+          }
+        }
+
+        // Vertical Time Cycle Divisions (including near-future cycles via logicalToCoord)
+        const usedTimeLabelXs: number[] = [];
+        for (const tl of gsq.time_lines ?? []) {
+          let txRaw: number | null = null;
+          if (tl.future_bars > 0 && this.candleTimes.length > 0) {
+            txRaw = this.logicalToCoord(this.candleTimes.length - 1 + tl.future_bars);
+          } else {
+            txRaw = resolveTimeX(tl.time, this.timeToCoord, this.candleTimes);
+          }
+          if (txRaw === null) continue;
+          const px = Math.round(txRaw * hRatio) + 0.5;
+          if (px < 10 * hRatio || px > width - 8 * hRatio) continue;
+
+          ctx.save();
+          ctx.strokeStyle = tl.emphasis
+            ? 'rgba(45, 212, 191, 0.42)'
+            : 'rgba(45, 212, 191, 0.18)';
+          ctx.lineWidth = Math.max(1, (tl.emphasis ? 1.15 : 0.85) * hRatio);
+          ctx.setLineDash(tl.future_bars > 0 ? [4 * vRatio, 3 * vRatio] : [2 * vRatio, 4 * vRatio]);
+          ctx.beginPath();
+          ctx.moveTo(px, frameTop);
+          ctx.lineTo(px, Math.min(height - 6 * vRatio, frameTop + frameH));
+          ctx.stroke();
+          ctx.restore();
+
+          if (usedTimeLabelXs.every((ux) => Math.abs(px - ux) >= 42 * hRatio)) {
+            usedTimeLabelXs.push(px);
+            const labelBottomY = Math.min(height - 14 * vRatio, Math.max(24 * vRatio, frameTop + frameH - 8 * vRatio));
+            drawPillLabel(
+              tl.label,
+              Math.max(4 * hRatio, px - 18 * hRatio),
+              labelBottomY,
+              tl.emphasis ? '#5eead4' : 'rgba(45, 212, 191, 0.78)',
+              'left',
+            );
+          }
+        }
+
+        // Symmetry Diagonals (Square 1 X, Inner Diamond, Square 2 Mirror)
+        for (const diag of gsq.diagonals ?? []) {
+          const baseCoords = this.mapPoints(diag.points, hRatio, vRatio);
+          if (baseCoords.length < 2) continue;
+          const coords =
+            diag.projected_price !== null
+              ? this.extendRight(baseCoords, diag.projected_price, width, hRatio, vRatio)
+              : baseCoords;
+
+          ctx.save();
+          if (diag.kind === 'primary') {
+            ctx.strokeStyle = 'rgba(45, 212, 191, 0.55)';
+            ctx.lineWidth = Math.max(1.2, 1.25 * vRatio);
+            ctx.setLineDash([]);
+          } else if (diag.kind === 'mirror') {
+            ctx.strokeStyle = 'rgba(45, 212, 191, 0.45)';
+            ctx.lineWidth = Math.max(1.0, 1.1 * vRatio);
+            ctx.setLineDash([5 * hRatio, 3 * hRatio]);
+          } else if (diag.kind === 'mirror_sub') {
+            ctx.strokeStyle = 'rgba(45, 212, 191, 0.30)';
+            ctx.lineWidth = Math.max(0.9, 0.9 * vRatio);
+            ctx.setLineDash([3 * hRatio, 4 * hRatio]);
+          } else {
+            // Inner diamond
+            ctx.strokeStyle = 'rgba(45, 212, 191, 0.32)';
+            ctx.lineWidth = Math.max(0.9, 0.95 * vRatio);
+            ctx.setLineDash([4 * hRatio, 4 * hRatio]);
+          }
+          ctx.beginPath();
+          ctx.moveTo(coords[0].x, coords[0].y);
+          for (let i = 1; i < coords.length; i++) {
+            ctx.lineTo(coords[i].x, coords[i].y);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
       ctx.restore();
     });
   }
@@ -385,6 +562,7 @@ class MacroGeometryPaneView implements IPrimitivePaneView {
       this.primitive.opts,
       (price: number) => series.priceToCoordinate(price),
       (time: string) => timeScale.timeToCoordinate(time as Time),
+      (logical: number) => timeScale.logicalToCoordinate(logical as Logical),
       this.primitive.candleTimes,
     );
   }

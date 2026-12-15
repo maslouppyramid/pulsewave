@@ -394,6 +394,16 @@ def test_macro_geometry_overlays_and_clamping() -> None:
                 for pt in ray["points"]:
                     assert min_dt <= pt["time"] <= max_dt
                     assert pt["price"] > 0
+        sq = g.get("gann_square", {})
+        assert sq.get("available") is True
+        assert any(lvl["label"] == "4/8" for lvl in sq["price_levels"])
+        assert len(sq["time_lines"]) >= 2
+        assert len(sq["diagonals"]) >= 2
+        for diag in sq["diagonals"]:
+            assert len(diag["points"]) >= 2
+            for pt in diag["points"]:
+                assert min_dt <= pt["time"] <= max_dt
+                assert pt["price"] > 0
 
     # Short IPO history (< 15 bars) returns available=False gracefully
     df_tiny = _df_from_waypoints([(0, 50.0), (8, 60.0)])
@@ -406,6 +416,8 @@ def test_macro_geometry_overlays_and_clamping() -> None:
     )
     assert tiny_geom["daily"]["available"] is False
     assert tiny_geom["weekly"]["available"] is False
+    assert not tiny_geom["daily"].get("gann_square", {}).get("available")
+    assert not tiny_geom["weekly"].get("gann_square", {}).get("available")
 
 
 

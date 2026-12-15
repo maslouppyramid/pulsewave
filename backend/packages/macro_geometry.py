@@ -157,6 +157,70 @@ def _sample_log_ray(
     return points, active_now, proj_8
 
 
+def _sample_log_segment(
+    all_dates: list[str],
+    visible_dates: list[str],
+    idx_start: int,
+    p_start: float,
+    idx_end: int,
+    p_end: float,
+    vis_low: float,
+    vis_high: float,
+    max_samples: int = 14,
+) -> tuple[list[dict[str, Any]], float | None] | None:
+    """Sample a finite log-space segment between two bar indices, clamped onto visible dates."""
+    if not visible_dates or idx_end <= idx_start or p_start <= 0 or p_end <= 0:
+        return None
+
+    vis_start_date = visible_dates[0]
+    vis_start_global = _date_to_pos(all_dates, vis_start_date)
+    end_global = len(all_dates) - 1
+    seg_start = max(idx_start, vis_start_global)
+    seg_end = min(idx_end, end_global)
+    if seg_end <= seg_start:
+        return None
+
+    span = seg_end - seg_start
+    if span <= max_samples:
+        sample_globals = list(range(seg_start, seg_end + 1))
+    else:
+        sample_globals = sorted(
+            {round(float(v)) for v in np.linspace(seg_start, seg_end, max_samples)}
+        )
+
+    log_p0 = math.log(p_start)
+    m_log = (math.log(p_end) - log_p0) / float(idx_end - idx_start)
+    lower_clip = max(1e-6, vis_low * 0.20)
+    upper_clip = vis_high * 5.0
+    band_lo = vis_low * 0.45
+    band_hi = vis_high * 2.25
+
+    points: list[dict[str, Any]] = []
+    any_in_band = False
+    for g_idx in sample_globals:
+        dt = all_dates[g_idx]
+        if dt < vis_start_date:
+            continue
+        exp_arg = log_p0 + m_log * (g_idx - idx_start)
+        if exp_arg > 18.0 or exp_arg < -14.0:
+            continue
+        price = math.exp(exp_arg)
+        if lower_clip <= price <= upper_clip:
+            points.append({"time": dt, "price": round(price, 4)})
+            if band_lo <= price <= band_hi:
+                any_in_band = True
+
+    if len(points) < 2 or not any_in_band:
+        return None
+
+    projected_price: float | None = None
+    if idx_end > end_global:
+        proj_target_idx = min(idx_end, end_global + 6)
+        proj_arg = log_p0 + m_log * (proj_target_idx - idx_start)
+        projected_price = round(math.exp(max(-14.0, min(18.0, proj_arg))), 4)
+    return points, projected_price
+
+
 def _extract_macro_anchors(base_df: pd.DataFrame, base_tf: str) -> dict[str, Any] | None:
     """Identify dominant 6Y macro cycle anchors (primary leg, optional counter leg, and 3-pivot channel)."""
     n = len(base_df)
@@ -474,6 +538,148 @@ def _project_geometry_to_timeframe(
     if sf_gann:
         gann_fans.append(sf_gann)
 
+    # 5. Gann Square (Price Eighths x Time Cycle Divisions + X / Diamond + Square 2 Mirror)
+    gann_square: dict[str, Any] | None = None
+    p_fan = anchors.get("primary_fan")
+    if p_fan:
+        idx_a = _date_to_pos(all_dates, str(p_fan["anchor_a"]["time"]))
+        idx_b = _date_to_pos(all_dates, str(p_fan["anchor_b"]["time"]))
+        a_price = float(p_fan["anchor_a"]["price"])
+        b_price = float(p_fan["anchor_b"]["price"])
+        end_global = len(all_dates) - 1
+        span = idx_b - idx_a
+
+        if span >= 4 and a_price > 0 and b_price > 0:
+            sq_lo = min(a_price, b_price)
+            sq_hi = max(a_price, b_price)
+            log_lo = math.log(sq_lo)
+            log_hi = math.log(sq_hi)
+            sq_mid = math.exp(0.5 * (log_lo + log_hi))
+            idx_mid = round(0.5 * (idx_a + idx_b))
+            has_mirror = end_global > idx_b
+            box_right_idx = idx_b if not has_mirror else min(idx_b + span, end_global)
+
+            if box_right_idx > vis_start_idx:
+                sq_start_time = max(all_dates[idx_a], vis_start_date)
+                sq_ext_end_time = all_dates[min(box_right_idx, end_global)]
+
+                sq_price_levels: list[dict[str, Any]] = []
+                for r, lbl in (
+                    (0.0, "0/8"),
+                    (0.25, "2/8"),
+                    (0.375, "3/8"),
+                    (0.5, "4/8"),
+                    (0.625, "5/8"),
+                    (0.75, "6/8"),
+                    (1.0, "8/8"),
+                ):
+                    lvl_p = math.exp(log_lo + r * (log_hi - log_lo))
+                    if vis_low * 0.45 <= lvl_p <= vis_high * 2.25:
+                        sq_price_levels.append(
+                            {
+                                "ratio": r,
+                                "label": lbl,
+                                "price": round(lvl_p, 2),
+                                "emphasis": r in (0.0, 0.5, 1.0),
+                                "start_time": sq_start_time,
+                                "end_time": sq_ext_end_time,
+                            }
+                        )
+
+                sq_time_lines: list[dict[str, Any]] = []
+                next_turn: dict[str, Any] | None = None
+                for r, lbl in (
+                    (0.0, "T0"),
+                    (0.25, "T 2/8"),
+                    (0.5, "T 4/8"),
+                    (0.75, "T 6/8"),
+                    (1.0, "T 1.0"),
+                    (1.25, "T 1.25"),
+                    (1.5, "T 1.5"),
+                    (1.618, "T 1.618"),
+                    (2.0, "T 2.0"),
+                ):
+                    t_idx = round(idx_a + r * span)
+                    if t_idx > end_global and next_turn is None:
+                        next_turn = {"label": lbl, "bars_ahead": int(t_idx - end_global)}
+                    if vis_start_idx <= t_idx <= end_global:
+                        sq_time_lines.append(
+                            {
+                                "ratio": r,
+                                "label": lbl,
+                                "time": all_dates[t_idx],
+                                "future_bars": 0,
+                                "emphasis": r in (0.0, 0.5, 1.0, 1.5, 2.0),
+                            }
+                        )
+                    elif 1 <= (t_idx - end_global) <= 8:
+                        sq_time_lines.append(
+                            {
+                                "ratio": r,
+                                "label": lbl,
+                                "time": all_dates[end_global],
+                                "future_bars": int(t_idx - end_global),
+                                "emphasis": r in (1.0, 1.25, 1.5, 1.618, 2.0),
+                            }
+                        )
+
+                diag_specs: list[tuple[str, int, float, int, float]] = [
+                    ("primary", idx_a, sq_lo, idx_b, sq_hi),
+                    ("primary", idx_a, sq_hi, idx_b, sq_lo),
+                    ("diamond", idx_a, sq_mid, idx_mid, sq_hi),
+                    ("diamond", idx_mid, sq_hi, idx_b, sq_mid),
+                    ("diamond", idx_b, sq_mid, idx_mid, sq_lo),
+                    ("diamond", idx_mid, sq_lo, idx_a, sq_mid),
+                ]
+                # Order diamond endpoints chronologically before sampling
+                norm_specs: list[tuple[str, int, float, int, float]] = []
+                for d_kind, i0, p0_d, i1, p1_d in diag_specs:
+                    if i0 <= i1:
+                        norm_specs.append((d_kind, i0, p0_d, i1, p1_d))
+                    else:
+                        norm_specs.append((d_kind, i1, p1_d, i0, p0_d))
+
+                if has_mirror:
+                    mir_end = idx_a + 2 * span
+                    norm_specs.extend(
+                        [
+                            ("mirror", idx_b, sq_hi, mir_end, sq_lo),
+                            ("mirror", idx_b, sq_lo, mir_end, sq_hi),
+                            ("mirror_sub", idx_b, sq_hi, mir_end, sq_mid),
+                            ("mirror_sub", idx_b, sq_lo, mir_end, sq_mid),
+                        ]
+                    )
+
+                sq_diagonals: list[dict[str, Any]] = []
+                for d_kind, i0, p0_d, i1, p1_d in norm_specs:
+                    seg = _sample_log_segment(all_dates, visible_dates, i0, p0_d, i1, p1_d, vis_low, vis_high)
+                    if seg is None:
+                        continue
+                    pts, proj_p = seg
+                    sq_diagonals.append(
+                        {
+                            "kind": d_kind,
+                            "points": pts,
+                            "projected_price": proj_p,
+                        }
+                    )
+
+                if sq_price_levels or sq_diagonals:
+                    gann_square = {
+                        "available": True,
+                        "box_start_time": sq_start_time,
+                        "box_end_time": all_dates[min(idx_b, end_global)],
+                        "extended_end_time": sq_ext_end_time,
+                        "price_low": round(sq_lo, 4),
+                        "price_high": round(sq_hi, 4),
+                        "span_bars": int(span),
+                        "has_mirror": has_mirror,
+                        "next_turn": next_turn,
+                        "price_levels": sq_price_levels,
+                        "time_lines": sq_time_lines,
+                        "diagonals": sq_diagonals,
+                    }
+
     anchor_summary = (
         f"6Y Macro Cycle: ${p_lo:.2f} ({t_lo}) ↔ ${p_hi:.2f} ({t_hi})"
         if is_up_cycle
@@ -481,7 +687,7 @@ def _project_geometry_to_timeframe(
     )
 
     return {
-        "available": bool(horizontal_levels or fib_fans or gann_fans or channel_obj),
+        "available": bool(horizontal_levels or fib_fans or gann_fans or channel_obj or gann_square),
         "anchor_summary": anchor_summary,
         "macro_fibs": {
             "horizontal_levels": horizontal_levels,
@@ -489,6 +695,7 @@ def _project_geometry_to_timeframe(
             "channel": channel_obj,
         },
         "gann_fans": gann_fans,
+        "gann_square": gann_square or {"available": False},
     }
 
 

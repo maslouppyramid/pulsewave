@@ -11,7 +11,7 @@ import {
   type IChartApi,
   type Time,
 } from 'lightweight-charts';
-import { Compass, GitFork, Layers, RotateCcw, SlidersHorizontal, TrendingUp } from 'lucide-react';
+import { Compass, GitFork, Layers, LayoutGrid, RotateCcw, SlidersHorizontal, TrendingUp } from 'lucide-react';
 import { MacroGeometryPrimitive } from '../chart/MacroGeometryPrimitive';
 import { WaveOverlayPrimitive } from '../chart/WaveOverlayPrimitive';
 import { ZonePrimitive } from '../chart/ZonePrimitive';
@@ -94,6 +94,13 @@ export function ChartWorkbench({
       return false;
     }
   });
+  const [showGannSquare, setShowGannSquare] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('pulsewave.chart.showGannSquare') === '1';
+    } catch {
+      return false;
+    }
+  });
 
   const toggleMacroFibs = () => {
     setShowMacroFibs((prev) => {
@@ -119,9 +126,22 @@ export function ChartWorkbench({
     });
   };
 
+  const toggleGannSquare = () => {
+    setShowGannSquare((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('pulsewave.chart.showGannSquare', next ? '1' : '0');
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
+
   const tfData = tickerData?.timeframes[timeframe] ?? null;
   const macroGeometry = tfData?.shared_overlays?.macro_geometry ?? null;
   const hasMacroGeometry = Boolean(macroGeometry?.available);
+  const hasGannSquare = Boolean(macroGeometry?.gann_square?.available);
   const isPkg1 = activePackage === 'pkg1_elliott_wave';
   const isPkg6 = activePackage === 'pkg6_relative_strength';
 
@@ -201,12 +221,13 @@ export function ChartWorkbench({
     const overlays = activeVariant.overlays;
 
     // Shared Long-Term Macro Geometry Layer (renders underneath candles & package overlays on ALL packages)
-    if ((showMacroFibs || showGannFan) && macroGeometry?.available) {
+    if ((showMacroFibs || showGannFan || showGannSquare) && macroGeometry?.available) {
       const macroPrimitive = new MacroGeometryPrimitive(
         {
           geometry: macroGeometry,
           showMacroFibs,
           showGannFan,
+          showGannSquare,
         },
         candleTimes,
       );
@@ -305,6 +326,7 @@ export function ChartWorkbench({
     showBacktestSignals,
     showEmas,
     showGannFan,
+    showGannSquare,
     showMacroFibs,
     showPastCycles,
     tfData,
@@ -521,6 +543,31 @@ export function ChartWorkbench({
             >
               <Compass className="h-3 w-3" />
               <span>Gann Fan</span>
+            </button>
+            <button
+              id="workbench-toggle-gann-square"
+              type="button"
+              disabled={!hasGannSquare}
+              onClick={toggleGannSquare}
+              title={
+                hasGannSquare
+                  ? `Toggle Gann Square (Price 8ths × Time Cycles & X-Symmetry) · ${macroGeometry?.anchor_summary ?? ''}${
+                      macroGeometry?.gann_square?.next_turn
+                        ? ` · Next time turn ${macroGeometry.gann_square.next_turn.label} in ${macroGeometry.gann_square.next_turn.bars_ahead} ${timeframe === 'weekly' ? 'wks' : 'bars'}`
+                        : ''
+                    }`
+                  : 'Insufficient history for Gann Square'
+              }
+              className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors ${
+                !hasGannSquare
+                  ? 'border-[#252a38] bg-[#0f1117] text-slate-600 cursor-not-allowed'
+                  : showGannSquare
+                    ? 'border-teal-400/50 bg-teal-500/20 text-teal-200 cursor-pointer'
+                    : 'border-[#252a38] bg-[#0f1117] text-slate-400 hover:text-slate-200 cursor-pointer'
+              }`}
+            >
+              <LayoutGrid className="h-3 w-3" />
+              <span>Gann Square</span>
             </button>
           </div>
 
