@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CandlestickSeries,
   ColorType,
@@ -9,14 +9,36 @@ import {
   PriceScaleMode,
   createChart,
   type IChartApi,
+  type Logical,
   type Time,
 } from 'lightweight-charts';
-import { Compass, GitFork, Layers, LayoutGrid, RotateCcw, SlidersHorizontal, TrendingUp } from 'lucide-react';
+import {
+  ChevronDown,
+  Compass,
+  GitFork,
+  Grid3x3,
+  Layers,
+  LayoutGrid,
+  RotateCcw,
+  SlidersHorizontal,
+  TrendingUp,
+} from 'lucide-react';
+import { GannLabPrimitive } from '../chart/GannLabPrimitive';
+import {
+  computeGannSquare,
+  computeSquareOf9,
+  DEFAULT_GANN_SQUARE_SETTINGS,
+  DEFAULT_SQ9_SETTINGS,
+  type GannSquareSettings,
+  type PriceAxisOverride,
+  type Sq9Settings,
+} from '../chart/gannLabMath';
 import { MacroGeometryPrimitive } from '../chart/MacroGeometryPrimitive';
 import { WaveOverlayPrimitive } from '../chart/WaveOverlayPrimitive';
 import { ZonePrimitive } from '../chart/ZonePrimitive';
 import type {
   BacktestSignal,
+  CandlePoint,
   DegreeMode,
   PackageId,
   PackageVariantData,
@@ -24,6 +46,18 @@ import type {
   TickerPayload,
   TimeframeKey,
 } from '../types';
+import { GannSquarePopover, SquareOf9Popover } from './GannLabPopovers';
+
+function loadStoredJson<T extends object>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw) as Partial<T>;
+    return { ...fallback, ...parsed };
+  } catch {
+    return fallback;
+  }
+}
 
 export interface ChartFocusRange {
   from: string;
@@ -77,6 +111,7 @@ export function ChartWorkbench({
   const mainContainerRef = useRef<HTMLDivElement | null>(null);
   const rsContainerRef = useRef<HTMLDivElement | null>(null);
   const chartApiRef = useRef<IChartApi | null>(null);
+  const gannLabPrimRef = useRef<GannLabPrimitive | null>(null);
 
   const [showEmas, setShowEmas] = useState(true);
   const [showPastCycles, setShowPastCycles] = useState(true);
@@ -101,6 +136,43 @@ export function ChartWorkbench({
       return false;
     }
   });
+  const [showSq9, setShowSq9] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('pulsewave.chart.showSq9') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const [priceAxisOverride, setPriceAxisOverride] = useState<PriceAxisOverride>(() => {
+    try {
+      const v = localStorage.getItem('pulsewave.chart.priceAxis');
+      return v === 'log' || v === 'linear' ? v : 'auto';
+    } catch {
+      return 'auto';
+    }
+  });
+
+  const [sq9Settings, setSq9Settings] = useState<Sq9Settings>(() => ({
+    ...loadStoredJson('pulsewave.chart.sq9Settings', DEFAULT_SQ9_SETTINGS),
+    anchorMode: 'atl',
+    manualPrice: null,
+    manualIdx: null,
+    manualTime: null,
+  }));
+  const [gannSquareSettings, setGannSquareSettings] = useState<GannSquareSettings>(() => ({
+    ...loadStoredJson('pulsewave.chart.gsqSettings', DEFAULT_GANN_SQUARE_SETTINGS),
+    anchorMode: 'atl',
+    manualIdx: null,
+    manualTime: null,
+    manualPrice: null,
+  }));
+
+  const [openPopover, setOpenPopover] = useState<'gann_square' | 'sq9' | null>(null);
+  const [pickMode, setPickMode] = useState<'gann_square' | 'sq9' | null>(null);
+
+  const pickModeRef = useRef<'gann_square' | 'sq9' | null>(null);
+  pickModeRef.current = pickMode;
+  const candlesRef = useRef<CandlePoint[]>([]);
 
   const toggleMacroFibs = () => {
     setShowMacroFibs((prev) => {
@@ -138,19 +210,147 @@ export function ChartWorkbench({
     });
   };
 
+  const toggleSq9 = () => {
+    setShowSq9((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('pulsewave.chart.showSq9', next ? '1' : '0');
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
+
+  const updateSq9Settings = (next: Sq9Settings) => {
+    setSq9Settings(next);
+    try {
+      const persist = {
+        ...next,
+        anchorMode: next.anchorMode === 'manual' ? 'atl' : next.anchorMode,
+        manualPrice: null,
+        manualIdx: null,
+        manualTime: null,
+      };
+      localStorage.setItem('pulsewave.chart.sq9Settings', JSON.stringify(persist));
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  const updateGannSquareSettings = (next: GannSquareSettings) => {
+    setGannSquareSettings(next);
+    try {
+      const persist = {
+        ...next,
+        anchorMode: 'atl' as const,
+        manualIdx: null,
+        manualTime: null,
+        manualPrice: null,
+      };
+      localStorage.setItem('pulsewave.chart.gsqSettings', JSON.stringify(persist));
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  const cyclePriceAxis = (target: PriceAxisOverride) => {
+    setPriceAxisOverride(target);
+    try {
+      localStorage.setItem('pulsewave.chart.priceAxis', target);
+    } catch {
+      // ignore storage errors
+    }
+  };
+
   const tfData = tickerData?.timeframes[timeframe] ?? null;
+  const candles = tfData?.candles ?? [];
+  candlesRef.current = candles;
   const macroGeometry = tfData?.shared_overlays?.macro_geometry ?? null;
   const hasMacroGeometry = Boolean(macroGeometry?.available);
-  const hasGannSquare = Boolean(macroGeometry?.gann_square?.available);
+  const hasGannSquare = candles.length >= 5;
+  const hasSq9 = candles.length >= 1;
   const isPkg1 = activePackage === 'pkg1_elliott_wave';
   const isPkg6 = activePackage === 'pkg6_relative_strength';
+  const defaultUseLog = isPkg1 ? activeVariant?.scale_mode === 'log' : timeframe === 'weekly';
+  const effectiveUseLog =
+    priceAxisOverride === 'auto' ? defaultUseLog : priceAxisOverride === 'log';
+
+  const sq9Data = useMemo(
+    () => computeSquareOf9(candles, effectiveUseLog, sq9Settings),
+    [candles, effectiveUseLog, sq9Settings],
+  );
+  const gannSquareData = useMemo(
+    () => computeGannSquare(candles, effectiveUseLog, gannSquareSettings),
+    [candles, effectiveUseLog, gannSquareSettings],
+  );
+
+  // Reset per-ticker manual pivots cleanly when ticker or timeframe changes
+  useEffect(() => {
+    setPickMode(null);
+    setSq9Settings((prev) =>
+      prev.anchorMode === 'manual' || prev.manualIdx !== null || prev.manualPrice !== null
+        ? { ...prev, anchorMode: 'atl', manualPrice: null, manualIdx: null, manualTime: null }
+        : prev,
+    );
+    setGannSquareSettings((prev) =>
+      prev.anchorMode === 'manual' || prev.manualIdx !== null || prev.manualPrice !== null
+        ? { ...prev, anchorMode: 'atl', manualIdx: null, manualTime: null, manualPrice: null }
+        : prev,
+    );
+  }, [tickerData?.ticker, timeframe]);
+
+  // Escape key cancels active chart pick mode
+  useEffect(() => {
+    if (!pickMode) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPickMode(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [pickMode]);
+
+  // Sync Log/Linear axis mode live without destroying chart
+  useEffect(() => {
+    chartApiRef.current?.priceScale('right').applyOptions({
+      mode: effectiveUseLog ? PriceScaleMode.Logarithmic : PriceScaleMode.Normal,
+    });
+  }, [effectiveUseLog]);
+
+  // Repaint Square of 9 & Gann Square overlays live without recreating chart
+  useEffect(() => {
+    gannLabPrimRef.current?.updateOptions({
+      showSq9,
+      sq9Data,
+      sq9Settings,
+      showGannSquare,
+      gannSquareData,
+      gannSquareSettings,
+      candleTimes: candles.map((c) => c.time),
+    });
+  }, [showSq9, sq9Data, sq9Settings, showGannSquare, gannSquareData, gannSquareSettings, candles]);
+
+  const handleFitSquare = () => {
+    const chart = chartApiRef.current;
+    if (!chart || !gannSquareData) return;
+    const padLeft = Math.round(gannSquareData.widthBars * 0.04);
+    const padRight = Math.round(gannSquareData.widthBars * 0.05);
+    try {
+      chart.timeScale().setVisibleLogicalRange({
+        from: (gannSquareData.anchor.idx - padLeft) as Logical,
+        to: (gannSquareData.anchor.idx + gannSquareData.widthBars + padRight) as Logical,
+      });
+    } catch {
+      chart.timeScale().fitContent();
+    }
+  };
 
   // Main Candlestick + Volume + Shared Macro Geometry + Package Overlays Chart
   useEffect(() => {
     const container = mainContainerRef.current;
     if (!container || !tfData || !activeVariant) return;
 
-    const useLog = isPkg1 ? activeVariant.scale_mode === 'log' : timeframe === 'weekly';
+    const useLog = effectiveUseLog;
     const chart: IChartApi = createChart(container, {
       layout: {
         background: { type: ColorType.Solid, color: '#0f1117' },
@@ -174,7 +374,7 @@ export function ChartWorkbench({
       },
       timeScale: {
         borderColor: '#252a38',
-        rightOffset: 10,
+        rightOffset: 18,
         barSpacing: timeframe === 'weekly' ? 8 : 6,
       },
       autoSize: true,
@@ -220,19 +420,94 @@ export function ChartWorkbench({
 
     const overlays = activeVariant.overlays;
 
-    // Shared Long-Term Macro Geometry Layer (renders underneath candles & package overlays on ALL packages)
-    if ((showMacroFibs || showGannFan || showGannSquare) && macroGeometry?.available) {
+    // Shared Long-Term Macro Geometry Layer (Macro Fibs & Gann Fan — Gann Square moved to interactive GannLabPrimitive)
+    if ((showMacroFibs || showGannFan) && macroGeometry?.available) {
       const macroPrimitive = new MacroGeometryPrimitive(
         {
           geometry: macroGeometry,
           showMacroFibs,
           showGannFan,
-          showGannSquare,
+          showGannSquare: false,
         },
         candleTimes,
       );
       candleSeries.attachPrimitive(macroPrimitive);
     }
+
+    // Interactive GannBot-Style Square of 9 & Gann Square Layer
+    const gannLabPrim = new GannLabPrimitive({
+      showSq9,
+      sq9Data,
+      sq9Settings,
+      showGannSquare,
+      gannSquareData,
+      gannSquareSettings,
+      candleTimes,
+    });
+    candleSeries.attachPrimitive(gannLabPrim);
+    gannLabPrimRef.current = gannLabPrim;
+
+    const handleChartClick = (param: {
+      point?: { x: number; y: number };
+      time?: Time;
+      logical?: Logical;
+    }) => {
+      const mode = pickModeRef.current;
+      const cs = candlesRef.current;
+      if (!mode || !param.point || cs.length === 0) return;
+
+      let idx = -1;
+      if (typeof param.time === 'string') {
+        idx = cs.findIndex((c) => c.time === param.time);
+      }
+      if (idx < 0 && typeof param.logical === 'number') {
+        idx = Math.round(param.logical);
+      }
+      if (idx < 0) {
+        const logicalAtX = chart.timeScale().coordinateToLogical(param.point.x);
+        if (logicalAtX !== null) idx = Math.round(logicalAtX);
+      }
+      if (idx < 0) return;
+      idx = Math.max(0, Math.min(cs.length - 1, idx));
+      const c = cs[idx];
+
+      if (mode === 'gann_square') {
+        setGannSquareSettings((prev) => ({
+          ...prev,
+          anchorMode: 'manual',
+          manualIdx: idx,
+          manualTime: c.time,
+          manualPrice: c.low,
+        }));
+        setShowGannSquare(true);
+        try {
+          localStorage.setItem('pulsewave.chart.showGannSquare', '1');
+        } catch {
+          // ignore
+        }
+      } else {
+        const clickedPrice = candleSeries.coordinateToPrice(param.point.y);
+        const chosenPrice =
+          clickedPrice !== null && Math.abs(clickedPrice - c.high) < Math.abs(clickedPrice - c.low)
+            ? c.high
+            : c.low;
+        setSq9Settings((prev) => ({
+          ...prev,
+          anchorMode: 'manual',
+          manualIdx: idx,
+          manualTime: c.time,
+          manualPrice: Number(chosenPrice.toFixed(4)),
+        }));
+        setShowSq9(true);
+        try {
+          localStorage.setItem('pulsewave.chart.showSq9', '1');
+        } catch {
+          // ignore
+        }
+      }
+      setPickMode(null);
+    };
+    chart.subscribeClick(handleChartClick);
 
     // EMAs (50 / 200) on Package 1
     if (isPkg1 && showEmas) {
@@ -313,6 +588,8 @@ export function ChartWorkbench({
     chart.timeScale().fitContent();
 
     return () => {
+      chart.unsubscribeClick(handleChartClick);
+      gannLabPrimRef.current = null;
       chartApiRef.current = null;
       chart.remove();
     };
@@ -326,7 +603,6 @@ export function ChartWorkbench({
     showBacktestSignals,
     showEmas,
     showGannFan,
-    showGannSquare,
     showMacroFibs,
     showPastCycles,
     tfData,
@@ -444,7 +720,7 @@ export function ChartWorkbench({
     <section className="flex min-w-0 flex-1 flex-col bg-[#0f1117]">
       {/* Chart Top Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#252a38] bg-[#151821] px-4 py-2">
-        <div className="flex items-center gap-3 min-w-0">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 min-w-0">
           {tickerData && (
             <div className="flex items-baseline gap-2.5 shrink-0">
               <h1 className="font-mono-num text-base font-bold text-slate-100">
@@ -464,43 +740,59 @@ export function ChartWorkbench({
             </div>
           )}
 
-          {/* M / W / D Switcher */}
-          <div className="flex shrink-0 items-center rounded-md border border-[#252a38] bg-[#0f1117] p-0.5">
+          {/* M / W / D + Log / Lin Axis Switcher */}
+          <div className="flex shrink-0 items-center gap-1.5">
+            <div className="flex shrink-0 items-center rounded-md border border-[#252a38] bg-[#0f1117] p-0.5">
+              <button
+                type="button"
+                disabled
+                title="Monthly timeframe unlocks in Phase 3"
+                className="rounded px-2 py-0.5 text-xs font-mono-num text-slate-600 cursor-not-allowed"
+              >
+                M
+              </button>
+              <button
+                id="workbench-tf-weekly"
+                type="button"
+                onClick={() => onTimeframeChange('weekly')}
+                className={`rounded px-2 py-0.5 text-xs font-mono-num font-medium cursor-pointer ${
+                  timeframe === 'weekly'
+                    ? 'bg-[#1e2433] text-slate-100'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                W
+              </button>
+              <button
+                id="workbench-tf-daily"
+                type="button"
+                onClick={() => onTimeframeChange('daily')}
+                className={`rounded px-2 py-0.5 text-xs font-mono-num font-medium cursor-pointer ${
+                  timeframe === 'daily'
+                    ? 'bg-[#1e2433] text-slate-100'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                D
+              </button>
+            </div>
+
             <button
+              id="workbench-toggle-log"
               type="button"
-              disabled
-              title="Monthly timeframe unlocks in Phase 3"
-              className="rounded px-2 py-0.5 text-xs font-mono-num text-slate-600 cursor-not-allowed"
-            >
-              M
-            </button>
-            <button
-              id="workbench-tf-weekly"
-              type="button"
-              onClick={() => onTimeframeChange('weekly')}
-              className={`rounded px-2 py-0.5 text-xs font-mono-num font-medium cursor-pointer ${
-                timeframe === 'weekly'
-                  ? 'bg-[#1e2433] text-slate-100'
-                  : 'text-slate-400 hover:text-slate-200'
+              onClick={() => cyclePriceAxis(effectiveUseLog ? 'linear' : 'log')}
+              title={`Price axis scale (${priceAxisOverride === 'auto' ? 'Auto' : 'Manual'}) — click to toggle Log / Linear`}
+              className={`rounded-md border px-2 py-0.5 font-mono-num text-[11px] font-medium transition-colors cursor-pointer ${
+                effectiveUseLog
+                  ? 'border-sky-500/40 bg-sky-500/15 text-sky-200'
+                  : 'border-[#252a38] bg-[#0f1117] text-slate-400 hover:text-slate-200'
               }`}
             >
-              W
-            </button>
-            <button
-              id="workbench-tf-daily"
-              type="button"
-              onClick={() => onTimeframeChange('daily')}
-              className={`rounded px-2 py-0.5 text-xs font-mono-num font-medium cursor-pointer ${
-                timeframe === 'daily'
-                  ? 'bg-[#1e2433] text-slate-100'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              D
+              {effectiveUseLog ? 'Log' : 'Lin'}
             </button>
           </div>
 
-          {/* Shared Cross-Package Macro Geometry Toggles (works in Pkg 1, Pkg 6 & future packages) */}
+          {/* Shared Cross-Package Macro Geometry & Gann Lab Toggles */}
           <div className="flex shrink-0 items-center gap-1">
             <button
               id="workbench-toggle-macro-fibs"
@@ -544,31 +836,78 @@ export function ChartWorkbench({
               <Compass className="h-3 w-3" />
               <span>Gann Fan</span>
             </button>
-            <button
-              id="workbench-toggle-gann-square"
-              type="button"
-              disabled={!hasGannSquare}
-              onClick={toggleGannSquare}
-              title={
-                hasGannSquare
-                  ? `Toggle Gann Square (Price 8ths × Time Cycles & X-Symmetry) · ${macroGeometry?.anchor_summary ?? ''}${
-                      macroGeometry?.gann_square?.next_turn
-                        ? ` · Next time turn ${macroGeometry.gann_square.next_turn.label} in ${macroGeometry.gann_square.next_turn.bars_ahead} ${timeframe === 'weekly' ? 'wks' : 'bars'}`
-                        : ''
-                    }`
-                  : 'Insufficient history for Gann Square'
-              }
-              className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors ${
+
+            {/* Gann Square Split Pill */}
+            <div
+              className={`inline-flex items-center overflow-hidden rounded-md border transition-colors ${
                 !hasGannSquare
-                  ? 'border-[#252a38] bg-[#0f1117] text-slate-600 cursor-not-allowed'
+                  ? 'border-[#252a38] bg-[#0f1117] text-slate-600'
                   : showGannSquare
-                    ? 'border-teal-400/50 bg-teal-500/20 text-teal-200 cursor-pointer'
-                    : 'border-[#252a38] bg-[#0f1117] text-slate-400 hover:text-slate-200 cursor-pointer'
+                    ? 'border-teal-400/50 bg-teal-500/20 text-teal-200'
+                    : 'border-[#252a38] bg-[#0f1117] text-slate-400'
               }`}
             >
-              <LayoutGrid className="h-3 w-3" />
-              <span>Gann Square</span>
-            </button>
+              <button
+                id="workbench-toggle-gann-square"
+                type="button"
+                disabled={!hasGannSquare}
+                onClick={toggleGannSquare}
+                title="Toggle Gann Square (5×5 Grid, 11 Fan Rays & 10 Quarter-Arcs)"
+                className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium hover:text-slate-100 cursor-pointer disabled:cursor-not-allowed"
+              >
+                <LayoutGrid className="h-3 w-3" />
+                <span>Gann Square</span>
+              </button>
+              <button
+                id="workbench-gann-square-menu"
+                type="button"
+                disabled={!hasGannSquare}
+                onClick={() =>
+                  setOpenPopover((prev) => (prev === 'gann_square' ? null : 'gann_square'))
+                }
+                title="Configure Gann Square"
+                className={`border-l px-1 py-0.5 hover:bg-white/10 cursor-pointer disabled:cursor-not-allowed ${
+                  showGannSquare ? 'border-teal-400/35' : 'border-[#252a38]'
+                } ${openPopover === 'gann_square' ? 'bg-white/10 text-teal-100' : ''}`}
+              >
+                <ChevronDown className="h-3 w-3" />
+              </button>
+            </div>
+
+            {/* Square of 9 Split Pill */}
+            <div
+              className={`inline-flex items-center overflow-hidden rounded-md border transition-colors ${
+                !hasSq9
+                  ? 'border-[#252a38] bg-[#0f1117] text-slate-600'
+                  : showSq9
+                    ? 'border-amber-400/60 bg-amber-500/20 text-amber-200'
+                    : 'border-[#252a38] bg-[#0f1117] text-slate-400'
+              }`}
+            >
+              <button
+                id="workbench-toggle-sq9"
+                type="button"
+                disabled={!hasSq9}
+                onClick={toggleSq9}
+                title="Toggle Square of 9 (Wheel cycles & 45°/90°/180°/360° levels)"
+                className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium hover:text-slate-100 cursor-pointer disabled:cursor-not-allowed"
+              >
+                <Grid3x3 className="h-3 w-3" />
+                <span>Square of 9</span>
+              </button>
+              <button
+                id="workbench-sq9-menu"
+                type="button"
+                disabled={!hasSq9}
+                onClick={() => setOpenPopover((prev) => (prev === 'sq9' ? null : 'sq9'))}
+                title="Configure Square of 9 & Wheel"
+                className={`border-l px-1 py-0.5 hover:bg-white/10 cursor-pointer disabled:cursor-not-allowed ${
+                  showSq9 ? 'border-amber-400/35' : 'border-[#252a38]'
+                } ${openPopover === 'sq9' ? 'bg-white/10 text-amber-100' : ''}`}
+              >
+                <ChevronDown className="h-3 w-3" />
+              </button>
+            </div>
           </div>
 
           {focusRange && (
@@ -717,7 +1056,7 @@ export function ChartWorkbench({
             <div className="flex items-center gap-2.5 text-[10px] font-mono-num text-slate-400 whitespace-nowrap">
               <span>
                 <strong className="text-slate-200 uppercase">
-                  {activeVariant?.scale_mode ?? 'linear'}
+                  {effectiveUseLog ? 'log' : 'linear'}
                 </strong>
               </span>
               <span className="text-emerald-400">○ Start</span>
@@ -750,8 +1089,61 @@ export function ChartWorkbench({
           <>
             <div
               ref={mainContainerRef}
-              className={`w-full ${isPkg6 ? 'h-[62%]' : 'h-full'} min-h-[300px]`}
+              className={`w-full ${isPkg6 ? 'h-[62%]' : 'h-full'} min-h-[300px] ${
+                pickMode ? 'cursor-crosshair' : ''
+              }`}
             />
+
+            {/* Floating Interactive Pick-Mode Banner */}
+            {pickMode && (
+              <div
+                id="gann-pick-banner"
+                className="pointer-events-auto absolute left-1/2 top-3 z-40 flex -translate-x-1/2 items-center gap-3 rounded-full border border-amber-400/50 bg-[#0f1117]/95 px-3.5 py-1.5 text-[11px] text-amber-200 shadow-lg backdrop-blur"
+              >
+                <span>
+                  {pickMode === 'gann_square'
+                    ? 'Click any candle low to anchor Gann Square · Esc cancels'
+                    : 'Click any candle high/low to anchor Square of 9 · Esc cancels'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setPickMode(null)}
+                  className="rounded px-1.5 py-0.5 text-[10px] text-slate-400 hover:bg-[#1e2433] hover:text-white cursor-pointer"
+                >
+                  Cancel
+                </button>
+              </div>
+            )}
+
+            {/* Floating Square of 9 & Gann Square Configuration Popovers */}
+            {openPopover === 'sq9' && (
+              <SquareOf9Popover
+                enabled={showSq9}
+                onToggleEnabled={toggleSq9}
+                settings={sq9Settings}
+                onChange={updateSq9Settings}
+                data={sq9Data}
+                isPicking={pickMode === 'sq9'}
+                onStartPick={() => setPickMode((prev) => (prev === 'sq9' ? null : 'sq9'))}
+                onClose={() => setOpenPopover(null)}
+              />
+            )}
+            {openPopover === 'gann_square' && (
+              <GannSquarePopover
+                enabled={showGannSquare}
+                onToggleEnabled={toggleGannSquare}
+                settings={gannSquareSettings}
+                onChange={updateGannSquareSettings}
+                data={gannSquareData}
+                isPicking={pickMode === 'gann_square'}
+                onStartPick={() =>
+                  setPickMode((prev) => (prev === 'gann_square' ? null : 'gann_square'))
+                }
+                onFitSquare={handleFitSquare}
+                onClose={() => setOpenPopover(null)}
+              />
+            )}
+
             {isPkg6 && (
               <div className="flex h-[38%] min-h-[165px] flex-col border-t border-[#252a38]">
                 <div className="flex items-center justify-between bg-[#12151e] px-3 py-1 text-[10px] font-mono-num text-slate-400">
