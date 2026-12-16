@@ -1,22 +1,35 @@
 name: Benchmark 20Y Broad-Market Collector
 
 on:
-  schedule:
-    # Run hourly at :15 UTC across 00:15-21:15 (avoids daily_eod_sync at 22:30 & 23:35 UTC)
-    - cron: '15 0-21 * * *'
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      initial_wait_minutes:
+        description: 'Minutes to wait before Batch 2 starts (avoids recent EOD sync Tiingo quota)'
+        required: false
+        default: '65'
+        type: string
+      sleep_between_batches_minutes:
+        description: 'Minutes to sleep between 45-ticker batches (Tiingo 50 req/hr reset)'
+        required: false
+        default: '65'
+        type: string
+      batch_size:
+        description: 'Max HTTP requests per hourly batch'
+        required: false
+        default: '45'
+        type: string
 
 permissions:
   contents: read
-  actions: write
 
 concurrency:
   group: benchmark-20y-fetch
   cancel-in-progress: false
 
 jobs:
-  collect-batch:
+  collect-all:
     runs-on: ubuntu-latest
+    timeout-minutes: 350
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -39,26 +52,97 @@ jobs:
       - name: Install backend dependencies
         run: pip install -r backend/requirements.txt
 
-      - name: Fetch next 45 unseen 20Y tickers
-        id: fetch
+      - name: Collect all 135 remaining unseen 20Y tickers
+        id: collect
         env:
           TIINGO_API_KEY: ${{ secrets.TIINGO_API_KEY }}
+          INITIAL_WAIT_MIN: ${{ inputs.initial_wait_minutes || '65' }}
+          SLEEP_MIN: ${{ inputs.sleep_between_batches_minutes || '65' }}
+          BATCH_SIZE: ${{ inputs.batch_size || '45' }}
         run: |
-          python backend/research/fetch_benchmark_20y.py --skip-first 45 --batch-size 45 --min-interval-minutes 62
           python - <<'PY'
           import json
           import os
+          import subprocess
+          import sys
+          import time
+          from datetime import UTC, datetime
           from pathlib import Path
 
-          st = json.loads(Path("backend/.cache/benchmark20y/_fetch_status.json").read_text(encoding="utf-8"))
+          cache_dir = Path("backend/.cache/benchmark20y")
+          status_path = cache_dir / "_fetch_status.json"
+          init_wait = float(os.environ.get("INITIAL_WAIT_MIN", "65"))
+          sleep_min = float(os.environ.get("SLEEP_MIN", "65"))
+          batch_size = int(os.environ.get("BATCH_SIZE", "45"))
+          start_mono = time.monotonic()
+          max_runtime_sec = 320 * 60
+
+          def read_counts() -> tuple[int, int]:
+              if status_path.exists():
+                  try:
+                      st = json.loads(status_path.read_text(encoding="utf-8"))
+                      return int(st.get("cached_ok", 0)), int(st.get("remaining", 135))
+                  except (OSError, ValueError):
+                      pass
+              n_json = len([p for p in cache_dir.glob("*.json") if not p.name.startswith("_")]) if cache_dir.exists() else 0
+              return n_json, max(0, 135 - n_json)
+
+          def sleep_with_heartbeat(minutes: float, label: str) -> None:
+              rem_sec = max(0.0, minutes * 60.0)
+              print(f"[{datetime.now(UTC):%Y-%m-%d %H:%M:%SZ}] Sleeping {minutes:.1f}m ({label})...", flush=True)
+              while rem_sec > 0:
+                  chunk = min(300.0, rem_sec)
+                  time.sleep(chunk)
+                  rem_sec -= chunk
+                  if rem_sec > 0:
+                      print(f"  [{datetime.now(UTC):%H:%M:%SZ}] {rem_sec / 60.0:.1f}m remaining before {label}...", flush=True)
+
+          cached_ok, remaining = read_counts()
+          print(f"[{datetime.now(UTC):%Y-%m-%d %H:%M:%SZ}] Starting multi-batch collector: cached_ok={cached_ok}, remaining={remaining}", flush=True)
+
+          if remaining > 0 and init_wait > 0:
+              sleep_with_heartbeat(init_wait, "initial Tiingo quota window")
+
+          for attempt in range(1, 7):
+              cached_ok, remaining = read_counts()
+              if remaining <= 0:
+                  print("ALL 135/135 REMAINING TICKERS COLLECTED!", flush=True)
+                  break
+
+              print(f"\n=== Batch attempt {attempt}/6 @ {datetime.now(UTC):%Y-%m-%d %H:%M:%SZ} (remaining={remaining}) ===", flush=True)
+              proc = subprocess.run(
+                  [sys.executable, "backend/research/fetch_benchmark_20y.py", "--skip-first", "45", "--batch-size", str(batch_size)],
+                  check=False,
+              )
+              if proc.returncode == 3:
+                  print("ERROR: Tiingo rejected API key (exit 3). Aborting.", file=sys.stderr, flush=True)
+                  sys.exit(3)
+              if proc.returncode == 4:
+                  print("WARNING: Hit Tiingo HTTP 429 rate limit during batch; will sleep full cooldown and retry.", flush=True)
+              elif proc.returncode != 0:
+                  print(f"WARNING: fetch_benchmark_20y exited with code {proc.returncode}; continuing safely.", flush=True)
+
+              cached_ok, remaining = read_counts()
+              print(f"[{datetime.now(UTC):%Y-%m-%d %H:%M:%SZ}] Progress: cached_ok={cached_ok}/135, remaining={remaining}", flush=True)
+              if remaining <= 0:
+                  print("ALL 135/135 REMAINING TICKERS COLLECTED!", flush=True)
+                  break
+
+              elapsed = time.monotonic() - start_mono
+              if elapsed + sleep_min * 60.0 + 300.0 > max_runtime_sec:
+                  print("Approaching safe job budget — saving progress for artifact & cache.", flush=True)
+                  break
+
+              sleep_with_heartbeat(sleep_min, "Tiingo hourly quota reset")
+
+          cached_ok, remaining = read_counts()
           with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as out:
-              out.write(f"fetched={st.get('last_fetched_count', 0)}\n")
-              out.write(f"cached_ok={st.get('cached_ok', 0)}\n")
-              out.write(f"remaining={st.get('remaining', 135)}\n")
+              out.write(f"cached_ok={cached_ok}\n")
+              out.write(f"remaining={remaining}\n")
           PY
 
       - name: Pack fetched JSON batch tarball
-        if: steps.fetch.outputs.fetched != '0'
+        if: steps.collect.outputs.cached_ok != '0'
         run: |
           python - <<'PY'
           import tarfile
@@ -73,15 +157,9 @@ jobs:
           PY
 
       - name: Upload 20Y benchmark batch artifact
-        if: steps.fetch.outputs.fetched != '0'
+        if: steps.collect.outputs.cached_ok != '0'
         uses: actions/upload-artifact@v4
         with:
           name: benchmark20y-batches-2-to-4-${{ github.run_number }}
           path: benchmark20y_batches_2_to_4.tar.gz
           retention-days: 14
-
-      - name: Auto-disable workflow once 135/135 fetched
-        if: steps.fetch.outputs.remaining == '0'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh workflow disable benchmark_20y_fetch.yml || true
