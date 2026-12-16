@@ -360,6 +360,7 @@ export interface GannSquareComputedData {
   presetRates: number[];
   topPrice: number;
   useScreenBox: boolean;
+  isCurvedOnAxis: boolean;
   boxVToPrice: (v: number) => number;
   grid: GannGridLevel[];
   angles: GannFanAngleSpec[];
@@ -378,11 +379,11 @@ const CLEAN_RATES = [
 const GRID_FRACTIONS = [0.2, 0.4, 0.6, 0.8];
 const GRID_COLORS = ['#FB8C00', '#26C6DA', '#4CAF50', '#1E9E8A'];
 const ARC_BANDS = [
-  { band: 0.2, r2: 0.2828, color: '#FB8C00' },
-  { band: 0.4, r2: Math.SQRT1_2 * 0.6324555, color: '#26C6DA' }, // sqrt(0.2) ~= 0.4472
-  { band: 0.6, r2: Math.sqrt(0.4), color: '#4CAF50' }, // sqrt(0.4) ~= 0.6325
-  { band: 0.8, r2: Math.sqrt(0.6), color: '#1E9E8A' }, // sqrt(0.6) ~= 0.7746
-  { band: 1.0, r2: Math.sqrt(0.8), color: '#2962FF' }, // sqrt(0.8) ~= 0.8944
+  { band: 0.2, r2: Math.hypot(0.2, 0.2), color: '#FB8C00' }, // ~0.2828
+  { band: 0.4, r2: Math.hypot(0.4, 0.2), color: '#26C6DA' }, // ~0.4472
+  { band: 0.6, r2: Math.hypot(0.6, 0.2), color: '#4CAF50' }, // ~0.6325
+  { band: 0.8, r2: Math.hypot(0.8, 0.2), color: '#1E9E8A' }, // ~0.8246
+  { band: 1.0, r2: Math.hypot(1.0, 0.2), color: '#2962FF' }, // ~1.0198
 ];
 
 const FAN_ANGLE_DEFINITIONS: Array<{
@@ -427,22 +428,23 @@ function computeAutoRate(
   // Linear auto-fit: find slope from anchor where 1x1 line gets the most price touches
   // while keeping box top high enough to cover major swing highs.
   const minRate = Math.max(0.0005, (maxHigh * 0.72 - anchor.price) / widthBars);
+  const maxRate = Math.max(minRate * 4, (maxHigh * 3.0 - anchor.price) / widthBars);
   const candidateSet = new Set<number>();
   const barsFromAnchor = Math.max(1, candles.length - 1 - anchor.idx);
   for (let i = anchor.idx + 2; i < candles.length; i++) {
     const dt = i - anchor.idx;
     const sLow = (candles[i].low - anchor.price) / dt;
     const sHigh = (candles[i].high - anchor.price) / dt;
-    if (sLow >= minRate) candidateSet.add(Number(sLow.toPrecision(4)));
-    if (sHigh >= minRate) candidateSet.add(Number(sHigh.toPrecision(4)));
+    if (sLow >= minRate && sLow <= maxRate) candidateSet.add(Number(sLow.toPrecision(4)));
+    if (sHigh >= minRate && sHigh <= maxRate) candidateSet.add(Number(sHigh.toPrecision(4)));
   }
   const rangeRate = Math.max(minRate, (maxHigh * 1.08 - anchor.price) / Math.max(barsFromAnchor, 10));
   for (const mult of [0.5, 0.75, 1.0, 1.25, 1.5]) {
     const r = rangeRate * mult;
-    if (r >= minRate) candidateSet.add(Number(r.toPrecision(4)));
+    if (r >= minRate && r <= maxRate) candidateSet.add(Number(r.toPrecision(4)));
   }
 
-  let bestRate = Math.max(minRate, rangeRate);
+  let bestRate = Math.min(maxRate, Math.max(minRate, rangeRate));
   let bestTouches = -1;
   for (const slope of candidateSet) {
     let touches = 0;
@@ -522,8 +524,9 @@ export function computeGannSquare(
 
   const topPrice = anchor.price + widthBars * pricePerBar;
   const useScreenBox =
-    settings.angleProjection === 'screen_box' ||
-    (settings.angleProjection === 'auto' && chartUseLog);
+    chartUseLog &&
+    (settings.angleProjection === 'auto' || settings.angleProjection === 'screen_box');
+  const isCurvedOnAxis = chartUseLog && !useScreenBox;
 
   const boxVToPrice = (v: number): number => {
     const safeV = Math.max(0, Math.min(12, v));
@@ -563,7 +566,7 @@ export function computeGannSquare(
     });
     arcs.push({
       bandFraction: band.band,
-      radius: band.band === 0.4 ? Math.sqrt(0.2) : band.r2,
+      radius: band.r2,
       isSecondLine: true,
       color: band.color,
     });
@@ -587,6 +590,7 @@ export function computeGannSquare(
     presetRates: uniquePresets,
     topPrice,
     useScreenBox,
+    isCurvedOnAxis,
     boxVToPrice,
     grid,
     angles,

@@ -121,16 +121,26 @@ class GannLabRenderer implements IPrimitivePaneRenderer {
       const vRatio = scope.verticalPixelRatio;
 
       const candleCount = candleTimes.length;
+      const refIdx = Math.max(1, candleCount - 1);
+      const refX0 = candleCount > 0 ? this.logicalToCoord(0) : null;
+      const refXN = candleCount > 0 ? this.logicalToCoord(refIdx) : null;
+      const barSpacingCss =
+        refX0 !== null &&
+        refXN !== null &&
+        Number.isFinite(refX0) &&
+        Number.isFinite(refXN) &&
+        Math.abs(refXN - refX0) > 1e-6
+          ? (refXN - refX0) / refIdx
+          : null;
+
       const toX = (barIdx: number): number | null => {
-        const direct = this.logicalToCoord(barIdx);
-        if (direct !== null && Number.isFinite(direct)) return direct * hRatio;
-        if (candleCount >= 2) {
-          const x0 = this.logicalToCoord(0);
-          const xN = this.logicalToCoord(candleCount - 1);
-          if (x0 !== null && xN !== null) {
-            const spacing = (xN - x0) / (candleCount - 1);
-            return (x0 + barIdx * spacing) * hRatio;
-          }
+        if (!Number.isFinite(barIdx)) return null;
+        if (refX0 !== null && barSpacingCss !== null) {
+          return (refX0 + barIdx * barSpacingCss) * hRatio;
+        }
+        if (Number.isInteger(barIdx)) {
+          const direct = this.logicalToCoord(barIdx);
+          if (direct !== null && Number.isFinite(direct)) return direct * hRatio;
         }
         return null;
       };
@@ -208,7 +218,7 @@ class GannLabRenderer implements IPrimitivePaneRenderer {
 
           // 10 Paired Quarter-Arcs (2 per 20% band, first & second line)
           if (gannSquareSettings.showArcs) {
-            const arcSteps = 64;
+            const arcSteps = 96;
             for (const arc of gsq.arcs) {
               ctx.save();
               ctx.strokeStyle = arc.color;
@@ -237,7 +247,7 @@ class GannLabRenderer implements IPrimitivePaneRenderer {
 
           // 11 Fan Rays (8x1..1x8 with bold 1x1)
           if (gannSquareSettings.showFanLines) {
-            const raySteps = gsq.useScreenBox ? 1 : 48;
+            const raySteps = gsq.isCurvedOnAxis ? 48 : 1;
             for (const ang of gsq.angles) {
               const uEnd = Math.min(1, 1 / ang.mult);
               ctx.save();
