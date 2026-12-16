@@ -1,0 +1,105 @@
+{
+  "description": "Stratified 180-ticker unseen broad-market 20-year (2006-2026) backtest universe across 10 market buckets (zero overlap with watchlist.json).",
+  "target_count": 180,
+  "start_date": "2006-01-01",
+  "buckets": [
+    {
+      "id": "etfs",
+      "name": "Macro & Sector ETFs",
+      "tickers": [
+        "XLF", "XLK", "XLE", "XLV", "XLI", "XLP", "XLY", "XLU", "XLB", "IYR",
+        "GLD", "SLV", "USO", "TLT", "IEF", "HYG", "EFA", "EEM", "EWJ", "MDY"
+      ]
+    },
+    {
+      "id": "financials",
+      "name": "Financials",
+      "tickers": [
+        "JPM", "BAC", "WFC", "GS", "MS", "BLK", "SCHW", "AXP", "USB", "PNC",
+        "CB", "MMC", "PGR", "TRV", "ICE", "CME", "SPGI", "BRK-B"
+      ]
+    },
+    {
+      "id": "healthcare",
+      "name": "Healthcare & Pharma",
+      "tickers": [
+        "UNH", "JNJ", "LLY", "MRK", "ABT", "TMO", "DHR", "AMGN", "ISRG", "SYK",
+        "BSX", "MDT", "CI", "ELV", "REGN", "VRTX", "ZTS", "IDXX"
+      ]
+    },
+    {
+      "id": "energy",
+      "name": "Energy",
+      "tickers": [
+        "XOM", "CVX", "COP", "SLB", "EOG", "OXY", "HAL", "BKR",
+        "VLO", "MPC", "PSX", "DVN", "FANG", "WMB", "OKE", "EQT"
+      ]
+    },
+    {
+      "id": "industrials",
+      "name": "Industrials & Defense",
+      "tickers": [
+        "CAT", "DE", "HON", "UNP", "CSX", "NSC", "UPS", "FDX", "LMT", "RTX",
+        "NOC", "GD", "GE", "ETN", "EMR", "PH", "ITW", "WM"
+      ]
+    },
+    {
+      "id": "staples",
+      "name": "Consumer Staples",
+      "tickers": [
+        "WMT", "COST", "PG", "KO", "PEP", "PM", "MO",
+        "CL", "GIS", "KMB", "SYY", "KR", "HSY", "STZ"
+      ]
+    },
+    {
+      "id": "discretionary",
+      "name": "Consumer Discretionary & Retail",
+      "tickers": [
+        "HD", "LOW", "MCD", "SBUX", "TJX", "ROST", "ORLY", "AZO",
+        "BKNG", "MAR", "CMG", "YUM", "DRI", "LEN", "DHI", "TSCO"
+      ]
+    },
+    {
+      "id": "utilities-reits-materials",
+      "name": "Utilities, REITs & Materials",
+      "tickers": [
+        "NEE", "DUK", "SO", "D", "AEP", "EXC", "PLD", "AMT",
+        "SPG", "O", "PSA", "LIN", "APD", "SHW", "FCX", "NEM"
+      ]
+    },
+    {
+      "id": "non-watchlist-compounders",
+      "name": "Non-Watchlist Tech & Mid-Cap Compounders",
+      "tickers": [
+        "ORCL", "CRM", "ADBE", "TXN", "QCOM", "KLAC", "LRCX", "ADI",
+        "AMAT", "SNPS", "INTU", "FICO", "URI", "ODFL", "DECK", "LULU"
+      ]
+    },
+    {
+      "id": "fallen-angels",
+      "name": "Fallen Angels & Lost-Decade Laggards",
+      "tickers": [
+        "CSCO", "IBM", "BA", "DIS", "PFE", "F", "GM", "C", "AIG", "T",
+        "VZ", "NKE", "CVS", "BIIB", "GILD", "MMM", "PYPL", "APA", "M", "KHC",
+        "PLUG", "BMY", "HPQ", "WBD", "LUV", "AAL", "CCL", "CLF"
+      ]
+    }
+  ],
+  "backup_tickers": [
+    {"ticker": "AFL", "bucket": "Financials"},
+    {"ticker": "MET", "bucket": "Financials"},
+    {"ticker": "AON", "bucket": "Financials"},
+    {"ticker": "BDX", "bucket": "Healthcare & Pharma"},
+    {"ticker": "HUM", "bucket": "Healthcare & Pharma"},
+    {"ticker": "KMI", "bucket": "Energy"},
+    {"ticker": "CMI", "bucket": "Industrials & Defense"},
+    {"ticker": "ROK", "bucket": "Industrials & Defense"},
+    {"ticker": "MKC", "bucket": "Consumer Staples"},
+    {"ticker": "TGT", "bucket": "Consumer Discretionary & Retail"},
+    {"ticker": "BBY", "bucket": "Consumer Discretionary & Retail"},
+    {"ticker": "WELL", "bucket": "Utilities, REITs & Materials"},
+    {"ticker": "NUE", "bucket": "Utilities, REITs & Materials"},
+    {"ticker": "WYNN", "bucket": "Fallen Angels & Lost-Decade Laggards"},
+    {"ticker": "DAL", "bucket": "Fallen Angels & Lost-Decade Laggards"}
+  ]
+}
