@@ -114,6 +114,7 @@ def _analyze_single_ticker(args: tuple[str, pd.DataFrame, dict[str, pd.DataFrame
             timeframe=tf,
             ma_hierarchy=ma_hierarchy,
             weekly_df=weekly_df if tf == "daily" else None,
+            spy_df=spy_by_tf["daily"],
         ).model_dump()
         pkg1 = _trim_pkg_payload(pkg1, min_time)
 

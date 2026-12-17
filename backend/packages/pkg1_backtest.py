@@ -10,6 +10,7 @@ enforcing Echo Analysis close-based invalidation, and tracking both:
 from __future__ import annotations
 
 import bisect
+import math
 from collections.abc import Callable
 from typing import Any
 
@@ -58,6 +59,7 @@ def run_walk_forward_backtest(
     allow_diagonal_overlap: bool,
     evaluate_fn: Callable[..., dict[str, Any]],
     htf_timeline: dict[str, Any] | None = None,
+    spy_timeline: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Run a strict point-in-time walk-forward backtest of Package 1 on historical OHLCV bars."""
     n = len(df)
@@ -69,7 +71,11 @@ def run_walk_forward_backtest(
     max_lookback_bars = 240 if is_weekly else 520  # Cover full visible chart window (~2Y daily / ~4.5Y weekly)
     zig_window = 180 if is_weekly else 360  # Trailing window sufficient for local wave count at bar t
     long_horizon = 26 if is_weekly else 60
+    eff_horizon = 2 * long_horizon  # 52w / 120d window for Chandelier ATR runner trail
     warn_horizon = 10 if is_weekly else 20
+
+    atr_trail_mult = 3.0 if is_weekly else 2.5
+    ignore_fib_target_on_runner = True if is_weekly else False
 
     if n < warmup + min_forward + 5:
         return _empty_backtest(timeframe, sensitivity)
@@ -98,6 +104,7 @@ def run_walk_forward_backtest(
     ema50_s = compute_ema(df["close"], 50)
     ema200_s = compute_ema(df["close"], 200)
     atr_s = compute_atr(df, 14)
+    atr_arr = atr_s.to_numpy(dtype=float)
 
     signals: list[dict[str, Any]] = []
     markers: list[dict[str, Any]] = []
@@ -109,6 +116,10 @@ def run_walk_forward_backtest(
     htf_dates: list[str] = list(htf_timeline.get("dates", [])) if htf_timeline else []
     htf_above_50: list[bool] = list(htf_timeline.get("above_50wma", [])) if htf_timeline else []
     htf_bearish: list[bool] = list(htf_timeline.get("weekly_bearish", [])) if htf_timeline else []
+
+    spy_d_dates: list[str] = list(spy_timeline.get("d_dates", [])) if spy_timeline else []
+    spy_d_above200: list[bool] = list(spy_timeline.get("d_above_200", [])) if spy_timeline else []
+    spy_d_50_gt_200: list[bool] = list(spy_timeline.get("d_50_gt_200", [])) if spy_timeline else []
 
     for t in range(start_bar, end_bar, step):
         # Skip checkpoint if both long & warning cooldowns are still active
@@ -144,18 +155,26 @@ def run_walk_forward_backtest(
             else:
                 htf_state = {"above_50wma": False, "weekly_bearish": False}
 
-        snap = evaluate_fn(
-            df=hist_df,
-            timeframe=timeframe,
-            sensitivity=sensitivity,
-            allow_diagonal_overlap=allow_diagonal_overlap,
-            ma_hierarchy=ma_h,
-            mtf_bullish_div=False,
-            include_history=False,
-            include_backtest=False,
-            precomp=precomp,
-            htf_state=htf_state,
-        )
+        eval_kwargs: dict[str, Any] = {
+            "df": hist_df,
+            "timeframe": timeframe,
+            "sensitivity": sensitivity,
+            "allow_diagonal_overlap": allow_diagonal_overlap,
+            "ma_hierarchy": ma_h,
+            "mtf_bullish_div": False,
+            "include_history": False,
+            "include_backtest": False,
+            "precomp": precomp,
+            "htf_state": htf_state,
+        }
+        if spy_timeline is not None and spy_d_dates:
+            sp = bisect.bisect_right(spy_d_dates, dates[t]) - 1
+            eval_kwargs["spy_state"] = {
+                "above_200d": bool(spy_d_above200[sp]) if sp >= 0 else True,
+                "sma50_gt_200d": bool(spy_d_50_gt_200[sp]) if sp >= 0 else True,
+            }
+
+        snap = evaluate_fn(**eval_kwargs)
 
         badge = str(snap.get("badge", ""))
         status = str(snap.get("status", "neutral"))
@@ -193,10 +212,13 @@ def run_walk_forward_backtest(
 
             if entry_valid and entry_price > inv_price * 1.02 and tgt_price > entry_price * 1.05:
                 risk = entry_price - inv_price
-                # Cap extreme multi-year log target at +3R while taking 33% @ +1.5R + close-BE trail
-                effective_target = min(tgt_price, entry_price + 3.0 * risk)
-                t1_price = min(effective_target, entry_price + 1.5 * risk)
-                max_exit_idx = min(n - 1, entry_idx + long_horizon)
+                effective_target = tgt_price
+                t1_price = (
+                    (entry_price + 1.5 * risk)
+                    if ignore_fib_target_on_runner
+                    else min(effective_target, entry_price + 1.5 * risk)
+                )
+                max_exit_idx = min(n - 1, entry_idx + eff_horizon)
 
                 scaled = False
                 rem = 1.0
@@ -205,6 +227,7 @@ def run_walk_forward_backtest(
                 exit_idx = max_exit_idx
                 outcome = "Horizon Exit"
                 peak_high = entry_price
+                trail_peak = entry_price  # Strictly causal peak updated AFTER stop checks on bar j
                 trough_low = entry_price
 
                 for j in range(entry_idx, max_exit_idx + 1):
@@ -214,12 +237,17 @@ def run_walk_forward_backtest(
                         trough_low = float(lows[j])
 
                     if scaled:
-                        if closes[j] < entry_price:
+                        prev_atr = float(atr_arr[j - 1]) if (j > 0 and not np.isnan(atr_arr[j - 1])) else math.nan
+                        if not math.isnan(prev_atr):
+                            trail_stop = max(entry_price, trail_peak - atr_trail_mult * prev_atr)
+                        else:
+                            trail_stop = entry_price
+                        if closes[j] < trail_stop:
                             c_j = float(closes[j])
                             realized_ret += rem * (c_j / entry_price - 1.0) * 100.0
                             realized_r += rem * ((c_j - entry_price) / max(risk, 1e-9))
                             exit_idx = j
-                            outcome = "Breakeven Stop"
+                            outcome = "Runner Trail Stop" if trail_stop > entry_price * 1.0001 else "Breakeven Stop"
                             rem = 0.0
                             break
                     else:
@@ -233,11 +261,15 @@ def run_walk_forward_backtest(
                             break
 
                     if (not scaled) and highs[j] >= t1_price:
-                        if highs[j] >= effective_target and t1_price >= effective_target * 0.999:
+                        if (
+                            (not ignore_fib_target_on_runner)
+                            and highs[j] >= effective_target
+                            and t1_price >= effective_target * 0.999
+                        ):
                             realized_ret = (effective_target / entry_price - 1.0) * 100.0
                             realized_r = (effective_target - entry_price) / max(risk, 1e-9)
                             exit_idx = j
-                            outcome = "Target Hit" if effective_target >= tgt_price * 0.99 else "Target Hit (+3R)"
+                            outcome = "Target Hit"
                             rem = 0.0
                             break
                         realized_ret += 0.33 * (t1_price / entry_price - 1.0) * 100.0
@@ -245,13 +277,16 @@ def run_walk_forward_backtest(
                         rem = 0.67
                         scaled = True
 
-                    if highs[j] >= effective_target:
+                    if (not ignore_fib_target_on_runner) and highs[j] >= effective_target:
                         realized_ret += rem * (effective_target / entry_price - 1.0) * 100.0
                         realized_r += rem * ((effective_target - entry_price) / max(risk, 1e-9))
                         exit_idx = j
-                        outcome = "Target Hit" if effective_target >= tgt_price * 0.99 else "Target Hit (+3R)"
+                        outcome = "Target Hit"
                         rem = 0.0
                         break
+
+                    if highs[j] > trail_peak:
+                        trail_peak = float(highs[j])
 
                 if rem > 0.0:
                     c_end = float(closes[max_exit_idx])
@@ -375,11 +410,11 @@ def run_walk_forward_backtest(
     avg_drop_avoided = round(float(np.mean([s["mfe_pct"] for s in warns])), 1) if warns else None
 
     methodology = (
-        "Zero-lookahead walk-forward (weekly bars, EWO W4 + W3 POR): "
-        "next-bar open entry, 33% @ +1.5R partial + close-BE trail."
+        "Zero-lookahead walk-forward (Weekly v1.1 — EWO W4 + W3 POR): "
+        "next-bar open entry, 33% @ +1.5R partial + 3.0x ATR(14) Chandelier uncapped runner."
         if is_weekly
-        else "Zero-lookahead walk-forward (5-day steps, 1-bar buy-stop): "
-        "entry > signal high, 33% @ +1.5R partial + close-BE trail."
+        else "Zero-lookahead walk-forward (Daily v1.1 — SPY>=200D + 1-bar buy-stop): "
+        "entry > signal high, 33% @ +1.5R partial + 2.5x ATR(14) Chandelier runner to Fib target."
     )
 
     return {

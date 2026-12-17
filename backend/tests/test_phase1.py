@@ -435,10 +435,11 @@ def test_pkg1_timeframe_strategies_and_trade_plan() -> None:
     assert res_d.trade_plan is not None and res_w.trade_plan is not None
     assert "Daily" in res_d.trade_plan["strategy_profile"]
     assert "Weekly" in res_w.trade_plan["strategy_profile"]
+    assert "v1.1" in res_d.trade_plan["strategy_profile"] and "v1.1" in res_w.trade_plan["strategy_profile"]
     assert res_d.trade_plan["strategy_profile"] != res_w.trade_plan["strategy_profile"]
     for tp in (res_d.trade_plan, res_w.trade_plan):
-        assert "33%" in tp["exit_rule"] and "1.5R" in tp["exit_rule"]
-        assert len(tp["active_gates"]) == 3
+        assert "33%" in tp["exit_rule"] and "1.5R" in tp["exit_rule"] and "ATR" in tp["exit_rule"]
+        assert len(tp["active_gates"]) == 4
         assert tp["primary_scenario"] and tp["alternate_scenario"]
 
     # Daily constructive W2 reversal above 50/200 SMA remains bullish regardless of Weekly HTF,
@@ -482,7 +483,28 @@ def test_pkg1_timeframe_strategies_and_trade_plan() -> None:
     assert gate_good["passed"] is True
     assert gate_caution["passed"] is False
 
-    # Weekly W3 Breakout (POR): valid W2 hold followed by fresh close > W1 high on >= 1.2x volume
+    # Daily v1.1 SPY < 200 DMA suppresses Daily bullish pullback cleanly to Regime Caution (SPY<200)
+    spy_bear = {"above_200d": False, "sma50_gt_200d": False, "spy_close": 480.0, "spy_sma50": 495.0, "spy_sma200": 510.0}
+    daily_spy_blocked = _evaluate_variant(
+        df=df_w2_rev,
+        timeframe="daily",
+        sensitivity="medium",
+        allow_diagonal_overlap=False,
+        ma_hierarchy=ma_rev,
+        mtf_bullish_div=False,
+        include_history=True,
+        include_backtest=False,
+        htf_state={"above_50wma": True, "weekly_bearish": False},
+        spy_state=spy_bear,
+    )
+    assert daily_spy_blocked["status"] == "neutral"
+    assert daily_spy_blocked["badge"] == "Regime Caution (SPY<200)"
+    assert daily_spy_blocked["trade_plan"]["action"] == "WAIT_CONFIRMATION"
+    spy_gate_d = next(g for g in daily_spy_blocked["trade_plan"]["active_gates"] if "SPY Market Regime" in g["label"])
+    assert spy_gate_d["passed"] is False
+
+    # Weekly W3 Breakout (POR): valid W2 hold followed by fresh close > W1 high on >= 1.2x volume;
+    # Weekly remains bullish even when SPY 50 <= 200 DMA (advisory-only SPY gate)
     df_w3_por = _df_from_waypoints([
         (0, 20.0), (15, 36.0), (27, 25.0), (34, 34.5), (35, 37.8),
     ])
@@ -495,11 +517,14 @@ def test_pkg1_timeframe_strategies_and_trade_plan() -> None:
         allow_diagonal_overlap=False,
         ma_hierarchy=ma_por,
         mtf_bullish_div=False,
-        include_history=False,
+        include_history=True,
         include_backtest=False,
+        spy_state=spy_bear,
     )
     assert por_res["status"] == "bullish"
     assert por_res["badge"] == "W3 Breakout"
+    spy_gate_w = next(g for g in por_res["trade_plan"]["active_gates"] if "SPY Macro Regime" in g["label"])
+    assert spy_gate_w["passed"] is False
 
     # Weekly W4 EWO gate: monotonically decelerating W3 (< W1 EWO) downgrades Weekly W4 bounce to W4 Weak EWO
     df_w4_weak = _df_from_waypoints([
@@ -525,21 +550,29 @@ def test_pkg1_timeframe_strategies_and_trade_plan() -> None:
     assert w4_res["status"] == "neutral"
     assert w4_res["badge"] == "W4 Weak EWO"
 
-    # Synthetic backtest test verifying Daily 1-bar buy-stop cancel + 33% @ 1.5R + close-BE outcome
+    # Synthetic backtest tests for v1.1:
+    # 1. Daily 1-bar buy-stop + causal 2.5x ATR Chandelier runner trail (zero bar-j lookahead) + spy_timeline gate
     dates = pd.bdate_range("2025-01-02", periods=170)
     closes = np.full(170, 100.0)
     opens = np.full(170, 100.0)
-    highs = np.full(170, 101.0)
-    lows = np.full(170, 99.0)
-    # Bar 140 fires bullish signal (high=101, inv=90, tgt=140). Bar 141 breaks high (102) -> fills @ 102
-    # Risk = 102 - 90 = 12, +1.5R = 120. Bar 143 hits 122 (+1.5R partial), then Bar 146 closes 98 (< 102 BE)
+    highs = np.full(170, 102.0)
+    lows = np.full(170, 98.0)
+    # Bar 140 fires bullish signal (high=102, inv=90, tgt=165). Bar 141 opens 101.5 & breaks 102 -> fills @ 102.0
+    # Risk = 12, +1.5R = 120.0. Bar 143 hits +1.5R (high=122, close=119), setting prior peak = 122 after bar 143.
+    # Bar 144 spikes high=160 intrabar (NOT usable on bar 144!) and closes 115 (> ~109 stop -> MUST HOLD).
+    # Bar 145 uses updated prior peak 160 -> stop ~140 -> closes 130 -> exits on bar 145 with "Runner Trail Stop".
+    highs[140] = 102.0
     opens[141] = 101.5
-    highs[141] = 103.0
+    highs[141] = 103.5
+    lows[141] = 100.0
     closes[141] = 102.5
     highs[143] = 122.0
     closes[143] = 119.0
-    closes[146] = 98.0
-    lows[146] = 97.5
+    highs[144] = 160.0
+    lows[144] = 114.0
+    closes[144] = 115.0
+    highs[145] = 132.0
+    closes[145] = 130.0
     df_bt = pd.DataFrame(
         {"open": opens, "high": highs, "low": lows, "close": closes, "volume": np.full(170, 1_000_000.0)},
         index=dates,
@@ -547,17 +580,61 @@ def test_pkg1_timeframe_strategies_and_trade_plan() -> None:
 
     def _mock_eval(**kwargs):
         cur_t = len(kwargs["df"])
-        if cur_t == 141:
-            return {"status": "bullish", "badge": "W2 Reversing", "levels": {"invalidation": 90.0, "target_zone": [150.0]}}
-        return {"status": "neutral", "badge": "Trend Digesting", "levels": {"invalidation": 90.0, "target_zone": [150.0]}}
+        spy_st = kwargs.get("spy_state") or {"above_200d": True}
+        if cur_t == 141 and spy_st.get("above_200d", True):
+            return {"status": "bullish", "badge": "W2 Reversing", "levels": {"invalidation": 90.0, "target_zone": [165.0]}}
+        return {"status": "neutral", "badge": "Trend Digesting", "levels": {"invalidation": 90.0, "target_zone": [165.0]}}
 
-    bt = run_walk_forward_backtest(df_bt, "daily", "medium", False, _mock_eval)
+    bt = run_walk_forward_backtest(
+        df_bt, "daily", "medium", False, _mock_eval,
+        spy_timeline={"d_dates": [dates[0].strftime("%Y-%m-%d")], "d_above_200": [True], "d_50_gt_200": [True]},
+    )
     assert bt["summary"]["long_trades"] == 1
     sig = bt["signals"][0]
-    assert sig["entry_price"] == 101.5
-    assert sig["outcome"] == "Breakeven Stop"
-    assert sig["return_pct"] > 0.0
+    assert sig["entry_price"] == 102.0
+    assert sig["outcome"] == "Runner Trail Stop"
+    assert sig["exit_date"] == dates[145].strftime("%Y-%m-%d")
+    assert sig["return_pct"] > 20.0
     assert bt["methodology"].startswith("Zero-lookahead")
+
+    # Point-in-time SPY < 200 DMA suppresses signal on bar 140 in backtest
+    bt_blocked = run_walk_forward_backtest(
+        df_bt, "daily", "medium", False, _mock_eval,
+        spy_timeline={"d_dates": [dates[0].strftime("%Y-%m-%d"), dates[140].strftime("%Y-%m-%d")], "d_above_200": [True, False], "d_50_gt_200": [True, False]},
+    )
+    assert bt_blocked["summary"]["long_trades"] == 0
+
+    # 2. Weekly uncapped 3.0x ATR runner ignores raw Fib target after +1.5R scale and rides trend
+    w_dates = pd.date_range("2024-01-05", periods=70, freq="W-FRI")
+    w_o = np.full(70, 100.0)
+    w_h = np.full(70, 102.0)
+    w_lo = np.full(70, 98.0)
+    w_c = np.full(70, 100.0)
+    # Signal bar 45 -> entry bar 46 open 100 (inv=90, tgt=116). +1.5R = 115. Bar 48 reaches 125 (> 116 raw Fib target!)
+    # Weekly runner ignores 116 Fib target, rides to 145 on bar 50, and exits via Runner Trail Stop on bar 52.
+    w_o[48], w_h[48], w_lo[48], w_c[48] = 120.0, 125.0, 118.0, 124.0
+    w_o[49], w_h[49], w_lo[49], w_c[49] = 124.0, 135.0, 123.0, 133.0
+    w_o[50], w_h[50], w_lo[50], w_c[50] = 133.0, 145.0, 132.0, 142.0
+    w_o[51], w_h[51], w_lo[51], w_c[51] = 141.0, 143.0, 137.0, 138.0
+    w_o[52], w_h[52], w_lo[52], w_c[52] = 135.0, 136.0, 108.0, 110.0
+    df_wb = pd.DataFrame(
+        {"open": w_o, "high": w_h, "low": w_lo, "close": w_c, "volume": np.full(70, 1_000_000.0)},
+        index=w_dates,
+    )
+
+    def _mock_w_eval(**kwargs):
+        cur_t = len(kwargs["df"])
+        if cur_t == 46:
+            return {"status": "bullish", "badge": "W2 Reversing", "levels": {"invalidation": 90.0, "target_zone": [116.0]}}
+        return {"status": "neutral", "badge": "Trend Digesting", "levels": {"invalidation": 90.0, "target_zone": [116.0]}}
+
+    bt_w = run_walk_forward_backtest(df_wb, "weekly", "medium", False, _mock_w_eval)
+    assert bt_w["summary"]["long_trades"] == 1
+    sig_w = bt_w["signals"][0]
+    assert sig_w["outcome"] == "Runner Trail Stop"
+    assert sig_w["exit_date"] == w_dates[52].strftime("%Y-%m-%d")
+    assert sig_w["return_pct"] > 11.5
+
 
 
 

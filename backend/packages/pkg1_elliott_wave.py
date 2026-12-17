@@ -98,6 +98,31 @@ def _compute_live_htf_state(weekly_df: pd.DataFrame | None) -> dict[str, bool]:
     return {"above_50wma": is_above_50, "weekly_bearish": bool(is_bear)}
 
 
+def _build_spy_regime_timeline(spy_df: pd.DataFrame | None) -> dict[str, Any] | None:
+    """Compute causal Daily SPY 200 DMA & Golden Cross regime timeline for Package 1 v1.1."""
+    if spy_df is None or len(spy_df) < 15:
+        return None
+    d_dates = [idx.strftime("%Y-%m-%d") for idx in spy_df.index]
+    cl = spy_df["close"].to_numpy(dtype=float)
+    s50 = compute_sma(spy_df["close"], 50).to_numpy(dtype=float)
+    s200 = compute_sma(spy_df["close"], 200).to_numpy(dtype=float)
+    d_above_200 = [bool(np.isnan(s200[i]) or cl[i] >= s200[i]) for i in range(len(spy_df))]
+    d_50_gt_200 = [bool(np.isnan(s50[i]) or np.isnan(s200[i]) or s50[i] > s200[i]) for i in range(len(spy_df))]
+    latest = {
+        "above_200d": d_above_200[-1],
+        "sma50_gt_200d": d_50_gt_200[-1],
+        "spy_close": round(float(cl[-1]), 2),
+        "spy_sma50": round(float(s50[-1]), 2) if not np.isnan(s50[-1]) else None,
+        "spy_sma200": round(float(s200[-1]), 2) if not np.isnan(s200[-1]) else None,
+    }
+    return {
+        "d_dates": d_dates,
+        "d_above_200": d_above_200,
+        "d_50_gt_200": d_50_gt_200,
+        "latest": latest,
+    }
+
+
 # ---------------------------------------------------------------------------
 # 1.1 Charting & Fibonacci Math (Wick-to-Wick, Log vs Linear, 2-pt vs 3-pt)
 # ---------------------------------------------------------------------------
@@ -621,13 +646,22 @@ def _build_trade_plan(
     w5_confirm_ok: bool,
     vol_ratio: float,
     vol3_max_ratio: float,
+    eff_spy: dict[str, Any] | None = None,
+    atr_14: float | None = None,
 ) -> dict[str, Any]:
-    """Build timeframe-specific Actionable Trade Plan validated on the 211-ticker benchmark."""
+    """Build timeframe-specific Actionable Trade Plan aligned with Package 1 v1.1 Champions."""
     is_weekly = timeframe == "weekly"
+    spy_info = eff_spy or {
+        "above_200d": True,
+        "sma50_gt_200d": True,
+        "spy_close": None,
+        "spy_sma50": None,
+        "spy_sma200": None,
+    }
     strategy_profile = (
-        "Weekly · EWO W4 + W3 POR + 1.5R Scale"
+        "Weekly v1.1 · EWO W4 + W3 POR + 3.0× ATR Runner"
         if is_weekly
-        else "Daily · 1-Bar Buy-Stop + 1.5R Scale + Strict W5"
+        else "Daily v1.1 · SPY>=200D + 1-Bar Buy-Stop + 2.5× ATR Runner"
     )
     stop_price = round(float(levels.invalidation), 2) if levels.invalidation is not None else None
     raw_tgt = (
@@ -655,16 +689,22 @@ def _build_trade_plan(
     partial_15r_price: float | None = None
     target_price: float | None = round(raw_tgt, 2) if raw_tgt is not None else None
     reward_risk_ratio: float | None = None
-    if entry_trigger is not None and stop_price is not None and raw_tgt is not None and entry_trigger > stop_price * 1.005:
+    if entry_trigger is not None and stop_price is not None and entry_trigger > stop_price * 1.005:
         risk = entry_trigger - stop_price
-        tgt_for_rr = min(raw_tgt, entry_trigger + 3.0 * risk) if status == "bullish" else raw_tgt
-        if status == "bullish":
-            target_price = round(tgt_for_rr, 2)
-        if tgt_for_rr > entry_trigger:
-            partial_15r_price = round(min(tgt_for_rr, entry_trigger + 1.5 * risk), 2)
-            reward_risk_ratio = round((tgt_for_rr - entry_trigger) / risk, 2)
+        if is_weekly:
+            partial_15r_price = round(entry_trigger + 1.5 * risk, 2)
+            if raw_tgt is not None and raw_tgt > entry_trigger:
+                reward_risk_ratio = round((raw_tgt - entry_trigger) / risk, 2)
+        elif raw_tgt is not None and raw_tgt > entry_trigger:
+            partial_15r_price = round(min(raw_tgt, entry_trigger + 1.5 * risk), 2)
+            reward_risk_ratio = round((raw_tgt - entry_trigger) / risk, 2)
 
-    exit_rule = "Take 33% partial at +1.5R; move remaining 67% stop to close-based breakeven."
+    atr_note = f" (~${atr_14:.2f}/bar)" if atr_14 is not None else ""
+    exit_rule = (
+        f"Scale 33% at +1.5R; trail remaining 67% with 3.0× ATR(14) Chandelier close stop{atr_note} (BE floor, uncapped runner)."
+        if is_weekly
+        else f"Scale 33% at +1.5R; trail remaining 67% with 2.5× ATR(14) Chandelier close stop{atr_note} (BE floor) to Fib target."
+    )
     if status == "bullish":
         entry_rule = (
             f"Weekly confirmed: enter next open near ${entry_trigger:.2f} with close stop < ${stop_price:.2f}."
@@ -675,17 +715,29 @@ def _build_trade_plan(
         )
     elif action == "TAKE_PROFIT_WARN":
         entry_rule = "Avoid initiating longs; trim strength or trail protective stops tighter."
+    elif badge == "Regime Caution (SPY<200)":
+        entry_rule = "SPY is below its 200 DMA; Daily v1.1 waits for SPY >= 200 DMA before arming 1-bar buy-stops."
     elif badge == "W4 Weak EWO":
         entry_rule = "Wave 4 lacked EWO peak/reset confirmation; wait for fresh impulse or stronger W4 reset."
     else:
         entry_rule = "Stand aside until structural confirmation + >= 2/5 Entry Reaction checks align."
 
     htf_aligned = bool(eff_htf.get("above_50wma", True) and not eff_htf.get("weekly_bearish", False))
+    spy_above_200 = bool(spy_info.get("above_200d", True))
+    spy_50_gt_200 = bool(spy_info.get("sma50_gt_200d", True))
+    spy_c = spy_info.get("spy_close")
+    spy_s50 = spy_info.get("spy_sma50")
+    spy_s200 = spy_info.get("spy_sma200")
     in_w5 = wave_phase == "wave_5"
 
     if is_weekly:
         w4_ewo_applicable = wave_phase == "wave_4"
         w4_ewo_passed = True if not w4_ewo_applicable else bool(ewo_w3_peak_ok and ewo_w4_reset_ok)
+        spy_w_detail = (
+            f"SPY 50 DMA (${spy_s50:.2f}) {'>' if spy_50_gt_200 else '<='} 200 DMA (${spy_s200:.2f})"
+            if (spy_s50 is not None and spy_s200 is not None)
+            else ("SPY 50 > 200 DMA (Golden Cross)" if spy_50_gt_200 else "SPY 50 <= 200 DMA (advisory caution)")
+        )
         active_gates = [
             {
                 "label": "EWO (5–35) W3 Peak > W1 & W4 Reset",
@@ -716,6 +768,11 @@ def _build_trade_plan(
                     else "Not in Wave 5 top window"
                 ),
             },
+            {
+                "label": "SPY Macro Regime (50 DMA > 200 DMA — Advisory)",
+                "passed": spy_50_gt_200,
+                "detail": spy_w_detail,
+            },
         ]
     else:
         if wave_phase == "wave_2":
@@ -742,7 +799,17 @@ def _build_trade_plan(
                 else f"Phase {wave_phase.replace('_', ' ')} structure healthy"
             )
 
+        spy_d_detail = (
+            f"SPY ${spy_c:.2f} {'>=' if spy_above_200 else '<'} 200 DMA ${spy_s200:.2f}"
+            if (spy_c is not None and spy_s200 is not None)
+            else ("SPY >= 200 DMA (bull market regime)" if spy_above_200 else "SPY < 200 DMA (Daily longs blocked)")
+        )
         active_gates = [
+            {
+                "label": "SPY Market Regime (>= 200 DMA — Required)",
+                "passed": spy_above_200,
+                "detail": spy_d_detail,
+            },
             {
                 "label": "1-Bar Buy-Stop Trigger",
                 "passed": bool(status == "bullish"),
@@ -773,11 +840,18 @@ def _build_trade_plan(
     stp_txt = f"${stop_price:.2f}" if stop_price is not None else "prior swing low"
 
     if status == "bullish" and entry_trigger is not None:
-        primary_scenario = (
-            f"Break/hold above ${entry_trigger:.2f} targets {part_txt} (33% scale-out) then {tgt_txt}."
-        )
+        if is_weekly:
+            primary_scenario = (
+                f"Break/hold above ${entry_trigger:.2f} targets {part_txt} (33% scale-out), then trails remaining 67% "
+                f"via 3.0× ATR uncapped runner (ref {tgt_txt})."
+            )
+        else:
+            primary_scenario = (
+                f"Break/hold above ${entry_trigger:.2f} targets {part_txt} (33% scale-out), then trails remaining 67% "
+                f"via 2.5× ATR runner toward {tgt_txt}."
+            )
         alternate_scenario = (
-            f"Daily/Weekly close below {stp_txt} invalidates the active {badge} setup."
+            f"Weekly close below {stp_txt} invalidates the active {badge} setup."
             if is_weekly
             else f"Unfilled next-bar buy-stop above ${entry_trigger:.2f} cancels setup; close < {stp_txt} invalidates."
         )
@@ -830,15 +904,18 @@ def _evaluate_variant(
     precomp: dict[str, Any] | None = None,
     htf_state: dict[str, bool] | None = None,
     htf_timeline: dict[str, Any] | None = None,
+    spy_state: dict[str, Any] | None = None,
+    spy_timeline: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Run full enhanced Package 1 analysis for one (sensitivity, allow_diagonal_overlap) pair."""
     if precomp is not None:
+        atr_series = precomp["atr"]
         pivots = detect_zigzag_pivots(
             df,
             sensitivity=sensitivity,
             timeframe=timeframe,
             dates=precomp["dates"],
-            atr_series=precomp["atr"],
+            atr_series=atr_series,
         )
         rsi = precomp["rsi"]
         macd_line = precomp["macd_line"]
@@ -854,7 +931,8 @@ def _evaluate_variant(
         if avg_vol20_arr is None:
             avg_vol20_arr = df["volume"].rolling(20, min_periods=5).mean().shift(1).to_numpy(dtype=float)
     else:
-        pivots = detect_zigzag_pivots(df, sensitivity=sensitivity, timeframe=timeframe)
+        atr_series = compute_atr(df, 14)
+        pivots = detect_zigzag_pivots(df, sensitivity=sensitivity, timeframe=timeframe, atr_series=atr_series)
         rsi = compute_rsi(df["close"], 14)
         macd_line, macd_sig, _ = compute_macd(df["close"])
         ema9 = compute_ema(df["close"], 9)
@@ -863,6 +941,22 @@ def _evaluate_variant(
         ema200 = compute_ema(df["close"], 200)
         ewo_arr = _compute_ewo_array(df["close"])
         avg_vol20_arr = df["volume"].rolling(20, min_periods=5).mean().shift(1).to_numpy(dtype=float)
+
+    eff_spy: dict[str, Any] = (
+        spy_state
+        if spy_state is not None
+        else (
+            spy_timeline["latest"]
+            if (spy_timeline is not None and spy_timeline.get("latest"))
+            else {
+                "above_200d": True,
+                "sma50_gt_200d": True,
+                "spy_close": None,
+                "spy_sma50": None,
+                "spy_sma200": None,
+            }
+        )
+    )
     close = float(df["close"].iloc[-1])
     closes_arr = df["close"].to_numpy(dtype=float)
     highs_arr = df["high"].to_numpy(dtype=float)
@@ -1980,6 +2074,25 @@ def _evaluate_variant(
             invalidation_basis="close",
         )
 
+    # Daily v1.1 Market Regime Gate (R2_COMBO_T1_T4): suppress Daily longs when SPY < 200 DMA
+    if (
+        timeframe == "daily"
+        and status == "bullish"
+        and badge in ("A+ Setup", "W2 Sweet Spot", "W2 Reversing", "W4 Support Hold", "W3 Breakout")
+        and not bool(eff_spy.get("above_200d", True))
+    ):
+        spy_c = eff_spy.get("spy_close")
+        spy_200 = eff_spy.get("spy_sma200")
+        spy_txt = (
+            f"SPY (${spy_c:.2f}) is below its 200 DMA (${spy_200:.2f})"
+            if (spy_c is not None and spy_200 is not None)
+            else "SPY is below its 200 DMA"
+        )
+        status = "neutral"
+        badge = "Regime Caution (SPY<200)"
+        title = "Daily Pullback Suppressed — SPY Below 200 DMA"
+        summary = f"{spy_txt}; Daily v1.1 stands aside until market regime reclaims the 200 DMA."
+
     # Fast path for inner walk-forward backtest checkpoints (skip heavy series/commentary serialization)
     if not include_history and not include_backtest:
         return {
@@ -2080,6 +2193,7 @@ def _evaluate_variant(
             allow_diagonal_overlap=allow_diagonal_overlap,
             evaluate_fn=_evaluate_variant,
             htf_timeline=None,
+            spy_timeline=spy_timeline,
         )
         if include_backtest
         else None
@@ -2111,6 +2225,11 @@ def _evaluate_variant(
         w5_exhaustion_triggered=w5_exhaustion_triggered,
         wxy_alert=wxy_alert,
     )
+    latest_atr14 = (
+        round(float(atr_series.iloc[-1]), 2)
+        if (atr_series is not None and len(atr_series) > 0 and not np.isnan(atr_series.iloc[-1]))
+        else None
+    )
     trade_plan = _build_trade_plan(
         timeframe=timeframe,
         status=status,
@@ -2132,6 +2251,8 @@ def _evaluate_variant(
         w5_confirm_ok=w5_confirm_ok,
         vol_ratio=vol_ratio,
         vol3_max_ratio=vol3_max_ratio,
+        eff_spy=eff_spy,
+        atr_14=latest_atr14,
     )
     latest_ewo = round(float(ewo_arr[-1]), 2) if (len(ewo_arr) > 0 and not np.isnan(ewo_arr[-1])) else None
 
@@ -2150,6 +2271,10 @@ def _evaluate_variant(
         "metrics": {
             "rsi_14": round(float(rsi.iloc[-1]), 1),
             "ewo_5_35": latest_ewo,
+            "atr_14": latest_atr14,
+            "chandelier_trail_mult": 3.0 if timeframe == "weekly" else 2.5,
+            "spy_above_200d": bool(eff_spy.get("above_200d", True)),
+            "spy_50_gt_200d": bool(eff_spy.get("sma50_gt_200d", True)),
             "ema_9": round(last_ema9, 2),
             "ema_21": round(last_ema21, 2),
             "ma_50_d": ma_hierarchy.get("sma_50_d"),
@@ -2195,10 +2320,14 @@ def analyze_elliott_wave(
     ma_hierarchy: dict[str, float | None],
     weekly_df: pd.DataFrame | None = None,
     include_backtest: bool = True,
+    spy_df: pd.DataFrame | None = None,
 ) -> PackageResult:
     """Run Package 1 across all 6 UI variants (Tight/Medium/Wide x Diagonal Overlap Off/On)."""
     mtf_bullish_div = False
     live_htf: dict[str, bool] | None = None
+    spy_timeline = _build_spy_regime_timeline(spy_df)
+    live_spy_state = spy_timeline["latest"] if spy_timeline else None
+
     if timeframe == "daily":
         from backend.resample import resample_ohlcv
 
@@ -2230,6 +2359,8 @@ def analyze_elliott_wave(
                 include_backtest=include_backtest,
                 htf_state=live_htf,
                 htf_timeline=None,
+                spy_state=live_spy_state,
+                spy_timeline=spy_timeline,
             )
 
     default_v = variants["medium_strict"]
