@@ -33,6 +33,12 @@ from backend.research.wave2_lab import (
     detect_local_atr_pivots,
     detect_zigzag_pivots_fast,
 )
+from backend.research.wave3_lab import (
+    _simulate_trade_wave3,
+    compute_anchored_vwap_at,
+    compute_causal_monthly_trend,
+    compute_wave3_indicators,
+)
 from backend.resample import (
     compute_atr,
     compute_ema,
@@ -85,7 +91,7 @@ def test_registry_files_and_anti_peeking(tmp_path: Path) -> None:
     keys = [(e["exp_id"], e["timeframe"]) for e in exps]
     assert len(keys) == len(set(keys)), "Duplicate (exp_id, timeframe) found in experiments.jsonl"
 
-    # Verify v1.1 Champion + Wave 2 Track 2 and Track 3 experiments are recorded cleanly for both timeframes
+    # Verify v1.1 Champion + Wave 2 + Wave 3 experiments are recorded cleanly for both timeframes
     for tf in ("weekly", "daily"):
         assert ("R2_CHAMPION_V1_1", tf) in keys
         assert ("R2_T2_01_NEoWave_W3_Velocity", tf) in keys
@@ -93,6 +99,12 @@ def test_registry_files_and_anti_peeking(tmp_path: Path) -> None:
         assert ("R2_T3_01_Miner_DTosc_Cross", tf) in keys
         assert ("R2_T3_06_Ablate_NoCandle", tf) in keys
         assert ("R2_T3_14_Score_7Check_Ge3", tf) in keys
+        assert ("R3_T5_01_VCP_Vol_Contraction", tf) in keys
+        assert ("R3_T5_04_AVWAP_Wave0_Hold", tf) in keys
+        assert ("R3_T5_09_Macro_SPY_GoldenCross", tf) in keys
+        assert ("R3_T6_01_W2Sweet_Score_Ge3", tf) in keys
+        assert ("R3_T6_07_TwoStage_Ratchet_Trail", tf) in keys
+        assert ("R3_WARN_00_Baseline_V1_1", tf) in keys
 
     for row in exps:
         if not row.get("evaluated_holdout", False):
@@ -100,6 +112,7 @@ def test_registry_files_and_anti_peeking(tmp_path: Path) -> None:
 
     log_txt = LOG_PATH.read_text(encoding="utf-8")
     assert "pkg1-champion-v1.1" in log_txt
+    assert "Round 3 Challengers" in log_txt
 
     # Verify duplicate-key rejection on record_experiment(..., overwrite=False)
     tmp_ledger = tmp_path / "experiments.jsonl"
@@ -351,4 +364,197 @@ def test_wave2_indicators_causal_invariance() -> None:
         w_pos = bisect.bisect_right(w_dates, d_str) - 1
         if w_pos >= 0:
             assert w_dates[w_pos] <= d_str, f"HTF week {w_dates[w_pos]} > daily date {d_str}"
+
+
+def test_wave3_indicators_causal_invariance() -> None:
+    df_full = _make_synthetic_ohlcv(120)
+    df_cut = df_full.iloc[:81]
+    t_cut = 80
+
+    w3_keys = (
+        "bb_width_20",
+        "bb_width_pct100",
+        "bb_mid_20",
+        "kc_ratio",
+        "bars_since_squeeze",
+        "atr_pct",
+        "atr_pct_sma50",
+        "rsi14",
+        "rsi14_min_win",
+        "ema9",
+        "ema21",
+        "high_52w",
+        "range_pos_3y",
+    )
+
+    for tf in ("daily", "weekly"):
+        ind_cut = compute_wave3_indicators(df_cut, tf)
+        ind_full = compute_wave3_indicators(df_full, tf)
+        for key in w3_keys:
+            v_cut = ind_cut[key][t_cut]
+            v_full = ind_full[key][t_cut]
+            assert np.isclose(v_cut, v_full, equal_nan=True), f"Wave3 lookahead leak in {tf}.{key}"
+
+    # Verify longer series where 100-bar percentile, 52w high, and 3y range position are all non-NaN
+    df_long = _make_synthetic_ohlcv(320)
+    df_long_cut = df_long.iloc[:281]
+    t_long = 280
+    ind_l_cut = compute_wave3_indicators(df_long_cut, "daily")
+    ind_l_full = compute_wave3_indicators(df_long, "daily")
+    for key in w3_keys:
+        assert not np.isnan(ind_l_cut[key][t_long]), f"Expected non-NaN for {key} at t={t_long}"
+        assert np.isclose(ind_l_cut[key][t_long], ind_l_full[key][t_long], equal_nan=False), (
+            f"Long-window lookahead leak in {key}"
+        )
+
+    # Anchored VWAP invariance at bar t=80
+    avwap_cut = compute_anchored_vwap_at(
+        df_cut["high"].to_numpy(dtype=float),
+        df_cut["low"].to_numpy(dtype=float),
+        df_cut["close"].to_numpy(dtype=float),
+        df_cut["volume"].to_numpy(dtype=float),
+        start_idx=20,
+        end_idx=80,
+    )
+    avwap_full = compute_anchored_vwap_at(
+        df_full["high"].to_numpy(dtype=float),
+        df_full["low"].to_numpy(dtype=float),
+        df_full["close"].to_numpy(dtype=float),
+        df_full["volume"].to_numpy(dtype=float),
+        start_idx=20,
+        end_idx=80,
+    )
+    assert np.isclose(avwap_cut, avwap_full)
+
+    # Causal monthly trend mapping never peeks into incomplete months
+    m_cut = resample_ohlcv(df_long_cut, "monthly")
+    m_full = resample_ohlcv(df_long, "monthly")
+    m_dates_full = [ix.strftime("%Y-%m-%d") for ix in m_full.index]
+    d_dates_cut = [ix.strftime("%Y-%m-%d") for ix in df_long_cut.index]
+    for sma_p in (6, 10):
+        mt_cut = compute_causal_monthly_trend(m_cut, d_dates_cut, sma_period=sma_p)
+        mt_full = compute_causal_monthly_trend(m_full, d_dates_cut, sma_period=sma_p)
+        assert bool(mt_cut[t_long]) == bool(mt_full[t_long]), f"Monthly leak for sma_period={sma_p}"
+    for d_str in d_dates_cut:
+        pos = bisect.bisect_right(m_dates_full, d_str) - 1
+        if pos >= 0:
+            assert m_dates_full[pos] <= d_str
+
+
+def test_wave3_trade_simulator_causal_rules() -> None:
+    n = 35
+    dates = [f"2026-01-{i + 1:02d}" if i < 31 else f"2026-02-{i - 30:02d}" for i in range(n)]
+
+    # 1. early_be_r=1.0 must NOT arm breakeven stop on the same bar j that intrabar hits +1.0R
+    opens = np.full(n, 100.0)
+    highs = np.full(n, 101.0)
+    lows = np.full(n, 99.0)
+    closes = np.full(n, 100.0)
+    atr14 = np.full(n, 4.0)
+    highs[5] = 112.0   # >= +1.0R (110), arms BE ONLY starting bar 6
+    closes[5] = 96.0   # >= inv (90), < entry (100) -> MUST hold bar 5
+    closes[6] = 98.0   # < entry (100) -> MUST exit Early BE Stop on bar 6
+    tr_be = _simulate_trade_wave3(
+        opens, highs, lows, closes, dates,
+        t=2, inv_price=90.0, tgt_price=130.0, long_horizon=20,
+        atr14=atr14, partial_15r_be=True, uncap_3r=True, early_be_r=1.0,
+    )
+    assert tr_be is not None
+    assert tr_be["outcome"] == "Early BE Stop"
+    assert tr_be["exit_idx"] == 6, f"Expected bar 6 exit (causal BE latch), got {tr_be['exit_idx']}"
+
+    # 2. ratchet_r=3.0 must NOT tighten ATR multiplier on the same bar j that spikes to +3.0R
+    o2 = np.full(n, 100.0)
+    h2 = np.full(n, 101.0)
+    l2 = np.full(n, 99.0)
+    c2 = np.full(n, 100.0)
+    h2[5] = 116.0  # Scales at +1.5R (115), prior peak becomes 116
+    c2[5] = 114.0
+    h2[6] = 132.0  # Intrabar >= +3.0R (130), prior peak is still 116 -> uses 3.0x ATR (104 < 121) -> holds bar 6
+    c2[6] = 121.0
+    h2[7] = 126.0  # Now prior peak=132 >= 130 -> ratchets to 1.5x ATR -> stop=132-6=126 -> close 125 exits bar 7
+    c2[7] = 125.0
+    tr_ratchet = _simulate_trade_wave3(
+        o2, h2, l2, c2, dates,
+        t=2, inv_price=90.0, tgt_price=125.0, long_horizon=20,
+        atr14=atr14, partial_15r_be=True, runner_trail="atr30", uncap_3r=True,
+        ignore_fib_target_on_runner=True, ratchet_r=3.0, ratchet_atr_mult=1.5,
+    )
+    assert tr_ratchet is not None
+    assert tr_ratchet["outcome"] == "Runner Trail Stop"
+    assert tr_ratchet["exit_idx"] == 7, f"Expected bar 7 exit (causal ratchet), got {tr_ratchet['exit_idx']}"
+
+    # 3. stale_bars=5 exits stagnant unscaled trades below +0.25R
+    o3 = np.full(n, 100.0)
+    h3 = np.full(n, 101.0)
+    l3 = np.full(n, 99.0)
+    c3 = np.full(n, 100.0)
+    c3[8] = 101.0  # entry_idx=3 -> 5 bars later is j=8; close 101 < +0.25R (102.5)
+    tr_stale = _simulate_trade_wave3(
+        o3, h3, l3, c3, dates,
+        t=2, inv_price=90.0, tgt_price=130.0, long_horizon=20,
+        atr14=atr14, partial_15r_be=True, runner_trail="atr25", uncap_3r=True,
+        stale_bars=5, stale_min_r=0.25,
+    )
+    assert tr_stale is not None
+    assert tr_stale["outcome"] == "Stale Time Stop"
+    assert tr_stale["exit_idx"] == 8
+
+    # 4. unscaled_horizon=10 exits unscaled trade at bar 13, whereas scaled trade continues to bar 28
+    o4 = np.full(n, 100.0)
+    h4 = np.full(n, 101.0)
+    l4 = np.full(n, 99.0)
+    c4 = np.full(n, 100.0)
+    tr_unscaled = _simulate_trade_wave3(
+        o4, h4, l4, c4, dates,
+        t=2, inv_price=90.0, tgt_price=130.0, long_horizon=10,
+        atr14=atr14, partial_15r_be=True, runner_trail="atr30", uncap_3r=True,
+        ignore_fib_target_on_runner=True, unscaled_horizon=10, runner_horizon=25,
+    )
+    assert tr_unscaled is not None
+    assert tr_unscaled["outcome"] == "Horizon Exit"
+    assert tr_unscaled["exit_idx"] == 13
+
+    h4_sc = np.full(n, 101.0)
+    c4_sc = np.full(n, 118.0)  # Above entry BE stop
+    c4_sc[:8] = 100.0
+    h4_sc[8] = 116.0  # Scales at bar 8 before unscaled horizon 13
+    c4_sc[8] = 114.0
+    tr_scaled = _simulate_trade_wave3(
+        o4, h4_sc, l4, c4_sc, dates,
+        t=2, inv_price=90.0, tgt_price=130.0, long_horizon=10,
+        atr14=atr14, partial_15r_be=True, runner_trail="atr30", uncap_3r=True,
+        ignore_fib_target_on_runner=True, unscaled_horizon=10, runner_horizon=25,
+    )
+    assert tr_scaled is not None
+    assert tr_scaled["exit_idx"] == 28  # entry_idx (3) + runner_horizon (25)
+
+    # 5. w5_climax_exit triggers on RSI(14) >= 78 rollover below 9 EMA while scaled runner is active
+    o5 = np.full(n, 100.0)
+    h5 = np.full(n, 101.0)
+    l5 = np.full(n, 99.0)
+    c5 = np.full(n, 118.0)
+    rsi_climax = np.full(n, 60.0)
+    ema9_climax = np.full(n, 110.0)
+    h5[5] = 116.0
+    c5[5] = 114.0
+    h5[6] = 124.0
+    c5[6] = 122.0
+    rsi_climax[6] = 80.0
+    ema9_climax[6] = 119.0
+    h5[7] = 121.0
+    c5[7] = 119.0  # Chandelier stop is 124 - 12 = 112 < 119, but below ema9=121 + RSI drop 80 -> 76 triggers Climax exit
+    rsi_climax[7] = 76.0
+    ema9_climax[7] = 121.0
+    tr_climax = _simulate_trade_wave3(
+        o5, h5, l5, c5, dates,
+        t=2, inv_price=90.0, tgt_price=125.0, long_horizon=20,
+        atr14=atr14, rsi14=rsi_climax, ema9=ema9_climax,
+        partial_15r_be=True, runner_trail="atr30", uncap_3r=True,
+        ignore_fib_target_on_runner=True, w5_climax_exit=True,
+    )
+    assert tr_climax is not None
+    assert tr_climax["outcome"] == "Climax Rollover Exit"
+    assert tr_climax["exit_idx"] == 7
+
 

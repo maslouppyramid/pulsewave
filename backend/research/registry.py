@@ -438,9 +438,141 @@ def render_experiment_log(
         "3. **Dev Lift Bar:** Beat Champion on `PF >= +0.05` (with `cSh >= -0.05`), OR `cSh >= +0.08` (with `PF >= -0.02`), OR Bear PF `>= +0.15` (with non-negative PF delta).",
         "4. **Locked Holdout Vault Bar:** Only Dev passers touch Holdout. Must keep Bear `PF >= Champion - 0.05` AND achieve `Holdout PF > Champion` with `cSh >= Champion` (or `PF >= +0.05` with `cSh >= -0.05` and higher `AvgR` or `Bear PF`).",
         "",
+    ])
+
+    r3_long = [e for e in experiments if e.get("round") == 3 and "Warnings" not in str(e.get("track", ""))]
+    r3_warn = [e for e in experiments if e.get("round") == 3 and "Warnings" in str(e.get("track", ""))]
+    has_r3 = bool(r3_long or r3_warn)
+    r2_sec_num = 4 if has_r3 else 3
+    r1_sec_num = 5 if has_r3 else 4
+
+    rank_map = {
+        "ACTIVE_CHAMPION": 0,
+        "PROMOTED_TO_V1_2": 1,
+        "PROMOTED_TO_V1_1": 1,
+        "CANDIDATE_PASS": 2,
+        "SUPERSEDED_CHAMPION": 3,
+    }
+
+    def _sort_key(row: dict[str, Any]) -> tuple[int, float, float]:
+        verdict = str(row.get("verdict") or "")
+        is_champ = rank_map.get(verdict, 4)
+        dm = row.get("dev") or {}
+        return (is_champ, -_fnum(dm.get("pf"), 0.0), -_fnum(dm.get("cohort_sharpe"), -9.0))
+
+    def _append_table(rows_subset: list[dict[str, Any]]) -> None:
+        lines.extend([
+            "| ID | Track | Dev n | Dev Win% | Dev AvgRet | Dev AvgR | Dev PF | Dev Inv% | Dev cSh | Dev Bear PF | Verdict | Holdout Summary |",
+            "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|",
+        ])
+        for row in rows_subset:
+            dm = row.get("dev") or {}
+            db = row.get("dev_bear") or {}
+            ho = row.get("holdout") if row.get("evaluated_holdout") else None
+            ho_bear = row.get("holdout_bear") or {}
+            ho_str = (
+                f"PF `{_fmt_num(ho.get('pf'), '.2f')}`, cSh `{_fmt_num(ho.get('cohort_sharpe'), '+.2f')}`, "
+                f"Win `{_fmt_num(ho.get('win_rate'), '.1f', '%')}`, Bear PF `{_fmt_num(ho_bear.get('pf'), '.2f')}`, `n={ho.get('n', 0)}`"
+                if ho
+                else "— *(blocked at Dev)*"
+            )
+            track_lbl = str(row.get("track", "")).replace("|", "/")
+            lines.append(
+                f"| `{row['exp_id']}` | {track_lbl} | {dm.get('n', 0)} | {_fmt_num(dm.get('win_rate'), '.1f', '%')} | "
+                f"{_fmt_num(dm.get('avg_ret'), '+.2f', '%')} | {_fmt_num(dm.get('avg_r'), '+.3f')} | **{_fmt_num(dm.get('pf'), '.2f')}** | "
+                f"{_fmt_num(dm.get('inv_pct'), '.1f', '%')} | {_fmt_num(dm.get('cohort_sharpe'), '+.2f')} | {_fmt_num(db.get('pf'), '.2f')} | "
+                f"**{row.get('verdict', '')}** | {ho_str} |"
+            )
+        lines.append("")
+
+    if has_r3:
+        lines.extend([
+            "---",
+            "",
+            "## 3. Round 3 Challengers (Wave 3: Tracks 5–6 vs Champion v1.1)",
+            "",
+        ])
+        r3_track_order = [
+            "Track 5 · Cross-Principle Confluence",
+            "Track 6 · Execution & Adaptive Exits",
+            "Wave 3 · T5 + T6 Combo",
+        ]
+        for tf in ("weekly", "daily"):
+            tf_rows = [e for e in r3_long if e.get("timeframe") == tf]
+            lines.append(f"### 3{'A' if tf == 'weekly' else 'B'}. {tf.capitalize()} Challengers (vs Champion v1.1)")
+            lines.append("")
+            if not tf_rows:
+                lines.append("_No Round 3 long challengers logged yet._\n")
+                continue
+
+            champ_baseline = [
+                e for e in experiments
+                if e.get("timeframe") == tf and e.get("verdict") == "ACTIVE_CHAMPION"
+            ]
+            leaders = champ_baseline + [
+                r for r in tf_rows
+                if r.get("verdict") in ("PROMOTED_TO_V1_2", "CANDIDATE_PASS")
+            ]
+            if leaders:
+                lines.append(f"**{tf.capitalize()} Leaderboard (Active v1.1 Champion & Wave 3 Holdout Passers):**")
+                lines.append("")
+                _append_table(sorted(leaders, key=_sort_key))
+
+            seen_tracks = list(
+                dict.fromkeys(
+                    [t for t in r3_track_order if any(r.get("track") == t for r in tf_rows)]
+                    + [str(r.get("track", "")) for r in tf_rows]
+                )
+            )
+            for trk in seen_tracks:
+                sub_rows = sorted([r for r in tf_rows if r.get("track") == trk], key=_sort_key)
+                if not sub_rows:
+                    continue
+                lines.append(f"#### {tf.capitalize()} — {trk}")
+                lines.append("")
+                _append_table(sub_rows)
+
+            ho_passers = [
+                row for row in sorted(tf_rows, key=_sort_key)
+                if row.get("evaluated_holdout") and row.get("holdout")
+            ]
+            if ho_passers:
+                lines.append(f"**{tf.capitalize()} Locked Holdout Vault Evaluation (`89` Tickers):**")
+                lines.append("")
+                for row in ho_passers:
+                    reason_txt = "; ".join(row.get("holdout_reasons") or []).replace("|", "/")
+                    lines.append(
+                        f"- `{row['exp_id']}` -> **{row['verdict']}** | {_fmt_row_metrics(row.get('holdout'))} | Bear: `{_fmt_num((row.get('holdout_bear') or {}).get('pf'), '.2f')}` | {reason_txt}"
+                    )
+                lines.append("")
+
+        if r3_warn:
+            lines.extend([
+                "### 3C. Track 6B · Warnings Lab v2 (Dev 90 -> Holdout 89)",
+                "",
+                "| ID | TF | Dev n | Dev Acc% | Dev Drop | Dev W5 Acc | Dev WB Acc | Verdict | Holdout Summary |",
+                "|---|---|---:|---:|---:|---:|---:|---|---|",
+            ])
+            for row in r3_warn:
+                dm = row.get("dev") or {}
+                ho = row.get("holdout") if row.get("evaluated_holdout") else None
+                ho_str = (
+                    f"Acc `{_fmt_num(ho.get('acc_pct'), '.1f', '%')}`, Drop `-{_fmt_num(ho.get('avg_max_drop'), '.1f', '%')}`, "
+                    f"W5 `{_fmt_num(ho.get('w5_acc_pct'), '.1f', '%')}`, WB `{_fmt_num(ho.get('wb_acc_pct'), '.1f', '%')}`, `n={ho.get('n', 0)}`"
+                    if ho
+                    else "— *(blocked at Dev)*"
+                )
+                lines.append(
+                    f"| `{row['exp_id']}` | `{row['timeframe']}` | {dm.get('n', 0)} | {_fmt_num(dm.get('acc_pct'), '.1f', '%')} | "
+                    f"-{_fmt_num(dm.get('avg_max_drop'), '.1f', '%')} | {_fmt_num(dm.get('w5_acc_pct'), '.1f', '%')} | "
+                    f"{_fmt_num(dm.get('wb_acc_pct'), '.1f', '%')} | **{row.get('verdict', '')}** | {ho_str} |"
+                )
+            lines.append("")
+
+    lines.extend([
         "---",
         "",
-        "## 3. Round 2 Challengers (Tracks 1–4 — Dev Leaderboard & Holdout Vault Verdicts)",
+        f"## {r2_sec_num}. Round 2 Challengers (Tracks 1–4 — Dev Leaderboard & Holdout Vault Verdicts)",
         "",
     ])
 
@@ -455,51 +587,14 @@ def render_experiment_log(
         "Wave 2 + Wave 1 Combo",
     ]
     r2 = [e for e in experiments if e.get("round") == 2]
+    r2_sec_letter_prefix = str(r2_sec_num)
     for tf in ("weekly", "daily"):
         tf_rows = [e for e in r2 if e.get("timeframe") == tf]
-        lines.append(f"### 3{'A' if tf == 'weekly' else 'B'}. {tf.capitalize()} Challengers")
+        lines.append(f"### {r2_sec_letter_prefix}{'A' if tf == 'weekly' else 'B'}. {tf.capitalize()} Challengers")
         lines.append("")
         if not tf_rows:
             lines.append("_No Round 2 challengers logged yet._\n")
             continue
-
-        rank_map = {
-            "ACTIVE_CHAMPION": 0,
-            "PROMOTED_TO_V1_1": 1,
-            "CANDIDATE_PASS": 2,
-            "SUPERSEDED_CHAMPION": 3,
-        }
-
-        def _sort_key(row: dict[str, Any]) -> tuple[int, float, float]:
-            verdict = str(row.get("verdict") or "")
-            is_champ = rank_map.get(verdict, 4)
-            dm = row.get("dev") or {}
-            return (is_champ, -_fnum(dm.get("pf"), 0.0), -_fnum(dm.get("cohort_sharpe"), -9.0))
-
-        def _append_table(rows_subset: list[dict[str, Any]]) -> None:
-            lines.extend([
-                "| ID | Track | Dev n | Dev Win% | Dev AvgRet | Dev AvgR | Dev PF | Dev Inv% | Dev cSh | Dev Bear PF | Verdict | Holdout Summary |",
-                "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|",
-            ])
-            for row in rows_subset:
-                dm = row.get("dev") or {}
-                db = row.get("dev_bear") or {}
-                ho = row.get("holdout")
-                ho_bear = row.get("holdout_bear") or {}
-                ho_str = (
-                    f"PF `{_fmt_num(ho.get('pf'), '.2f')}`, cSh `{_fmt_num(ho.get('cohort_sharpe'), '+.2f')}`, "
-                    f"Win `{_fmt_num(ho.get('win_rate'), '.1f', '%')}`, Bear PF `{_fmt_num(ho_bear.get('pf'), '.2f')}`, `n={ho.get('n', 0)}`"
-                    if ho
-                    else "— *(blocked at Dev)*"
-                )
-                track_lbl = str(row.get("track", "")).replace("|", "/")
-                lines.append(
-                    f"| `{row['exp_id']}` | {track_lbl} | {dm.get('n', 0)} | {_fmt_num(dm.get('win_rate'), '.1f', '%')} | "
-                    f"{_fmt_num(dm.get('avg_ret'), '+.2f', '%')} | {_fmt_num(dm.get('avg_r'), '+.3f')} | **{_fmt_num(dm.get('pf'), '.2f')}** | "
-                    f"{_fmt_num(dm.get('inv_pct'), '.1f', '%')} | {_fmt_num(dm.get('cohort_sharpe'), '+.2f')} | {_fmt_num(db.get('pf'), '.2f')} | "
-                    f"**{row.get('verdict', '')}** | {ho_str} |"
-                )
-            lines.append("")
 
         leaders = [
             r for r in tf_rows
@@ -535,7 +630,7 @@ def render_experiment_log(
     lines.extend([
         "---",
         "",
-        "## 4. Round 1 Historical Ledger & Graveyard of Rejected Ideas",
+        f"## {r1_sec_num}. Round 1 Historical Ledger & Graveyard of Rejected Ideas",
         "",
         "_Backfilled from the initial 211-ticker benchmark (`E0`–`E15`, `W0`–`W4`). Avoid repeating rejected rules labeled `REJECTED_GRAVEYARD` or `REJECTED_OVERFIT`._",
         "",

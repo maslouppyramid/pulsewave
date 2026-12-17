@@ -25,9 +25,140 @@ Git-tracked Champion/Challenger governance ledger protecting production Package 
 
 ---
 
-## 3. Round 2 Challengers (Tracks 1–4 — Dev Leaderboard & Holdout Vault Verdicts)
+## 3. Round 3 Challengers (Wave 3: Tracks 5–6 vs Champion v1.1)
 
-### 3A. Weekly Challengers
+### 3A. Weekly Challengers (vs Champion v1.1)
+
+**Weekly Leaderboard (Active v1.1 Champion & Wave 3 Holdout Passers):**
+
+| ID | Track | Dev n | Dev Win% | Dev AvgRet | Dev AvgR | Dev PF | Dev Inv% | Dev cSh | Dev Bear PF | Verdict | Holdout Summary |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
+| `R2_CHAMPION_V1_1` | Champion v1.1 | 1402 | 64.6% | +11.85% | +0.363 | **2.81** | 18.0% | +2.02 | 1.28 | **ACTIVE_CHAMPION** | PF `2.95`, cSh `+1.97`, Win `67.4%`, Bear PF `1.50`, `n=1270` |
+| `R3_W3_COMBO_T5_T6` | Wave 3 · T5 + T6 Combo | 1186 | 65.9% | +12.77% | +0.370 | **3.52** | 12.5% | +2.53 | 1.85 | **CANDIDATE_PASS** | PF `3.34`, cSh `+2.07`, Win `66.6%`, Bear PF `2.84`, `n=1086` |
+| `R3_T5_09_Macro_SPY_GoldenCross` | Track 5 · Cross-Principle Confluence | 1164 | 67.8% | +13.00% | +0.380 | **3.46** | 13.9% | +2.42 | 1.78 | **CANDIDATE_PASS** | PF `3.36`, cSh `+2.19`, Win `69.5%`, Bear PF `2.77`, `n=1071` |
+| `R3_T5_02_BB_No_Downside_Blowoff` | Track 5 · Cross-Principle Confluence | 1353 | 65.4% | +12.16% | +0.369 | **2.93** | 16.9% | +2.06 | 1.41 | **CANDIDATE_PASS** | PF `3.04`, cSh `+1.99`, Win `68.3%`, Bear PF `1.67`, `n=1219` |
+| `R3_T6_08_Early_BE_Lock_10R` | Track 6 · Execution & Adaptive Exits | 1429 | 62.7% | +11.64% | +0.356 | **2.86** | 16.3% | +2.06 | 1.26 | **CANDIDATE_PASS** | PF `3.00`, cSh `+1.94`, Win `64.7%`, Bear PF `1.56`, `n=1293` |
+
+#### Weekly — Track 5 · Cross-Principle Confluence
+
+| ID | Track | Dev n | Dev Win% | Dev AvgRet | Dev AvgR | Dev PF | Dev Inv% | Dev cSh | Dev Bear PF | Verdict | Holdout Summary |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
+| `R3_T5_09_Macro_SPY_GoldenCross` | Track 5 · Cross-Principle Confluence | 1164 | 67.8% | +13.00% | +0.380 | **3.46** | 13.9% | +2.42 | 1.78 | **CANDIDATE_PASS** | PF `3.36`, cSh `+2.19`, Win `69.5%`, Bear PF `2.77`, `n=1071` |
+| `R3_T5_02_BB_No_Downside_Blowoff` | Track 5 · Cross-Principle Confluence | 1353 | 65.4% | +12.16% | +0.369 | **2.93** | 16.9% | +2.06 | 1.41 | **CANDIDATE_PASS** | PF `3.04`, cSh `+1.99`, Win `68.3%`, Bear PF `1.67`, `n=1219` |
+| `R3_T5_01_VCP_Vol_Contraction` | Track 5 · Cross-Principle Confluence | 1265 | 66.2% | +12.25% | +0.366 | **2.98** | 16.8% | +1.92 | 1.61 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R3_T5_10_Macro_SPY_200D_Or_Dual` | Track 5 · Cross-Principle Confluence | 1205 | 65.2% | +11.73% | +0.331 | **2.96** | 15.4% | +1.85 | 1.33 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R3_T5_12_Macro_3Y_Range_Floor` | Track 5 · Cross-Principle Confluence | 1359 | 65.2% | +11.81% | +0.359 | **2.88** | 16.9% | +2.03 | 1.16 | **REJECTED_ON_HOLDOUT** | PF `3.05`, cSh `+2.01`, Win `68.2%`, Bear PF `1.35`, `n=1218` |
+| `R3_T5_06_ConnieBrown_RSI_BullRange` | Track 5 · Cross-Principle Confluence | 1357 | 65.1% | +11.98% | +0.361 | **2.87** | 17.2% | +2.11 | 1.31 | **REJECTED_ON_HOLDOUT** | PF `2.96`, cSh `+1.80`, Win `67.5%`, Bear PF `1.54`, `n=1229` |
+| `R3_T5_08_Near_52W_High_Floor` | Track 5 · Cross-Principle Confluence | 1324 | 65.1% | +11.36% | +0.337 | **2.85** | 16.7% | +2.07 | 0.94 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R3_T5_04_AVWAP_Wave0_Hold` | Track 5 · Cross-Principle Confluence | 1382 | 64.5% | +11.80% | +0.357 | **2.80** | 17.8% | +2.01 | 1.28 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R3_T5_11_HTF_Secular_Alignment` | Track 5 · Cross-Principle Confluence | 1168 | 66.2% | +11.30% | +0.340 | **2.80** | 15.2% | +1.94 | 1.00 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R3_T5_07_Anti_Overextended_EMA21` | Track 5 · Cross-Principle Confluence | 1395 | 64.4% | +11.70% | +0.359 | **2.77** | 18.2% | +2.00 | 1.26 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R3_T5_05_AVWAP_CorrHigh_Reclaim` | Track 5 · Cross-Principle Confluence | 1305 | 65.5% | +11.53% | +0.344 | **2.71** | 17.1% | +2.00 | 1.20 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R3_T5_03_Keltner_Squeeze_Zone` | Track 5 · Cross-Principle Confluence | 1254 | 63.6% | +11.20% | +0.327 | **2.70** | 18.7% | +1.85 | 1.26 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+
+#### Weekly — Track 6 · Execution & Adaptive Exits
+
+| ID | Track | Dev n | Dev Win% | Dev AvgRet | Dev AvgR | Dev PF | Dev Inv% | Dev cSh | Dev Bear PF | Verdict | Holdout Summary |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
+| `R3_T6_08_Early_BE_Lock_10R` | Track 6 · Execution & Adaptive Exits | 1429 | 62.7% | +11.64% | +0.356 | **2.86** | 16.3% | +2.06 | 1.26 | **CANDIDATE_PASS** | PF `3.00`, cSh `+1.94`, Win `64.7%`, Bear PF `1.56`, `n=1293` |
+| `R3_T6_05_Runner_Width_Or_NoCap` | Track 6 · Execution & Adaptive Exits | 1384 | 64.2% | +12.18% | +0.370 | **2.86** | 17.9% | +1.98 | 1.23 | **REJECTED_ON_HOLDOUT** | PF `2.97`, cSh `+1.87`, Win `67.1%`, Bear PF `1.51`, `n=1261` |
+| `R3_T6_11_Scale_25pct_At_125R` | Track 6 · Execution & Adaptive Exits | 1418 | 65.2% | +11.74% | +0.356 | **2.83** | 17.0% | +2.05 | 1.26 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R3_T6_01_W2Sweet_Score_Ge3` | Track 6 · Execution & Adaptive Exits | 1369 | 64.6% | +11.97% | +0.357 | **2.83** | 17.5% | +1.88 | 1.30 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R3_T6_03_W4_Structure_Guard` | Track 6 · Execution & Adaptive Exits | 1398 | 64.7% | +11.94% | +0.365 | **2.82** | 17.7% | +2.04 | 1.28 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R3_T6_02_W2Sweet_Confirm` | Track 6 · Execution & Adaptive Exits | 1383 | 64.4% | +11.95% | +0.361 | **2.81** | 17.9% | +1.99 | 1.27 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R3_T6_12_W5_Climax_Runner_Exit` | Track 6 · Execution & Adaptive Exits | 1403 | 64.6% | +11.80% | +0.360 | **2.80** | 18.0% | +2.04 | 1.26 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R3_T6_07_TwoStage_Ratchet_Trail` | Track 6 · Execution & Adaptive Exits | 1408 | 64.5% | +11.66% | +0.352 | **2.79** | 17.6% | +2.01 | 1.27 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R3_T6_06_Runner_ATR30_Or_EMA20` | Track 6 · Execution & Adaptive Exits | 1427 | 64.8% | +11.52% | +0.355 | **2.75** | 18.3% | +2.12 | 1.20 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R3_T6_10_Extended_Runner_Horizon` | Track 6 · Execution & Adaptive Exits | 1914 | 64.3% | +7.32% | +0.216 | **2.42** | 12.2% | +1.70 | 1.23 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R3_T6_09_Stale_Trade_TimeStop` | Track 6 · Execution & Adaptive Exits | 2386 | 60.1% | +5.51% | +0.186 | **2.31** | 7.8% | +1.70 | 1.16 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R3_T6_04_Risk_Band_Sanity` | Track 6 · Execution & Adaptive Exits | 943 | 59.3% | +7.78% | +0.372 | **2.00** | 29.8% | +1.45 | 1.05 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+
+#### Weekly — Wave 3 · T5 + T6 Combo
+
+| ID | Track | Dev n | Dev Win% | Dev AvgRet | Dev AvgR | Dev PF | Dev Inv% | Dev cSh | Dev Bear PF | Verdict | Holdout Summary |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
+| `R3_W3_COMBO_T5_T6` | Wave 3 · T5 + T6 Combo | 1186 | 65.9% | +12.77% | +0.370 | **3.52** | 12.5% | +2.53 | 1.85 | **CANDIDATE_PASS** | PF `3.34`, cSh `+2.07`, Win `66.6%`, Bear PF `2.84`, `n=1086` |
+
+**Weekly Locked Holdout Vault Evaluation (`89` Tickers):**
+
+- `R3_W3_COMBO_T5_T6` -> **CANDIDATE_PASS** | n=1086 · Win 66.6% · Ret +11.53% · R +0.379 · PF **3.34** · Inv 10.4% · cSh +2.07 | Bear: `2.84` | CANDIDATE_PASS Holdout (PF 3.34 vs 2.95, cSh +2.07 vs +1.97, Bear PF 2.84)
+- `R3_T5_09_Macro_SPY_GoldenCross` -> **CANDIDATE_PASS** | n=1071 · Win 69.5% · Ret +11.94% · R +0.409 · PF **3.36** · Inv 10.8% · cSh +2.19 | Bear: `2.77` | CANDIDATE_PASS Holdout (PF 3.36 vs 2.95, cSh +2.19 vs +1.97, Bear PF 2.77)
+- `R3_T5_02_BB_No_Downside_Blowoff` -> **CANDIDATE_PASS** | n=1219 · Win 68.3% · Ret +11.62% · R +0.394 · PF **3.04** · Inv 13.5% · cSh +1.99 | Bear: `1.67` | CANDIDATE_PASS Holdout (PF 3.04 vs 2.95, cSh +1.99 vs +1.97, Bear PF 1.67)
+- `R3_T6_08_Early_BE_Lock_10R` -> **CANDIDATE_PASS** | n=1293 · Win 64.7% · Ret +11.41% · R +0.374 · PF **3.00** · Inv 13.5% · cSh +1.94 | Bear: `1.56` | CANDIDATE_PASS Holdout (PF 3.00 vs 2.95, cSh +1.94 vs +1.97, Bear PF 1.56)
+- `R3_T5_12_Macro_3Y_Range_Floor` -> **REJECTED_ON_HOLDOUT** | n=1218 · Win 68.2% · Ret +11.62% · R +0.387 · PF **3.05** · Inv 13.5% · cSh +2.01 | Bear: `1.35` | Holdout Bear PF regression: 1.35 vs Champion 1.50
+- `R3_T5_06_ConnieBrown_RSI_BullRange` -> **REJECTED_ON_HOLDOUT** | n=1229 · Win 67.5% · Ret +11.35% · R +0.379 · PF **2.96** · Inv 13.9% · cSh +1.80 | Bear: `1.54` | Did not beat Champion on Holdout (PF 2.96 vs 2.95, cSh +1.80 vs +1.97, AvgR +0.379 vs +0.388)
+- `R3_T6_05_Runner_Width_Or_NoCap` -> **REJECTED_ON_HOLDOUT** | n=1261 · Win 67.1% · Ret +11.80% · R +0.394 · PF **2.97** · Inv 15.0% · cSh +1.87 | Bear: `1.51` | Did not beat Champion on Holdout (PF 2.97 vs 2.95, cSh +1.87 vs +1.97, AvgR +0.394 vs +0.388)
+
+### 3B. Daily Challengers (vs Champion v1.1)
+
+**Daily Leaderboard (Active v1.1 Champion & Wave 3 Holdout Passers):**
+
+| ID | Track | Dev n | Dev Win% | Dev AvgRet | Dev AvgR | Dev PF | Dev Inv% | Dev cSh | Dev Bear PF | Verdict | Holdout Summary |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
+| `R2_CHAMPION_V1_1` | Champion v1.1 | 2002 | 64.4% | +6.03% | +0.275 | **2.43** | 16.2% | +1.94 | 1.89 | **ACTIVE_CHAMPION** | PF `2.22`, cSh `+1.48`, Win `62.6%`, Bear PF `2.18`, `n=1876` |
+
+#### Daily — Track 5 · Cross-Principle Confluence
+
+| ID | Track | Dev n | Dev Win% | Dev AvgRet | Dev AvgR | Dev PF | Dev Inv% | Dev cSh | Dev Bear PF | Verdict | Holdout Summary |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
+| `R3_T5_09_Macro_SPY_GoldenCross` | Track 5 · Cross-Principle Confluence | 1977 | 64.1% | +6.02% | +0.275 | **2.44** | 16.3% | +2.13 | 2.09 | **REJECTED_ON_HOLDOUT** | PF `2.18`, cSh `+1.55`, Win `62.1%`, Bear PF `2.68`, `n=1826` |
+| `R3_T5_07_Anti_Overextended_EMA21` | Track 5 · Cross-Principle Confluence | 1989 | 64.3% | +5.98% | +0.271 | **2.42** | 16.4% | +1.93 | 1.89 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R3_T5_11_HTF_Secular_Alignment` | Track 5 · Cross-Principle Confluence | 1828 | 64.2% | +5.93% | +0.265 | **2.41** | 15.9% | +1.99 | 1.74 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R3_T5_06_ConnieBrown_RSI_BullRange` | Track 5 · Cross-Principle Confluence | 1873 | 63.3% | +6.08% | +0.269 | **2.41** | 16.1% | +1.97 | 1.97 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R3_T5_10_Macro_SPY_200D_Or_Dual` | Track 5 · Cross-Principle Confluence | 1941 | 64.5% | +5.91% | +0.278 | **2.41** | 15.8% | +1.95 | 1.43 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R3_T5_12_Macro_3Y_Range_Floor` | Track 5 · Cross-Principle Confluence | 1954 | 64.4% | +5.90% | +0.272 | **2.41** | 15.9% | +1.91 | 1.84 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R3_T5_04_AVWAP_Wave0_Hold` | Track 5 · Cross-Principle Confluence | 1988 | 64.2% | +5.93% | +0.266 | **2.40** | 16.3% | +1.95 | 1.89 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R3_T5_01_VCP_Vol_Contraction` | Track 5 · Cross-Principle Confluence | 1918 | 64.0% | +5.93% | +0.269 | **2.39** | 16.3% | +1.95 | 1.84 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R3_T5_02_BB_No_Downside_Blowoff` | Track 5 · Cross-Principle Confluence | 1931 | 63.9% | +6.00% | +0.269 | **2.39** | 16.3% | +1.88 | 1.87 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R3_T5_03_Keltner_Squeeze_Zone` | Track 5 · Cross-Principle Confluence | 1750 | 64.6% | +5.85% | +0.261 | **2.37** | 16.3% | +1.96 | 1.79 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R3_T5_08_Near_52W_High_Floor` | Track 5 · Cross-Principle Confluence | 1945 | 64.0% | +5.64% | +0.263 | **2.35** | 16.1% | +1.86 | 1.63 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R3_T5_05_AVWAP_CorrHigh_Reclaim` | Track 5 · Cross-Principle Confluence | 1695 | 62.9% | +5.71% | +0.238 | **2.26** | 15.7% | +1.80 | 1.69 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+
+#### Daily — Track 6 · Execution & Adaptive Exits
+
+| ID | Track | Dev n | Dev Win% | Dev AvgRet | Dev AvgR | Dev PF | Dev Inv% | Dev cSh | Dev Bear PF | Verdict | Holdout Summary |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
+| `R3_T6_08_Early_BE_Lock_10R` | Track 6 · Execution & Adaptive Exits | 2021 | 62.2% | +5.98% | +0.268 | **2.47** | 14.8% | +1.94 | 1.89 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R3_T6_03_W4_Structure_Guard` | Track 6 · Execution & Adaptive Exits | 1820 | 64.8% | +6.15% | +0.268 | **2.43** | 14.5% | +1.99 | 1.83 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R3_T6_01_W2Sweet_Score_Ge3` | Track 6 · Execution & Adaptive Exits | 1971 | 64.3% | +6.00% | +0.269 | **2.43** | 16.0% | +1.96 | 1.99 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R3_T6_12_W5_Climax_Runner_Exit` | Track 6 · Execution & Adaptive Exits | 2002 | 64.4% | +6.03% | +0.274 | **2.43** | 16.2% | +1.94 | 1.89 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R3_T6_07_TwoStage_Ratchet_Trail` | Track 6 · Execution & Adaptive Exits | 2003 | 64.4% | +6.02% | +0.274 | **2.42** | 16.3% | +1.93 | 1.88 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R3_T6_11_Scale_25pct_At_125R` | Track 6 · Execution & Adaptive Exits | 2026 | 65.4% | +5.95% | +0.269 | **2.42** | 15.6% | +1.79 | 1.88 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R3_T6_05_Runner_Width_Or_NoCap` | Track 6 · Execution & Adaptive Exits | 1953 | 63.4% | +6.05% | +0.269 | **2.41** | 16.7% | +1.90 | 1.72 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R3_T6_06_Runner_ATR30_Or_EMA20` | Track 6 · Execution & Adaptive Exits | 1941 | 63.6% | +6.09% | +0.276 | **2.41** | 16.7% | +1.84 | 1.71 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R3_T6_02_W2Sweet_Confirm` | Track 6 · Execution & Adaptive Exits | 1984 | 64.2% | +5.96% | +0.267 | **2.40** | 16.2% | +1.94 | 1.90 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R3_T6_10_Extended_Runner_Horizon` | Track 6 · Execution & Adaptive Exits | 2571 | 60.9% | +3.61% | +0.166 | **2.06** | 10.0% | +1.60 | 1.80 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R3_T6_04_Risk_Band_Sanity` | Track 6 · Execution & Adaptive Exits | 1228 | 60.0% | +4.01% | +0.276 | **1.91** | 27.1% | +1.38 | 1.11 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R3_T6_09_Stale_Trade_TimeStop` | Track 6 · Execution & Adaptive Exits | 3017 | 58.8% | +2.35% | +0.114 | **1.88** | 5.2% | +1.13 | 1.76 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+
+**Daily Locked Holdout Vault Evaluation (`89` Tickers):**
+
+- `R3_T5_09_Macro_SPY_GoldenCross` -> **REJECTED_ON_HOLDOUT** | n=1826 · Win 62.1% · Ret +5.48% · R +0.240 · PF **2.18** · Inv 16.9% · cSh +1.55 | Bear: `2.68` | Did not beat Champion on Holdout (PF 2.18 vs 2.22, cSh +1.55 vs +1.48, AvgR +0.240 vs +0.247)
+
+### 3C. Track 6B · Warnings Lab v2 (Dev 90 -> Holdout 89)
+
+| ID | TF | Dev n | Dev Acc% | Dev Drop | Dev W5 Acc | Dev WB Acc | Verdict | Holdout Summary |
+|---|---|---:|---:|---:|---:|---:|---|---|
+| `R3_WARN_00_Baseline_V1_1` | `weekly` | 2149 | 49.6% | -10.4% | 41.9% | 51.2% | **ACTIVE_WARNING_BASELINE** | Acc `49.2%`, Drop `-10.8%`, W5 `45.7%`, WB `50.0%`, `n=1946` |
+| `R3_WARN_01_DTosc_Bear_Turn` | `weekly` | 897 | 48.3% | -10.1% | 40.3% | 50.3% | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R3_WARN_02_W5_EMA9_Break` | `weekly` | 1880 | 50.4% | -10.8% | 35.6% | 51.2% | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R3_WARN_03_W5_Momentum_Roll` | `weekly` | 2039 | 49.8% | -10.6% | 40.8% | 51.1% | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R3_WARN_04_WB_Below_EMA21` | `weekly` | 1770 | 51.2% | -11.0% | 41.9% | 53.7% | **CANDIDATE_PASS** | Acc `51.7%`, Drop `-11.6%`, W5 `45.7%`, WB `53.3%`, `n=1565` |
+| `R3_WARN_05_Strict_W5_EMA9_WB_EMA21` | `weekly` | 1243 | 54.9% | -12.3% | 35.6% | 56.7% | **CANDIDATE_PASS** | Acc `55.2%`, Drop `-13.0%`, W5 `41.5%`, WB `56.4%`, `n=1118` |
+| `R3_WARN_06_SPY_Weak_Or_EMA_Confirm` | `weekly` | 1042 | 56.0% | -12.7% | 35.6% | 58.1% | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R3_WARN_00_Baseline_V1_1` | `daily` | 3775 | 39.1% | -7.1% | 34.0% | 39.9% | **ACTIVE_WARNING_BASELINE** | Acc `37.0%`, Drop `-6.9%`, W5 `28.7%`, WB `38.3%`, `n=3513` |
+| `R3_WARN_01_DTosc_Bear_Turn` | `daily` | 2158 | 36.1% | -6.3% | 32.5% | 36.7% | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R3_WARN_02_W5_EMA9_Break` | `daily` | 3458 | 39.6% | -7.3% | 35.0% | 39.9% | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R3_WARN_03_W5_Momentum_Roll` | `daily` | 3602 | 39.2% | -7.2% | 32.7% | 39.9% | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R3_WARN_04_WB_Below_EMA21` | `daily` | 2693 | 38.7% | -7.4% | 33.5% | 39.8% | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R3_WARN_05_Strict_W5_EMA9_WB_EMA21` | `daily` | 2306 | 41.2% | -8.0% | 35.0% | 41.7% | **CANDIDATE_PASS** | Acc `39.6%`, Drop `-7.8%`, W5 `24.8%`, WB `40.8%`, `n=2206` |
+| `R3_WARN_06_SPY_Weak_Or_EMA_Confirm` | `daily` | 2033 | 41.7% | -8.0% | 35.0% | 42.3% | **CANDIDATE_PASS** | Acc `39.0%`, Drop `-7.7%`, W5 `24.8%`, WB `40.3%`, `n=1950` |
+
+---
+
+## 4. Round 2 Challengers (Tracks 1–4 — Dev Leaderboard & Holdout Vault Verdicts)
+
+### 4A. Weekly Challengers
 
 **Weekly Leaderboard (Active Champion, Holdout Passers & Prior Baseline):**
 
@@ -135,7 +266,7 @@ Git-tracked Champion/Challenger governance ledger protecting production Package 
 - `R2_T1_07_Min_RR_20` -> **REJECTED_ON_HOLDOUT** | n=1638 · Win 64.2% · Ret +6.99% · R +0.248 · PF **2.48** · Inv 9.5% · cSh +1.78 | Bear: `1.57` | Did not beat Champion on Holdout (PF 2.48 vs 2.43, cSh +1.78 vs +1.84, AvgR +0.248 vs +0.230)
 - `R2_T4_10_Vol_Accum_Any` -> **REJECTED_ON_HOLDOUT** | n=1810 · Win 64.1% · Ret +6.58% · R +0.220 · PF **2.37** · Inv 9.2% · cSh +1.76 | Bear: `1.42` | Did not beat Champion on Holdout (PF 2.37 vs 2.43, cSh +1.76 vs +1.84, AvgR +0.220 vs +0.230)
 
-### 3B. Daily Challengers
+### 4B. Daily Challengers
 
 **Daily Leaderboard (Active Champion, Holdout Passers & Prior Baseline):**
 
@@ -237,7 +368,7 @@ Git-tracked Champion/Challenger governance ledger protecting production Package 
 
 ---
 
-## 4. Round 1 Historical Ledger & Graveyard of Rejected Ideas
+## 5. Round 1 Historical Ledger & Graveyard of Rejected Ideas
 
 _Backfilled from the initial 211-ticker benchmark (`E0`–`E15`, `W0`–`W4`). Avoid repeating rejected rules labeled `REJECTED_GRAVEYARD` or `REJECTED_OVERFIT`._
 
