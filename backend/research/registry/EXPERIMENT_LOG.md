@@ -25,13 +25,16 @@ Git-tracked Champion/Challenger governance ledger protecting production Package 
 
 ---
 
-## 3. Round 2 Challengers (Tracks 1 & 4 — Dev Leaderboard & Holdout Vault Verdicts)
+## 3. Round 2 Challengers (Tracks 1–4 — Dev Leaderboard & Holdout Vault Verdicts)
 
 ### 3A. Weekly Challengers
+
+**Weekly Leaderboard (Active Champion & Holdout Passers):**
 
 | ID | Track | Dev n | Dev Win% | Dev AvgRet | Dev AvgR | Dev PF | Dev Inv% | Dev cSh | Dev Bear PF | Verdict | Holdout Summary |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
 | `R2_CHAMPION_V1` | Champion v1.0 | 1987 | 65.1% | +6.74% | +0.199 | **2.33** | 11.9% | +1.80 | 1.14 | **ACTIVE_CHAMPION** | PF `2.43`, cSh `+1.84`, Win `64.5%`, Bear PF `1.44`, `n=1879` |
+| `R2_W2_COMBO_Best_Plus_Trail` | Wave 2 + Wave 1 Combo | 1319 | 66.0% | +11.87% | +0.421 | **2.90** | 19.3% | +2.02 | 1.24 | **CANDIDATE_PASS** | PF `2.91`, cSh `+1.95`, Win `65.9%`, Bear PF `1.58`, `n=1295` |
 | `R2_T1_02_Trail_ATR30_NoCap` | Track 1 · Exit/Risk | 1402 | 64.6% | +11.85% | +0.363 | **2.81** | 18.0% | +2.02 | 1.28 | **CANDIDATE_PASS** | PF `2.95`, cSh `+1.97`, Win `67.4%`, Bear PF `1.50`, `n=1270` |
 | `R2_T4_02_SPY_50_Gt_200D` | Track 4 · Regime/Vol | 1664 | 67.2% | +7.50% | +0.223 | **2.77** | 8.8% | +2.14 | 2.39 | **CANDIDATE_PASS** | PF `2.93`, cSh `+2.12`, Win `65.6%`, Bear PF `4.37`, `n=1548` |
 | `R2_T1_01_Trail_ATR25_NoCap` | Track 1 · Exit/Risk | 1417 | 64.6% | +11.73% | +0.355 | **2.77** | 18.1% | +2.09 | 1.27 | **CANDIDATE_PASS** | PF `2.86`, cSh `+1.94`, Win `66.9%`, Bear PF `1.43`, `n=1295` |
@@ -39,34 +42,100 @@ Git-tracked Champion/Challenger governance ledger protecting production Package 
 | `R2_T1_03_Trail_EMA20_NoCap` | Track 1 · Exit/Risk | 1427 | 64.8% | +11.52% | +0.355 | **2.75** | 18.3% | +2.12 | 1.20 | **CANDIDATE_PASS** | PF `2.83`, cSh `+1.97`, Win `67.3%`, Bear PF `1.47`, `n=1302` |
 | `R2_T4_03_SPY_Weekly_50W` | Track 4 · Regime/Vol | 1676 | 66.6% | +7.17% | +0.216 | **2.66** | 8.9% | +2.02 | 1.28 | **CANDIDATE_PASS** | PF `2.93`, cSh `+2.07`, Win `65.7%`, Bear PF `2.20`, `n=1575` |
 | `R2_T4_01_SPY_Above_200D` | Track 4 · Regime/Vol | 1700 | 64.5% | +6.56% | +0.196 | **2.35** | 10.0% | +1.84 | 1.39 | **CANDIDATE_PASS** | PF `2.65`, cSh `+2.00`, Win `64.7%`, Bear PF `1.79`, `n=1593` |
-| `R2_COMBO_T1_T4` | Track 1 + Track 4 Combo | 1164 | 67.8% | +13.00% | +0.380 | **3.46** | 13.9% | +2.42 | 1.78 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+
+#### Weekly — Track 1 · Exit/Risk
+
+| ID | Track | Dev n | Dev Win% | Dev AvgRet | Dev AvgR | Dev PF | Dev Inv% | Dev cSh | Dev Bear PF | Verdict | Holdout Summary |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
+| `R2_T1_02_Trail_ATR30_NoCap` | Track 1 · Exit/Risk | 1402 | 64.6% | +11.85% | +0.363 | **2.81** | 18.0% | +2.02 | 1.28 | **CANDIDATE_PASS** | PF `2.95`, cSh `+1.97`, Win `67.4%`, Bear PF `1.50`, `n=1270` |
+| `R2_T1_01_Trail_ATR25_NoCap` | Track 1 · Exit/Risk | 1417 | 64.6% | +11.73% | +0.355 | **2.77** | 18.1% | +2.09 | 1.27 | **CANDIDATE_PASS** | PF `2.86`, cSh `+1.94`, Win `66.9%`, Bear PF `1.43`, `n=1295` |
+| `R2_T1_04_Trail_ATR25_KeepTgt` | Track 1 · Exit/Risk | 1434 | 65.2% | +11.42% | +0.338 | **2.77** | 17.6% | +2.04 | 1.27 | **CANDIDATE_PASS** | PF `2.81`, cSh `+2.01`, Win `67.0%`, Bear PF `1.41`, `n=1314` |
+| `R2_T1_03_Trail_EMA20_NoCap` | Track 1 · Exit/Risk | 1427 | 64.8% | +11.52% | +0.355 | **2.75** | 18.3% | +2.12 | 1.20 | **CANDIDATE_PASS** | PF `2.83`, cSh `+1.97`, Win `67.3%`, Bear PF `1.47`, `n=1302` |
 | `R2_T1_07_Min_RR_20` | Track 1 · Exit/Risk | 1726 | 64.5% | +7.17% | +0.217 | **2.45** | 11.8% | +1.83 | 1.25 | **REJECTED_ON_HOLDOUT** | PF `2.48`, cSh `+1.78`, Win `64.2%`, Bear PF `1.57`, `n=1638` |
+| `R2_T1_05_ATR_Buf_Stop_05` | Track 1 · Exit/Risk | 1964 | 65.8% | +6.94% | +0.189 | **2.36** | 9.7% | +1.83 | 1.16 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R2_T1_08_Scale50_15R_BE` | Track 1 · Exit/Risk | 1987 | 65.3% | +6.73% | +0.200 | **2.33** | 11.9% | +1.80 | 1.14 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R2_T1_06_Min_RR_15` | Track 1 · Exit/Risk | 1905 | 64.3% | +6.77% | +0.200 | **2.32** | 12.4% | +1.82 | 1.11 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R2_T1_09_Scale33_20R_BE` | Track 1 · Exit/Risk | 1983 | 64.4% | +6.78% | +0.198 | **2.32** | 12.3% | +1.79 | 1.14 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+
+#### Weekly — Track 2 · Wave/Pivots
+
+| ID | Track | Dev n | Dev Win% | Dev AvgRet | Dev AvgR | Dev PF | Dev Inv% | Dev cSh | Dev Bear PF | Verdict | Holdout Summary |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
+| `R2_T2_06_Pivot_LocalATR_30` | Track 2 · Wave/Pivots | 1850 | 66.4% | +7.58% | +0.267 | **2.64** | 11.5% | +1.88 | 1.43 | **REJECTED_ON_HOLDOUT** | PF `2.66`, cSh `+1.77`, Win `65.5%`, Bear PF `1.63`, `n=1867` |
+| `R2_T2_07_Pivot_LocalATR_40` | Track 2 · Wave/Pivots | 1832 | 67.0% | +7.08% | +0.205 | **2.56** | 7.0% | +1.73 | 1.05 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R2_T2_08_Pivot_LocalATR_50` | Track 2 · Wave/Pivots | 1815 | 65.8% | +6.67% | +0.176 | **2.52** | 4.4% | +1.58 | 1.14 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R2_T2_02_NEoWave_02_TL_Hold` | Track 2 · Wave/Pivots | 1933 | 65.0% | +6.76% | +0.196 | **2.32** | 12.0% | +1.75 | 1.13 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R2_T2_04_BW_Fractal_Turn` | Track 2 · Wave/Pivots | 1819 | 64.7% | +6.67% | +0.200 | **2.29** | 12.0% | +1.91 | 1.12 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R2_T2_03_NEoWave_02_Early_Stop` | Track 2 · Wave/Pivots | 2243 | 63.5% | +5.80% | +0.171 | **2.26** | 9.7% | +1.70 | 1.13 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R2_T2_01_NEoWave_W3_Velocity` | Track 2 · Wave/Pivots | 1776 | 64.8% | +6.64% | +0.185 | **2.26** | 11.3% | +1.69 | 1.11 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R2_T2_09_Pivot_BW_Fractals` | Track 2 · Wave/Pivots | 1923 | 64.2% | +5.96% | +0.303 | **2.23** | 19.6% | +1.73 | 1.28 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R2_T2_10_Pivot_Tight_ZigZag` | Track 2 · Wave/Pivots | 2055 | 65.3% | +6.08% | +0.289 | **2.21** | 17.9% | +1.96 | 1.09 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R2_T2_05_BW_Fractal_BOS` | Track 2 · Wave/Pivots | 915 | 64.5% | +6.43% | +0.176 | **2.18** | 8.1% | +1.19 | 1.01 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+
+#### Weekly — Track 3 · Oscillators/Scorecard
+
+| ID | Track | Dev n | Dev Win% | Dev AvgRet | Dev AvgR | Dev PF | Dev Inv% | Dev cSh | Dev Bear PF | Verdict | Holdout Summary |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
+| `R2_T3_09_Ablate_NoMomReclaim` | Track 3 · Oscillators/Scorecard | 1846 | 65.3% | +6.90% | +0.210 | **2.37** | 11.3% | +1.69 | 1.16 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R2_T3_07_Ablate_NoVolSig` | Track 3 · Oscillators/Scorecard | 1946 | 64.9% | +6.87% | +0.198 | **2.36** | 12.0% | +1.80 | 1.20 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R2_T3_03_Miner_DTosc_OS_Turn` | Track 3 · Oscillators/Scorecard | 1632 | 64.5% | +6.67% | +0.201 | **2.34** | 11.9% | +1.36 | 1.11 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R2_T3_13_Score_Replace_Vol_AO` | Track 3 · Oscillators/Scorecard | 1997 | 64.6% | +6.71% | +0.197 | **2.31** | 12.2% | +1.74 | 1.23 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R2_T3_08_Ablate_NoRSIDiv` | Track 3 · Oscillators/Scorecard | 1981 | 65.2% | +6.62% | +0.193 | **2.30** | 11.8% | +1.80 | 1.10 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R2_T3_14_Score_7Check_Ge3` | Track 3 · Oscillators/Scorecard | 1875 | 64.0% | +6.64% | +0.192 | **2.29** | 12.5% | +1.85 | 1.23 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R2_T3_12_Score_Replace_RSI_DTosc` | Track 3 · Oscillators/Scorecard | 2019 | 64.9% | +6.53% | +0.196 | **2.27** | 12.0% | +1.79 | 1.14 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R2_T3_01_Miner_DTosc_Cross` | Track 3 · Oscillators/Scorecard | 1407 | 64.5% | +6.36% | +0.190 | **2.27** | 11.2% | +1.34 | 0.94 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R2_T3_06_Ablate_NoCandle` | Track 3 · Oscillators/Scorecard | 1692 | 63.4% | +6.57% | +0.189 | **2.25** | 11.9% | +1.65 | 1.20 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R2_T3_11_EntryScore_Ge3` | Track 3 · Oscillators/Scorecard | 1618 | 63.5% | +6.52% | +0.187 | **2.23** | 11.7% | +1.63 | 1.06 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R2_T3_10_Ablate_NoMAReclaim` | Track 3 · Oscillators/Scorecard | 1829 | 63.8% | +6.42% | +0.185 | **2.22** | 12.1% | +1.76 | 1.10 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R2_T3_02_Miner_DTosc_DualTF` | Track 3 · Oscillators/Scorecard | 838 | 63.4% | +5.50% | +0.158 | **2.01** | 12.3% | +1.00 | 0.76 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R2_T3_04_BW_AO_Bull` | Track 3 · Oscillators/Scorecard | 1512 | 61.8% | +5.85% | +0.166 | **1.99** | 13.1% | +1.56 | 1.11 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R2_T3_05_BW_AO_Strict` | Track 3 · Oscillators/Scorecard | 1050 | 63.2% | +5.94% | +0.164 | **1.99** | 12.3% | +1.17 | 1.15 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+
+#### Weekly — Track 4 · Regime/Vol
+
+| ID | Track | Dev n | Dev Win% | Dev AvgRet | Dev AvgR | Dev PF | Dev Inv% | Dev cSh | Dev Bear PF | Verdict | Holdout Summary |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
+| `R2_T4_02_SPY_50_Gt_200D` | Track 4 · Regime/Vol | 1664 | 67.2% | +7.50% | +0.223 | **2.77** | 8.8% | +2.14 | 2.39 | **CANDIDATE_PASS** | PF `2.93`, cSh `+2.12`, Win `65.6%`, Bear PF `4.37`, `n=1548` |
+| `R2_T4_03_SPY_Weekly_50W` | Track 4 · Regime/Vol | 1676 | 66.6% | +7.17% | +0.216 | **2.66** | 8.9% | +2.02 | 1.28 | **CANDIDATE_PASS** | PF `2.93`, cSh `+2.07`, Win `65.7%`, Bear PF `2.20`, `n=1575` |
+| `R2_T4_01_SPY_Above_200D` | Track 4 · Regime/Vol | 1700 | 64.5% | +6.56% | +0.196 | **2.35** | 10.0% | +1.84 | 1.39 | **CANDIDATE_PASS** | PF `2.65`, cSh `+2.00`, Win `64.7%`, Bear PF `1.79`, `n=1593` |
 | `R2_T4_10_Vol_Accum_Any` | Track 4 · Regime/Vol | 1902 | 65.1% | +6.95% | +0.212 | **2.39** | 11.0% | +1.83 | 1.24 | **REJECTED_ON_HOLDOUT** | PF `2.37`, cSh `+1.76`, Win `64.1%`, Bear PF `1.42`, `n=1810` |
 | `R2_T4_06_ADX_Ge_18` | Track 4 · Regime/Vol | 1608 | 65.0% | +6.87% | +0.212 | **2.38** | 10.4% | +1.74 | 1.24 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
 | `R2_T4_08_CMF20_Positive` | Track 4 · Regime/Vol | 1682 | 65.3% | +6.88% | +0.202 | **2.38** | 10.0% | +1.72 | 1.25 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
 | `R2_T4_07_ADX18_PlusDI` | Track 4 · Regime/Vol | 1129 | 63.6% | +7.12% | +0.203 | **2.38** | 8.2% | +1.66 | 1.40 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
-| `R2_T1_05_ATR_Buf_Stop_05` | Track 1 · Exit/Risk | 1964 | 65.8% | +6.94% | +0.189 | **2.36** | 9.7% | +1.83 | 1.16 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
-| `R2_T1_08_Scale50_15R_BE` | Track 1 · Exit/Risk | 1987 | 65.3% | +6.73% | +0.200 | **2.33** | 11.9% | +1.80 | 1.14 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
-| `R2_T1_06_Min_RR_15` | Track 1 · Exit/Risk | 1905 | 64.3% | +6.77% | +0.200 | **2.32** | 12.4% | +1.82 | 1.11 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
 | `R2_T4_05_Chop_Lt_618` | Track 4 · Regime/Vol | 1922 | 64.5% | +6.74% | +0.204 | **2.32** | 11.5% | +1.81 | 1.18 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
-| `R2_T1_09_Scale33_20R_BE` | Track 1 · Exit/Risk | 1983 | 64.4% | +6.78% | +0.198 | **2.32** | 12.3% | +1.79 | 1.14 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
 | `R2_T4_04_SPY_Bear_Tighten` | Track 4 · Regime/Vol | 1993 | 65.6% | +6.56% | +0.196 | **2.31** | 11.5% | +1.80 | 1.11 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
 | `R2_T4_09_OBV_Above_SMA20` | Track 4 · Regime/Vol | 1584 | 63.4% | +6.69% | +0.191 | **2.28** | 10.7% | +1.51 | 1.25 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+
+#### Weekly — Track 1 + Track 4 Combo
+
+| ID | Track | Dev n | Dev Win% | Dev AvgRet | Dev AvgR | Dev PF | Dev Inv% | Dev cSh | Dev Bear PF | Verdict | Holdout Summary |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
+| `R2_COMBO_T1_T4` | Track 1 + Track 4 Combo | 1164 | 67.8% | +13.00% | +0.380 | **3.46** | 13.9% | +2.42 | 1.78 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+
+#### Weekly — Wave 2 + Wave 1 Combo
+
+| ID | Track | Dev n | Dev Win% | Dev AvgRet | Dev AvgR | Dev PF | Dev Inv% | Dev cSh | Dev Bear PF | Verdict | Holdout Summary |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
+| `R2_W2_COMBO_Best_Plus_Trail` | Wave 2 + Wave 1 Combo | 1319 | 66.0% | +11.87% | +0.421 | **2.90** | 19.3% | +2.02 | 1.24 | **CANDIDATE_PASS** | PF `2.91`, cSh `+1.95`, Win `65.9%`, Bear PF `1.58`, `n=1295` |
 
 **Weekly Locked Holdout Vault Evaluation (`89` Tickers):**
 
 - `R2_CHAMPION_V1` -> **ACTIVE_CHAMPION** | n=1879 · Win 64.5% · Ret +6.76% · R +0.230 · PF **2.43** · Inv 9.4% · cSh +1.84 | Bear: `1.44` | Active production baseline
-- `R2_T1_01_Trail_ATR25_NoCap` -> **CANDIDATE_PASS** | n=1295 · Win 66.9% · Ret +11.37% · R +0.372 · PF **2.86** · Inv 15.2% · cSh +1.94 | Bear: `1.43` | CANDIDATE_PASS Holdout (PF 2.86 vs 2.43, cSh +1.94 vs +1.84, Bear PF 1.43)
+- `R2_W2_COMBO_Best_Plus_Trail` -> **CANDIDATE_PASS** | n=1295 · Win 65.9% · Ret +10.90% · R +0.397 · PF **2.91** · Inv 17.6% · cSh +1.95 | Bear: `1.58` | CANDIDATE_PASS Holdout (PF 2.91 vs 2.43, cSh +1.95 vs +1.84, Bear PF 1.58)
 - `R2_T1_02_Trail_ATR30_NoCap` -> **CANDIDATE_PASS** | n=1270 · Win 67.4% · Ret +11.65% · R +0.388 · PF **2.95** · Inv 15.0% · cSh +1.97 | Bear: `1.50` | CANDIDATE_PASS Holdout (PF 2.95 vs 2.43, cSh +1.97 vs +1.84, Bear PF 1.50)
-- `R2_T1_03_Trail_EMA20_NoCap` -> **CANDIDATE_PASS** | n=1302 · Win 67.3% · Ret +11.11% · R +0.364 · PF **2.83** · Inv 15.1% · cSh +1.97 | Bear: `1.47` | CANDIDATE_PASS Holdout (PF 2.83 vs 2.43, cSh +1.97 vs +1.84, Bear PF 1.47)
-- `R2_T1_04_Trail_ATR25_KeepTgt` -> **CANDIDATE_PASS** | n=1314 · Win 67.0% · Ret +11.02% · R +0.358 · PF **2.81** · Inv 15.0% · cSh +2.01 | Bear: `1.41` | CANDIDATE_PASS Holdout (PF 2.81 vs 2.43, cSh +2.01 vs +1.84, Bear PF 1.41)
-- `R2_T1_07_Min_RR_20` -> **REJECTED_ON_HOLDOUT** | n=1638 · Win 64.2% · Ret +6.99% · R +0.248 · PF **2.48** · Inv 9.5% · cSh +1.78 | Bear: `1.57` | Did not beat Champion on Holdout (PF 2.48 vs 2.43, cSh +1.78 vs +1.84, AvgR +0.248 vs +0.230)
-- `R2_T4_01_SPY_Above_200D` -> **CANDIDATE_PASS** | n=1593 · Win 64.7% · Ret +6.90% · R +0.235 · PF **2.65** · Inv 6.4% · cSh +2.00 | Bear: `1.79` | CANDIDATE_PASS Holdout (PF 2.65 vs 2.43, cSh +2.00 vs +1.84, Bear PF 1.79)
 - `R2_T4_02_SPY_50_Gt_200D` -> **CANDIDATE_PASS** | n=1548 · Win 65.6% · Ret +7.44% · R +0.254 · PF **2.93** · Inv 5.8% · cSh +2.12 | Bear: `4.37` | CANDIDATE_PASS Holdout (PF 2.93 vs 2.43, cSh +2.12 vs +1.84, Bear PF 4.37)
+- `R2_T1_01_Trail_ATR25_NoCap` -> **CANDIDATE_PASS** | n=1295 · Win 66.9% · Ret +11.37% · R +0.372 · PF **2.86** · Inv 15.2% · cSh +1.94 | Bear: `1.43` | CANDIDATE_PASS Holdout (PF 2.86 vs 2.43, cSh +1.94 vs +1.84, Bear PF 1.43)
+- `R2_T1_04_Trail_ATR25_KeepTgt` -> **CANDIDATE_PASS** | n=1314 · Win 67.0% · Ret +11.02% · R +0.358 · PF **2.81** · Inv 15.0% · cSh +2.01 | Bear: `1.41` | CANDIDATE_PASS Holdout (PF 2.81 vs 2.43, cSh +2.01 vs +1.84, Bear PF 1.41)
+- `R2_T1_03_Trail_EMA20_NoCap` -> **CANDIDATE_PASS** | n=1302 · Win 67.3% · Ret +11.11% · R +0.364 · PF **2.83** · Inv 15.1% · cSh +1.97 | Bear: `1.47` | CANDIDATE_PASS Holdout (PF 2.83 vs 2.43, cSh +1.97 vs +1.84, Bear PF 1.47)
 - `R2_T4_03_SPY_Weekly_50W` -> **CANDIDATE_PASS** | n=1575 · Win 65.7% · Ret +7.42% · R +0.256 · PF **2.93** · Inv 5.7% · cSh +2.07 | Bear: `2.20` | CANDIDATE_PASS Holdout (PF 2.93 vs 2.43, cSh +2.07 vs +1.84, Bear PF 2.20)
+- `R2_T4_01_SPY_Above_200D` -> **CANDIDATE_PASS** | n=1593 · Win 64.7% · Ret +6.90% · R +0.235 · PF **2.65** · Inv 6.4% · cSh +2.00 | Bear: `1.79` | CANDIDATE_PASS Holdout (PF 2.65 vs 2.43, cSh +2.00 vs +1.84, Bear PF 1.79)
+- `R2_T2_06_Pivot_LocalATR_30` -> **REJECTED_ON_HOLDOUT** | n=1867 · Win 65.5% · Ret +7.22% · R +0.260 · PF **2.66** · Inv 11.1% · cSh +1.77 | Bear: `1.63` | Did not beat Champion on Holdout (PF 2.66 vs 2.43, cSh +1.77 vs +1.84, AvgR +0.260 vs +0.230)
+- `R2_T1_07_Min_RR_20` -> **REJECTED_ON_HOLDOUT** | n=1638 · Win 64.2% · Ret +6.99% · R +0.248 · PF **2.48** · Inv 9.5% · cSh +1.78 | Bear: `1.57` | Did not beat Champion on Holdout (PF 2.48 vs 2.43, cSh +1.78 vs +1.84, AvgR +0.248 vs +0.230)
 - `R2_T4_10_Vol_Accum_Any` -> **REJECTED_ON_HOLDOUT** | n=1810 · Win 64.1% · Ret +6.58% · R +0.220 · PF **2.37** · Inv 9.2% · cSh +1.76 | Bear: `1.42` | Did not beat Champion on Holdout (PF 2.37 vs 2.43, cSh +1.76 vs +1.84, AvgR +0.220 vs +0.230)
 
 ### 3B. Daily Challengers
+
+**Daily Leaderboard (Active Champion & Holdout Passers):**
 
 | ID | Track | Dev n | Dev Win% | Dev AvgRet | Dev AvgR | Dev PF | Dev Inv% | Dev cSh | Dev Bear PF | Verdict | Holdout Summary |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
@@ -79,31 +148,88 @@ Git-tracked Champion/Challenger governance ledger protecting production Package 
 | `R2_T4_01_SPY_Above_200D` | Track 4 · Regime/Vol | 2568 | 60.9% | +3.63% | +0.168 | **2.06** | 10.2% | +1.62 | 1.76 | **CANDIDATE_PASS** | PF `1.88`, cSh `+1.08`, Win `61.9%`, Bear PF `1.84`, `n=2386` |
 | `R2_T4_02_SPY_50_Gt_200D` | Track 4 · Regime/Vol | 2520 | 60.6% | +3.59% | +0.165 | **2.05** | 10.7% | +1.85 | 1.86 | **CANDIDATE_PASS** | PF `1.88`, cSh `+1.09`, Win `61.6%`, Bear PF `2.43`, `n=2321` |
 | `R2_T4_03_SPY_Weekly_50W` | Track 4 · Regime/Vol | 2551 | 60.7% | +3.56% | +0.170 | **2.04** | 10.1% | +1.74 | 1.28 | **CANDIDATE_PASS** | PF `1.91`, cSh `+1.30`, Win `62.2%`, Bear PF `1.62`, `n=2374` |
-| `R2_T4_06_ADX_Ge_18` | Track 4 · Regime/Vol | 2330 | 60.8% | +3.48% | +0.157 | **2.00** | 10.6% | +1.62 | 1.28 | **REJECTED_ON_HOLDOUT** | PF `1.87`, cSh `+1.05`, Win `61.9%`, Bear PF `1.38`, `n=2141` |
+
+#### Daily — Track 1 · Exit/Risk
+
+| ID | Track | Dev n | Dev Win% | Dev AvgRet | Dev AvgR | Dev PF | Dev Inv% | Dev cSh | Dev Bear PF | Verdict | Holdout Summary |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
+| `R2_T1_04_Trail_ATR25_KeepTgt` | Track 1 · Exit/Risk | 2318 | 62.9% | +5.78% | +0.259 | **2.24** | 17.7% | +1.78 | 1.32 | **CANDIDATE_PASS** | PF `2.11`, cSh `+1.46`, Win `62.3%`, Bear PF `1.44`, `n=2154` |
+| `R2_T1_01_Trail_ATR25_NoCap` | Track 1 · Exit/Risk | 2253 | 62.1% | +5.85% | +0.257 | **2.23** | 17.9% | +1.71 | 1.27 | **CANDIDATE_PASS** | PF `2.17`, cSh `+1.36`, Win `62.0%`, Bear PF `1.48`, `n=2109` |
+| `R2_T1_03_Trail_EMA20_NoCap` | Track 1 · Exit/Risk | 2248 | 62.2% | +5.80% | +0.258 | **2.22** | 18.0% | +1.69 | 1.26 | **CANDIDATE_PASS** | PF `2.09`, cSh `+1.42`, Win `62.0%`, Bear PF `1.43`, `n=2112` |
+| `R2_T1_02_Trail_ATR30_NoCap` | Track 1 · Exit/Risk | 2238 | 62.2% | +5.89% | +0.262 | **2.22** | 18.0% | +1.66 | 1.24 | **CANDIDATE_PASS** | PF `2.14`, cSh `+1.44`, Win `62.1%`, Bear PF `1.49`, `n=2098` |
 | `R2_T1_07_Min_RR_20` | Track 1 · Exit/Risk | 820 | 56.7% | +3.55% | +0.184 | **1.96** | 23.8% | +1.03 | 1.45 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
-| `R2_T4_04_SPY_Bear_Tighten` | Track 4 · Regime/Vol | 3004 | 60.7% | +3.38% | +0.152 | **1.92** | 11.3% | +1.50 | 1.15 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
-| `R2_T4_05_Chop_Lt_618` | Track 4 · Regime/Vol | 2893 | 60.3% | +3.34% | +0.151 | **1.91** | 11.3% | +1.38 | 1.13 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
 | `R2_T1_05_ATR_Buf_Stop_05` | Track 1 · Exit/Risk | 2991 | 60.4% | +3.38% | +0.139 | **1.90** | 10.2% | +1.41 | 1.10 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
 | `R2_T1_08_Scale50_15R_BE` | Track 1 · Exit/Risk | 3002 | 60.4% | +3.34% | +0.149 | **1.89** | 11.5% | +1.43 | 1.12 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
 | `R2_T1_09_Scale33_20R_BE` | Track 1 · Exit/Risk | 3000 | 59.9% | +3.37% | +0.152 | **1.89** | 11.8% | +1.42 | 1.12 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
 | `R2_T1_06_Min_RR_15` | Track 1 · Exit/Risk | 1829 | 58.5% | +3.32% | +0.152 | **1.86** | 16.2% | +1.18 | 1.23 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+
+#### Daily — Track 2 · Wave/Pivots
+
+| ID | Track | Dev n | Dev Win% | Dev AvgRet | Dev AvgR | Dev PF | Dev Inv% | Dev cSh | Dev Bear PF | Verdict | Holdout Summary |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
+| `R2_T2_01_NEoWave_W3_Velocity` | Track 2 · Wave/Pivots | 2573 | 60.6% | +3.39% | +0.139 | **1.88** | 9.6% | +1.47 | 1.03 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R2_T2_08_Pivot_LocalATR_50` | Track 2 · Wave/Pivots | 3385 | 60.4% | +3.16% | +0.158 | **1.88** | 13.9% | +1.21 | 1.16 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R2_T2_04_BW_Fractal_Turn` | Track 2 · Wave/Pivots | 2781 | 60.6% | +3.31% | +0.147 | **1.87** | 11.2% | +1.33 | 1.11 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R2_T2_02_NEoWave_02_TL_Hold` | Track 2 · Wave/Pivots | 2891 | 60.1% | +3.28% | +0.145 | **1.86** | 11.4% | +1.41 | 1.06 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R2_T2_03_NEoWave_02_Early_Stop` | Track 2 · Wave/Pivots | 3198 | 58.3% | +2.98% | +0.132 | **1.86** | 9.3% | +1.34 | 1.07 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R2_T2_07_Pivot_LocalATR_40` | Track 2 · Wave/Pivots | 3647 | 58.4% | +2.66% | +0.153 | **1.72** | 18.1% | +1.12 | 1.08 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R2_T2_06_Pivot_LocalATR_30` | Track 2 · Wave/Pivots | 3714 | 59.1% | +2.44% | +0.182 | **1.69** | 22.2% | +1.16 | 1.12 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R2_T2_10_Pivot_Tight_ZigZag` | Track 2 · Wave/Pivots | 3575 | 58.8% | +2.27% | +0.161 | **1.63** | 21.3% | +1.05 | 1.14 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R2_T2_09_Pivot_BW_Fractals` | Track 2 · Wave/Pivots | 3094 | 59.1% | +1.83% | +0.186 | **1.53** | 29.1% | +0.79 | 0.91 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R2_T2_05_BW_Fractal_BOS` | Track 2 · Wave/Pivots | 1146 | 59.3% | +2.13% | +0.074 | **1.51** | 7.2% | +0.74 | 1.16 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+
+#### Daily — Track 3 · Oscillators/Scorecard
+
+| ID | Track | Dev n | Dev Win% | Dev AvgRet | Dev AvgR | Dev PF | Dev Inv% | Dev cSh | Dev Bear PF | Verdict | Holdout Summary |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
+| `R2_T3_02_Miner_DTosc_DualTF` | Track 3 · Oscillators/Scorecard | 888 | 61.8% | +3.77% | +0.154 | **2.01** | 8.7% | +0.83 | 0.83 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R2_T3_05_BW_AO_Strict` | Track 3 · Oscillators/Scorecard | 1160 | 62.8% | +3.33% | +0.149 | **1.92** | 8.2% | +0.84 | 0.80 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R2_T3_12_Score_Replace_RSI_DTosc` | Track 3 · Oscillators/Scorecard | 3067 | 60.4% | +3.32% | +0.154 | **1.89** | 11.6% | +1.50 | 1.10 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R2_T3_08_Ablate_NoRSIDiv` | Track 3 · Oscillators/Scorecard | 2980 | 60.2% | +3.32% | +0.149 | **1.88** | 11.5% | +1.42 | 1.10 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R2_T3_01_Miner_DTosc_Cross` | Track 3 · Oscillators/Scorecard | 1753 | 59.6% | +3.22% | +0.154 | **1.88** | 10.6% | +1.09 | 1.16 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R2_T3_13_Score_Replace_Vol_AO` | Track 3 · Oscillators/Scorecard | 3034 | 60.1% | +3.28% | +0.147 | **1.87** | 11.8% | +1.39 | 1.09 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R2_T3_07_Ablate_NoVolSig` | Track 3 · Oscillators/Scorecard | 2968 | 60.2% | +3.28% | +0.149 | **1.87** | 11.4% | +1.36 | 1.09 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R2_T3_09_Ablate_NoMomReclaim` | Track 3 · Oscillators/Scorecard | 2876 | 59.9% | +3.23% | +0.145 | **1.86** | 11.8% | +1.32 | 1.09 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R2_T3_03_Miner_DTosc_OS_Turn` | Track 3 · Oscillators/Scorecard | 2191 | 59.2% | +3.18% | +0.147 | **1.84** | 11.4% | +1.22 | 1.12 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R2_T3_10_Ablate_NoMAReclaim` | Track 3 · Oscillators/Scorecard | 2345 | 60.8% | +3.16% | +0.127 | **1.81** | 10.5% | +1.20 | 0.98 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R2_T3_14_Score_7Check_Ge3` | Track 3 · Oscillators/Scorecard | 2716 | 59.9% | +3.08% | +0.137 | **1.80** | 11.3% | +1.33 | 1.10 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R2_T3_06_Ablate_NoCandle` | Track 3 · Oscillators/Scorecard | 2459 | 60.7% | +3.02% | +0.125 | **1.76** | 11.0% | +1.18 | 1.03 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R2_T3_11_EntryScore_Ge3` | Track 3 · Oscillators/Scorecard | 2255 | 60.6% | +2.95% | +0.121 | **1.74** | 10.7% | +1.10 | 0.95 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R2_T3_04_BW_AO_Bull` | Track 3 · Oscillators/Scorecard | 2099 | 61.4% | +2.76% | +0.125 | **1.72** | 9.4% | +1.01 | 1.05 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+
+#### Daily — Track 4 · Regime/Vol
+
+| ID | Track | Dev n | Dev Win% | Dev AvgRet | Dev AvgR | Dev PF | Dev Inv% | Dev cSh | Dev Bear PF | Verdict | Holdout Summary |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
+| `R2_T4_01_SPY_Above_200D` | Track 4 · Regime/Vol | 2568 | 60.9% | +3.63% | +0.168 | **2.06** | 10.2% | +1.62 | 1.76 | **CANDIDATE_PASS** | PF `1.88`, cSh `+1.08`, Win `61.9%`, Bear PF `1.84`, `n=2386` |
+| `R2_T4_02_SPY_50_Gt_200D` | Track 4 · Regime/Vol | 2520 | 60.6% | +3.59% | +0.165 | **2.05** | 10.7% | +1.85 | 1.86 | **CANDIDATE_PASS** | PF `1.88`, cSh `+1.09`, Win `61.6%`, Bear PF `2.43`, `n=2321` |
+| `R2_T4_03_SPY_Weekly_50W` | Track 4 · Regime/Vol | 2551 | 60.7% | +3.56% | +0.170 | **2.04** | 10.1% | +1.74 | 1.28 | **CANDIDATE_PASS** | PF `1.91`, cSh `+1.30`, Win `62.2%`, Bear PF `1.62`, `n=2374` |
+| `R2_T4_06_ADX_Ge_18` | Track 4 · Regime/Vol | 2330 | 60.8% | +3.48% | +0.157 | **2.00** | 10.6% | +1.62 | 1.28 | **REJECTED_ON_HOLDOUT** | PF `1.87`, cSh `+1.05`, Win `61.9%`, Bear PF `1.38`, `n=2141` |
+| `R2_T4_04_SPY_Bear_Tighten` | Track 4 · Regime/Vol | 3004 | 60.7% | +3.38% | +0.152 | **1.92** | 11.3% | +1.50 | 1.15 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
+| `R2_T4_05_Chop_Lt_618` | Track 4 · Regime/Vol | 2893 | 60.3% | +3.34% | +0.151 | **1.91** | 11.3% | +1.38 | 1.13 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
 | `R2_T4_07_ADX18_PlusDI` | Track 4 · Regime/Vol | 1471 | 60.8% | +3.33% | +0.135 | **1.85** | 10.1% | +1.14 | 1.04 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
 | `R2_T4_09_OBV_Above_SMA20` | Track 4 · Regime/Vol | 2179 | 60.6% | +3.18% | +0.126 | **1.83** | 9.5% | +1.26 | 1.10 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
 | `R2_T4_10_Vol_Accum_Any` | Track 4 · Regime/Vol | 2753 | 60.2% | +3.16% | +0.137 | **1.82** | 11.3% | +1.37 | 1.04 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
 | `R2_T4_08_CMF20_Positive` | Track 4 · Regime/Vol | 2219 | 59.7% | +2.90% | +0.128 | **1.72** | 11.0% | +0.97 | 0.93 | **REJECTED_ON_DEV** | — *(blocked at Dev)* |
 
+#### Daily — Track 1 + Track 4 Combo
+
+| ID | Track | Dev n | Dev Win% | Dev AvgRet | Dev AvgR | Dev PF | Dev Inv% | Dev cSh | Dev Bear PF | Verdict | Holdout Summary |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
+| `R2_COMBO_T1_T4` | Track 1 + Track 4 Combo | 2002 | 64.4% | +6.03% | +0.275 | **2.43** | 16.2% | +1.94 | 1.89 | **CANDIDATE_PASS** | PF `2.22`, cSh `+1.48`, Win `62.6%`, Bear PF `2.18`, `n=1876` |
+
 **Daily Locked Holdout Vault Evaluation (`89` Tickers):**
 
 - `R2_CHAMPION_V1` -> **ACTIVE_CHAMPION** | n=2780 · Win 61.5% · Ret +3.09% · R +0.147 · PF **1.81** · Inv 11.1% · cSh +1.13 | Bear: `1.29` | Active production baseline
-- `R2_T1_01_Trail_ATR25_NoCap` -> **CANDIDATE_PASS** | n=2109 · Win 62.0% · Ret +5.73% · R +0.236 · PF **2.17** · Inv 18.0% · cSh +1.36 | Bear: `1.48` | CANDIDATE_PASS Holdout (PF 2.17 vs 1.81, cSh +1.36 vs +1.13, Bear PF 1.48)
-- `R2_T1_02_Trail_ATR30_NoCap` -> **CANDIDATE_PASS** | n=2098 · Win 62.1% · Ret +5.61% · R +0.240 · PF **2.14** · Inv 18.0% · cSh +1.44 | Bear: `1.49` | CANDIDATE_PASS Holdout (PF 2.14 vs 1.81, cSh +1.44 vs +1.13, Bear PF 1.49)
-- `R2_T1_03_Trail_EMA20_NoCap` -> **CANDIDATE_PASS** | n=2112 · Win 62.0% · Ret +5.43% · R +0.234 · PF **2.09** · Inv 18.2% · cSh +1.42 | Bear: `1.43` | CANDIDATE_PASS Holdout (PF 2.09 vs 1.81, cSh +1.42 vs +1.13, Bear PF 1.43)
+- `R2_COMBO_T1_T4` -> **CANDIDATE_PASS** | n=1876 · Win 62.6% · Ret +5.66% · R +0.247 · PF **2.22** · Inv 16.6% · cSh +1.48 | Bear: `2.18` | CANDIDATE_PASS Holdout (PF 2.22 vs 1.81, cSh +1.48 vs +1.13, Bear PF 2.18)
 - `R2_T1_04_Trail_ATR25_KeepTgt` -> **CANDIDATE_PASS** | n=2154 · Win 62.3% · Ret +5.47% · R +0.237 · PF **2.11** · Inv 17.6% · cSh +1.46 | Bear: `1.44` | CANDIDATE_PASS Holdout (PF 2.11 vs 1.81, cSh +1.46 vs +1.13, Bear PF 1.44)
+- `R2_T1_01_Trail_ATR25_NoCap` -> **CANDIDATE_PASS** | n=2109 · Win 62.0% · Ret +5.73% · R +0.236 · PF **2.17** · Inv 18.0% · cSh +1.36 | Bear: `1.48` | CANDIDATE_PASS Holdout (PF 2.17 vs 1.81, cSh +1.36 vs +1.13, Bear PF 1.48)
+- `R2_T1_03_Trail_EMA20_NoCap` -> **CANDIDATE_PASS** | n=2112 · Win 62.0% · Ret +5.43% · R +0.234 · PF **2.09** · Inv 18.2% · cSh +1.42 | Bear: `1.43` | CANDIDATE_PASS Holdout (PF 2.09 vs 1.81, cSh +1.42 vs +1.13, Bear PF 1.43)
+- `R2_T1_02_Trail_ATR30_NoCap` -> **CANDIDATE_PASS** | n=2098 · Win 62.1% · Ret +5.61% · R +0.240 · PF **2.14** · Inv 18.0% · cSh +1.44 | Bear: `1.49` | CANDIDATE_PASS Holdout (PF 2.14 vs 1.81, cSh +1.44 vs +1.13, Bear PF 1.49)
 - `R2_T4_01_SPY_Above_200D` -> **CANDIDATE_PASS** | n=2386 · Win 61.9% · Ret +3.20% · R +0.150 · PF **1.88** · Inv 10.4% · cSh +1.08 | Bear: `1.84` | CANDIDATE_PASS Holdout (PF 1.88 vs 1.81, cSh +1.08 vs +1.13, Bear PF 1.84)
 - `R2_T4_02_SPY_50_Gt_200D` -> **CANDIDATE_PASS** | n=2321 · Win 61.6% · Ret +3.15% · R +0.153 · PF **1.88** · Inv 10.4% · cSh +1.09 | Bear: `2.43` | CANDIDATE_PASS Holdout (PF 1.88 vs 1.81, cSh +1.09 vs +1.13, Bear PF 2.43)
 - `R2_T4_03_SPY_Weekly_50W` -> **CANDIDATE_PASS** | n=2374 · Win 62.2% · Ret +3.26% · R +0.156 · PF **1.91** · Inv 10.2% · cSh +1.30 | Bear: `1.62` | CANDIDATE_PASS Holdout (PF 1.91 vs 1.81, cSh +1.30 vs +1.13, Bear PF 1.62)
 - `R2_T4_06_ADX_Ge_18` -> **REJECTED_ON_HOLDOUT** | n=2141 · Win 61.9% · Ret +3.22% · R +0.161 · PF **1.87** · Inv 10.3% · cSh +1.05 | Bear: `1.38` | Did not beat Champion on Holdout (PF 1.87 vs 1.81, cSh +1.05 vs +1.13, AvgR +0.161 vs +0.147)
-- `R2_COMBO_T1_T4` -> **CANDIDATE_PASS** | n=1876 · Win 62.6% · Ret +5.66% · R +0.247 · PF **2.22** · Inv 16.6% · cSh +1.48 | Bear: `2.18` | CANDIDATE_PASS Holdout (PF 2.22 vs 1.81, cSh +1.48 vs +1.13, Bear PF 2.18)
 
 ---
 

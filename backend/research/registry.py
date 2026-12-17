@@ -440,10 +440,19 @@ def render_experiment_log(
         "",
         "---",
         "",
-        "## 3. Round 2 Challengers (Tracks 1 & 4 — Dev Leaderboard & Holdout Vault Verdicts)",
+        "## 3. Round 2 Challengers (Tracks 1–4 — Dev Leaderboard & Holdout Vault Verdicts)",
         "",
     ])
 
+    track_order = [
+        "Champion v1.0",
+        "Track 1 · Exit/Risk",
+        "Track 2 · Wave/Pivots",
+        "Track 3 · Oscillators/Scorecard",
+        "Track 4 · Regime/Vol",
+        "Track 1 + Track 4 Combo",
+        "Wave 2 + Wave 1 Combo",
+    ]
     r2 = [e for e in experiments if e.get("round") == 2]
     for tf in ("weekly", "daily"):
         tf_rows = [e for e in r2 if e.get("timeframe") == tf]
@@ -452,40 +461,61 @@ def render_experiment_log(
         if not tf_rows:
             lines.append("_No Round 2 challengers logged yet._\n")
             continue
-        lines.extend([
-            "| ID | Track | Dev n | Dev Win% | Dev AvgRet | Dev AvgR | Dev PF | Dev Inv% | Dev cSh | Dev Bear PF | Verdict | Holdout Summary |",
-            "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|",
-        ])
+
         def _sort_key(row: dict[str, Any]) -> tuple[int, float, float]:
-            is_champ = 0 if row.get("verdict") == "ACTIVE_CHAMPION" else (1 if row.get("verdict") == "CANDIDATE_PASS" else 2)
+            verdict = row.get("verdict")
+            is_champ = 0 if verdict == "ACTIVE_CHAMPION" else (1 if verdict == "CANDIDATE_PASS" else 2)
             dm = row.get("dev") or {}
             return (is_champ, -_fnum(dm.get("pf"), 0.0), -_fnum(dm.get("cohort_sharpe"), -9.0))
 
-        for row in sorted(tf_rows, key=_sort_key):
-            dm = row.get("dev") or {}
-            db = row.get("dev_bear") or {}
-            ho = row.get("holdout")
-            ho_bear = row.get("holdout_bear") or {}
-            ho_str = (
-                f"PF `{_fmt_num(ho.get('pf'), '.2f')}`, cSh `{_fmt_num(ho.get('cohort_sharpe'), '+.2f')}`, "
-                f"Win `{_fmt_num(ho.get('win_rate'), '.1f', '%')}`, Bear PF `{_fmt_num(ho_bear.get('pf'), '.2f')}`, `n={ho.get('n', 0)}`"
-                if ho
-                else "— *(blocked at Dev)*"
-            )
-            lines.append(
-                f"| `{row['exp_id']}` | {row.get('track', '')} | {dm.get('n', 0)} | {_fmt_num(dm.get('win_rate'), '.1f', '%')} | "
-                f"{_fmt_num(dm.get('avg_ret'), '+.2f', '%')} | {_fmt_num(dm.get('avg_r'), '+.3f')} | **{_fmt_num(dm.get('pf'), '.2f')}** | "
-                f"{_fmt_num(dm.get('inv_pct'), '.1f', '%')} | {_fmt_num(dm.get('cohort_sharpe'), '+.2f')} | {_fmt_num(db.get('pf'), '.2f')} | "
-                f"**{row.get('verdict', '')}** | {ho_str} |"
-            )
-        lines.append("")
+        def _append_table(rows_subset: list[dict[str, Any]]) -> None:
+            lines.extend([
+                "| ID | Track | Dev n | Dev Win% | Dev AvgRet | Dev AvgR | Dev PF | Dev Inv% | Dev cSh | Dev Bear PF | Verdict | Holdout Summary |",
+                "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|",
+            ])
+            for row in rows_subset:
+                dm = row.get("dev") or {}
+                db = row.get("dev_bear") or {}
+                ho = row.get("holdout")
+                ho_bear = row.get("holdout_bear") or {}
+                ho_str = (
+                    f"PF `{_fmt_num(ho.get('pf'), '.2f')}`, cSh `{_fmt_num(ho.get('cohort_sharpe'), '+.2f')}`, "
+                    f"Win `{_fmt_num(ho.get('win_rate'), '.1f', '%')}`, Bear PF `{_fmt_num(ho_bear.get('pf'), '.2f')}`, `n={ho.get('n', 0)}`"
+                    if ho
+                    else "— *(blocked at Dev)*"
+                )
+                track_lbl = str(row.get("track", "")).replace("|", "/")
+                lines.append(
+                    f"| `{row['exp_id']}` | {track_lbl} | {dm.get('n', 0)} | {_fmt_num(dm.get('win_rate'), '.1f', '%')} | "
+                    f"{_fmt_num(dm.get('avg_ret'), '+.2f', '%')} | {_fmt_num(dm.get('avg_r'), '+.3f')} | **{_fmt_num(dm.get('pf'), '.2f')}** | "
+                    f"{_fmt_num(dm.get('inv_pct'), '.1f', '%')} | {_fmt_num(dm.get('cohort_sharpe'), '+.2f')} | {_fmt_num(db.get('pf'), '.2f')} | "
+                    f"**{row.get('verdict', '')}** | {ho_str} |"
+                )
+            lines.append("")
 
-        ho_passers = [row for row in tf_rows if row.get("evaluated_holdout")]
+        leaders = [r for r in tf_rows if r.get("verdict") in ("ACTIVE_CHAMPION", "CANDIDATE_PASS")]
+        if leaders:
+            lines.append(f"**{tf.capitalize()} Leaderboard (Active Champion & Holdout Passers):**")
+            lines.append("")
+            _append_table(sorted(leaders, key=_sort_key))
+
+        seen_tracks = list(dict.fromkeys([t for t in track_order if any(r.get("track") == t for r in tf_rows)] + [str(r.get("track", "")) for r in tf_rows]))
+        for trk in seen_tracks:
+            if trk == "Champion v1.0":
+                continue
+            sub_rows = sorted([r for r in tf_rows if r.get("track") == trk], key=_sort_key)
+            if not sub_rows:
+                continue
+            lines.append(f"#### {tf.capitalize()} — {trk}")
+            lines.append("")
+            _append_table(sub_rows)
+
+        ho_passers = [row for row in sorted(tf_rows, key=_sort_key) if row.get("evaluated_holdout")]
         if ho_passers:
             lines.append(f"**{tf.capitalize()} Locked Holdout Vault Evaluation (`89` Tickers):**")
             lines.append("")
             for row in ho_passers:
-                reason_txt = "; ".join(row.get("holdout_reasons") or [])
+                reason_txt = "; ".join(row.get("holdout_reasons") or []).replace("|", "/")
                 lines.append(
                     f"- `{row['exp_id']}` -> **{row['verdict']}** | {_fmt_row_metrics(row.get('holdout'))} | Bear: `{_fmt_num((row.get('holdout_bear') or {}).get('pf'), '.2f')}` | {reason_txt}"
                 )

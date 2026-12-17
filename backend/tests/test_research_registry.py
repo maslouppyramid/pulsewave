@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import bisect
 import json
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import pytest
 
 from backend.fetch_tiingo import load_watchlist_groups
@@ -21,6 +23,23 @@ from backend.research.registry import (
     load_champions,
     load_experiments,
     record_experiment,
+)
+from backend.research.wave2_lab import (
+    compute_ao,
+    compute_causal_fractals,
+    compute_dtosc,
+    compute_echo_checks,
+    detect_bw_fractal_pivots,
+    detect_local_atr_pivots,
+    detect_zigzag_pivots_fast,
+)
+from backend.resample import (
+    compute_atr,
+    compute_ema,
+    compute_macd,
+    compute_rsi,
+    compute_sma,
+    resample_ohlcv,
 )
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
@@ -64,6 +83,14 @@ def test_registry_files_and_anti_peeking(tmp_path: Path) -> None:
     exps = load_experiments()
     keys = [(e["exp_id"], e["timeframe"]) for e in exps]
     assert len(keys) == len(set(keys)), "Duplicate (exp_id, timeframe) found in experiments.jsonl"
+
+    # Verify Wave 2 Track 2 and Track 3 experiments are recorded cleanly for both timeframes
+    for tf in ("weekly", "daily"):
+        assert ("R2_T2_01_NEoWave_W3_Velocity", tf) in keys
+        assert ("R2_T2_06_Pivot_LocalATR_30", tf) in keys
+        assert ("R2_T3_01_Miner_DTosc_Cross", tf) in keys
+        assert ("R2_T3_06_Ablate_NoCandle", tf) in keys
+        assert ("R2_T3_14_Score_7Check_Ge3", tf) in keys
 
     for row in exps:
         if not row.get("evaluated_holdout", False):
@@ -200,3 +227,126 @@ def test_challenger_trade_simulator_causal_rules() -> None:
     # entry_est = 100, inv = 90 (risk=10), tgt = 115 -> R:R = 1.5
     assert _simulate_challenger_trade(o3, h3, l3, c3, dates, t=2, inv_price=90.0, tgt_price=115.0, long_horizon=10, min_rr=2.0) is None
     assert _simulate_challenger_trade(o3, h3, l3, c3, dates, t=2, inv_price=90.0, tgt_price=115.0, long_horizon=10, min_rr=1.5) is not None
+
+
+def _make_synthetic_ohlcv(n: int = 120) -> pd.DataFrame:
+    rng = np.random.default_rng(20261217)
+    idx = pd.bdate_range("2025-01-02", periods=n)
+    t_ax = np.arange(n, dtype=float)
+    wave = 100.0 + 0.35 * t_ax + 8.0 * np.sin(t_ax / 5.0) + 4.0 * np.cos(t_ax / 3.0)
+    noise = rng.normal(0.0, 0.9, size=n)
+    closes = np.maximum(20.0, wave + noise)
+    opens = closes + rng.normal(0.0, 0.6, size=n)
+    spread = np.abs(rng.normal(1.8, 0.7, size=n)) + 0.5
+    highs = np.maximum(opens, closes) + spread
+    lows = np.maximum(1.0, np.minimum(opens, closes) - spread)
+    vols = 1_000_000.0 * (1.0 + 0.5 * np.sin(t_ax / 4.0) ** 2 + np.abs(rng.normal(0.2, 0.3, size=n)))
+    return pd.DataFrame(
+        {"open": opens, "high": highs, "low": lows, "close": closes, "volume": vols},
+        index=idx,
+    )
+
+
+def test_wave2_indicators_causal_invariance() -> None:
+    df_full = _make_synthetic_ohlcv(120)
+    df_cut = df_full.iloc[:81]
+    t = 80
+
+    def _run_all(df: pd.DataFrame) -> dict[str, object]:
+        o = df["open"].to_numpy(dtype=float)
+        h = df["high"].to_numpy(dtype=float)
+        lo = df["low"].to_numpy(dtype=float)
+        c = df["close"].to_numpy(dtype=float)
+        v = df["volume"].to_numpy(dtype=float)
+        atr = compute_atr(df, 14).to_numpy(dtype=float)
+        rsi = compute_rsi(df["close"], 14).to_numpy(dtype=float)
+        ema9 = compute_ema(df["close"], 9).to_numpy(dtype=float)
+        ema21 = compute_ema(df["close"], 21).to_numpy(dtype=float)
+        ml, ms, _ = compute_macd(df["close"])
+        sma50 = compute_sma(df["close"], 50).to_numpy(dtype=float)
+        sma200 = compute_sma(df["close"], 200).to_numpy(dtype=float)
+
+        sk13, sd13 = compute_dtosc(c, 13, 8, 5, 5)
+        sk8, sd8 = compute_dtosc(c, 8, 5, 3, 3)
+        ao = compute_ao(h, lo)
+        frac = compute_causal_fractals(h, lo, c)
+        echo = compute_echo_checks(
+            o, h, lo, c, v, rsi, ema9, ema21,
+            ml.to_numpy(dtype=float), ms.to_numpy(dtype=float), sma50, sma200,
+        )
+        return {
+            "atr": atr,
+            "sk13": sk13,
+            "sd13": sd13,
+            "sk8": sk8,
+            "sd8": sd8,
+            "ao": ao,
+            "frac": frac,
+            "echo": echo,
+            "o": o,
+            "h": h,
+            "lo": lo,
+            "c": c,
+        }
+
+    r_cut = _run_all(df_cut)
+    r_full = _run_all(df_full)
+
+    # DTosc exact equality at bar t=80 (df[:81] vs df[:120])
+    for key in ("sk13", "sd13", "sk8", "sd8"):
+        v_cut = r_cut[key][t]
+        v_full = r_full[key][t]
+        assert np.isclose(v_cut, v_full, equal_nan=True), f"Lookahead leak in {key}"
+
+    # AO scalar and boolean signals identical at bar t=80
+    ao_cut = r_cut["ao"]
+    ao_full = r_full["ao"]
+    assert np.isclose(ao_cut["ao"][t], ao_full["ao"][t], equal_nan=True)
+    for bkey in ("ao_turn_up", "ao_saucer", "ao_zero_cross", "ao_twin_peaks", "ao_bull"):
+        assert bool(ao_cut[bkey][t]) == bool(ao_full[bkey][t]), f"Lookahead leak in {bkey}"
+
+    # Causal 5-bar fractals identical at bar t=80
+    f_cut = r_cut["frac"]
+    f_full = r_full["frac"]
+    for fkey in ("up_frac_at_t_minus_2", "dn_frac_at_t_minus_2", "bars_since_dn_frac", "fractal_bos_up"):
+        assert int(f_cut[fkey][t]) == int(f_full[fkey][t]), f"Lookahead leak in {fkey}"
+    assert np.isclose(f_cut["last_dn_frac_price"][t], f_full["last_dn_frac_price"][t], equal_nan=True)
+
+    # Echo 5-check scorecard identical at bar t=80
+    e_cut = r_cut["echo"]
+    e_full = r_full["echo"]
+    for ekey in ("c1_candle", "c2_vol", "c3_rsi_div", "c4_mom", "c5_ma", "ma_failed"):
+        assert bool(e_cut[ekey][t]) == bool(e_full[ekey][t]), f"Lookahead leak in {ekey}"
+
+    # Point-in-time sliced pivots identical when truncated causally at t=80
+    piv_loc_cut = detect_local_atr_pivots(r_cut["h"], r_cut["lo"], r_cut["c"], r_cut["atr"], 2.0, 0.03)
+    piv_loc_full_prefix = detect_local_atr_pivots(
+        r_full["h"][:81], r_full["lo"][:81], r_full["c"][:81], r_full["atr"][:81], 2.0, 0.03
+    )
+    assert [(p.idx, p.kind, p.price) for p in piv_loc_cut] == [(p.idx, p.kind, p.price) for p in piv_loc_full_prefix]
+
+    # Confirmed early Local-ATR pivots (idx <= 55) are invariant even to future bars up to 120
+    piv_loc_120 = detect_local_atr_pivots(r_full["h"], r_full["lo"], r_full["c"], r_full["atr"], 2.0, 0.03)
+    early_cut = [(p.idx, p.kind, round(p.price, 6)) for p in piv_loc_cut if p.idx <= 55]
+    early_120 = [(p.idx, p.kind, round(p.price, 6)) for p in piv_loc_120 if p.idx <= 55]
+    assert early_cut == early_120
+
+    piv_bw_cut = detect_bw_fractal_pivots(r_cut["h"], r_cut["lo"], r_cut["atr"], 1.5)
+    piv_bw_prefix = detect_bw_fractal_pivots(r_full["h"][:81], r_full["lo"][:81], r_full["atr"][:81], 1.5)
+    assert [(p.idx, p.kind, p.price) for p in piv_bw_cut] == [(p.idx, p.kind, p.price) for p in piv_bw_prefix]
+
+    piv_zz_cut = detect_zigzag_pivots_fast(r_cut["h"], r_cut["lo"], r_cut["c"], r_cut["atr"], "medium", "daily")
+    piv_zz_prefix = detect_zigzag_pivots_fast(
+        r_full["h"][:81], r_full["lo"][:81], r_full["c"][:81], r_full["atr"][:81], "medium", "daily"
+    )
+    assert [(p.idx, p.kind, p.price) for p in piv_zz_cut] == [(p.idx, p.kind, p.price) for p in piv_zz_prefix]
+
+    # Causal HTF bisect_right mapping must never select an incomplete week
+    w_df = resample_ohlcv(df_full, "weekly")
+    w_dates = [ix.strftime("%Y-%m-%d") for ix in w_df.index]
+    d_dates = [ix.strftime("%Y-%m-%d") for ix in df_full.index]
+    for d_str in d_dates:
+        w_pos = bisect.bisect_right(w_dates, d_str) - 1
+        if w_pos >= 0:
+            assert w_dates[w_pos] <= d_str, f"HTF week {w_dates[w_pos]} > daily date {d_str}"
+
