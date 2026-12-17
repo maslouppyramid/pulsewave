@@ -445,6 +445,7 @@ def render_experiment_log(
     ])
 
     track_order = [
+        "Champion v1.1",
         "Champion v1.0",
         "Track 1 · Exit/Risk",
         "Track 2 · Wave/Pivots",
@@ -462,9 +463,16 @@ def render_experiment_log(
             lines.append("_No Round 2 challengers logged yet._\n")
             continue
 
+        rank_map = {
+            "ACTIVE_CHAMPION": 0,
+            "PROMOTED_TO_V1_1": 1,
+            "CANDIDATE_PASS": 2,
+            "SUPERSEDED_CHAMPION": 3,
+        }
+
         def _sort_key(row: dict[str, Any]) -> tuple[int, float, float]:
-            verdict = row.get("verdict")
-            is_champ = 0 if verdict == "ACTIVE_CHAMPION" else (1 if verdict == "CANDIDATE_PASS" else 2)
+            verdict = str(row.get("verdict") or "")
+            is_champ = rank_map.get(verdict, 4)
             dm = row.get("dev") or {}
             return (is_champ, -_fnum(dm.get("pf"), 0.0), -_fnum(dm.get("cohort_sharpe"), -9.0))
 
@@ -493,15 +501,18 @@ def render_experiment_log(
                 )
             lines.append("")
 
-        leaders = [r for r in tf_rows if r.get("verdict") in ("ACTIVE_CHAMPION", "CANDIDATE_PASS")]
+        leaders = [
+            r for r in tf_rows
+            if r.get("verdict") in ("ACTIVE_CHAMPION", "PROMOTED_TO_V1_1", "CANDIDATE_PASS", "SUPERSEDED_CHAMPION")
+        ]
         if leaders:
-            lines.append(f"**{tf.capitalize()} Leaderboard (Active Champion & Holdout Passers):**")
+            lines.append(f"**{tf.capitalize()} Leaderboard (Active Champion, Holdout Passers & Prior Baseline):**")
             lines.append("")
             _append_table(sorted(leaders, key=_sort_key))
 
         seen_tracks = list(dict.fromkeys([t for t in track_order if any(r.get("track") == t for r in tf_rows)] + [str(r.get("track", "")) for r in tf_rows]))
         for trk in seen_tracks:
-            if trk == "Champion v1.0":
+            if trk in ("Champion v1.0", "Champion v1.1"):
                 continue
             sub_rows = sorted([r for r in tf_rows if r.get("track") == trk], key=_sort_key)
             if not sub_rows:

@@ -48,6 +48,7 @@ from backend.research.registry import (
     backfill_round1_history,
     check_dev_gate,
     check_holdout_gate,
+    load_experiments,
     load_universe_splits,
     record_experiment,
     render_experiment_log,
@@ -56,8 +57,13 @@ from backend.research.registry import (
 from backend.resample import compute_atr, compute_ema, compute_sma, resample_ohlcv
 
 SIDECARS_PATH = BENCH20Y_DIR / "_sidecars_v1.pkl"
-CHAMPION_TAG = "pkg1-champion-v1.0"
-CHAMPION_COMMIT = "6554f103b34cb7442558e71ce6f4bee754e6bd15"
+CHAMPION_VERSION = "v1.1"
+CHAMPION_TAG = "pkg1-champion-v1.1"
+CHAMPION_COMMIT = "75de77a09b496edd9c168bd547c2c3082b402b93"
+CHAMPION_PROMOTED_FROM = {
+    "weekly": "R2_T1_02_Trail_ATR30_NoCap",
+    "daily": "R2_COMBO_T1_T4",
+}
 
 CHAMPION_SPECS: dict[str, dict[str, Any]] = {
     "weekly": {
@@ -67,6 +73,9 @@ CHAMPION_SPECS: dict[str, dict[str, Any]] = {
         "partial_15r_be": True,
         "partial_frac": 0.33,
         "partial_r": 1.5,
+        "runner_trail": "atr30",
+        "uncap_3r": True,
+        "ignore_fib_target_on_runner": True,
     },
     "daily": {
         "mode": "pullback",
@@ -75,12 +84,16 @@ CHAMPION_SPECS: dict[str, dict[str, Any]] = {
         "partial_15r_be": True,
         "partial_frac": 0.33,
         "partial_r": 1.5,
+        "runner_trail": "atr25",
+        "uncap_3r": True,
+        "ignore_fib_target_on_runner": False,
+        "require_spy_above_200d": True,
     },
 }
 
 CHAMPION_NAMES = {
-    "weekly": "Weekly · EWO W4 + W3 POR + 33% @ +1.5R Close-BE + Strict W5",
-    "daily": "Daily · 1-Bar Buy-Stop + 33% @ +1.5R Close-BE + Strict W5",
+    "weekly": "Weekly v1.1 · EWO W4 + W3 POR + 33% @ +1.5R + 3.0× ATR Runner (NoCap)",
+    "daily": "Daily v1.1 · SPY>=200D + 1-Bar Buy-Stop + 33% @ +1.5R + 2.5× ATR Runner",
 }
 
 
@@ -740,9 +753,10 @@ def _fmt_line(label: str, st: dict[str, Any]) -> str:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run isolated Wave 1 Challenger experiments with Dev/Holdout governance.")
+    parser = argparse.ArgumentParser(description="Run isolated Challenger experiments with Dev/Holdout governance.")
     parser.add_argument("--init-registry", action="store_true", help="Initialize champions.json and backfill Round 1 history.")
     parser.add_argument("--run-wave1", action="store_true", help="Run Round 2 Wave 1 (Track 1 + Track 4) Challengers.")
+    parser.add_argument("--promote-champion", action="store_true", help="Promote current CHAMPION_SPECS to active Champions in registry.")
     parser.add_argument("--rebuild-sidecars", action="store_true", help="Force rebuild causal indicator sidecar cache.")
     args = parser.parse_args()
 
@@ -764,9 +778,12 @@ def main() -> None:
 
         champ_bundles[tf] = {"set_a": res_a, "dev": res_dev, "holdout": res_ho, "set_b_all": res_all}
         champions_payload[tf] = {
-            "version": "v1.0",
+            "version": CHAMPION_VERSION,
             "git_tag": CHAMPION_TAG,
             "commit": CHAMPION_COMMIT,
+            "previous_version": "v1.0",
+            "previous_git_tag": "pkg1-champion-v1.0",
+            "promoted_from": CHAMPION_PROMOTED_FROM[tf],
             "strategy_name": CHAMPION_NAMES[tf],
             "spec": spec,
             "set_a": res_a["all"],
@@ -780,7 +797,7 @@ def main() -> None:
             "holdout_bear": res_ho["bear_crash"],
             "set_b_all": res_all["all"],
         }
-        print(f"\n[{tf.upper()} v1.0 CHAMPION]")
+        print(f"\n[{tf.upper()} {CHAMPION_VERSION} CHAMPION]")
         print(" ", _fmt_line("SetB(179)", res_all["all"]))
         print(" ", _fmt_line("Dev(90)  ", res_dev["all"]), f"| Bear PF={res_dev['bear_crash']['pf']}")
         print(" ", _fmt_line("Hold(89) ", res_ho["all"]), f"| Bear PF={res_ho['bear_crash']['pf']}")
@@ -790,18 +807,34 @@ def main() -> None:
         n_r1 = backfill_round1_history(overwrite=True)
         print(f"\nSaved {CHAMPIONS_PATH} and backfilled {n_r1} Round 1 entries -> {EXPERIMENTS_PATH}")
 
-    if args.run_wave1:
+    if args.promote_champion:
+        save_champions(champions_payload)
+        existing_by_key = {(str(e["exp_id"]), str(e["timeframe"])): e for e in load_experiments(EXPERIMENTS_PATH)}
         for tf in ("weekly", "daily"):
-            ch = champions_payload[tf]
-            cb_dev = champ_bundles[tf]["dev"]
-            cb_ho = champ_bundles[tf]["holdout"]
+            v1_row = existing_by_key.get(("R2_CHAMPION_V1", tf))
+            if v1_row:
+                updated_v1 = dict(v1_row)
+                updated_v1["verdict"] = "SUPERSEDED_CHAMPION"
+                updated_v1["holdout_reasons"] = [f"Superseded by {CHAMPION_TAG}"]
+                record_experiment(updated_v1, overwrite=True)
 
+            src_id = CHAMPION_PROMOTED_FROM[tf]
+            src_row = existing_by_key.get((src_id, tf))
+            if src_row:
+                updated_src = dict(src_row)
+                updated_src["verdict"] = "PROMOTED_TO_V1_1"
+                record_experiment(updated_src, overwrite=True)
+
+            ch = champions_payload[tf]
             record_experiment({
-                "exp_id": "R2_CHAMPION_V1",
+                "exp_id": "R2_CHAMPION_V1_1",
                 "round": 2,
-                "track": "Champion v1.0",
+                "track": "Champion v1.1",
                 "timeframe": tf,
                 "parent_champion": "v1.0",
+                "promoted_from": src_id,
+                "git_tag": CHAMPION_TAG,
+                "commit": CHAMPION_COMMIT,
                 "hypothesis": ch["strategy_name"],
                 "params": CHAMPION_SPECS[tf],
                 "evaluated_holdout": True,
@@ -815,7 +848,36 @@ def main() -> None:
                 "holdout_is": ch["holdout_is"],
                 "holdout_oos": ch["holdout_oos"],
                 "holdout_bear": ch["holdout_bear"],
-                "holdout_reasons": ["Active production baseline"],
+                "holdout_reasons": [f"Active production {CHAMPION_VERSION} baseline (promoted from {src_id})"],
+            }, overwrite=True)
+        print(f"\nPromoted active Champions in {CHAMPIONS_PATH} and {EXPERIMENTS_PATH} -> {CHAMPION_TAG}")
+
+    if args.run_wave1:
+        for tf in ("weekly", "daily"):
+            ch = champions_payload[tf]
+            cb_dev = champ_bundles[tf]["dev"]
+            cb_ho = champ_bundles[tf]["holdout"]
+
+            record_experiment({
+                "exp_id": "R2_CHAMPION_V1_1",
+                "round": 2,
+                "track": f"Champion {CHAMPION_VERSION}",
+                "timeframe": tf,
+                "parent_champion": CHAMPION_VERSION,
+                "hypothesis": ch["strategy_name"],
+                "params": CHAMPION_SPECS[tf],
+                "evaluated_holdout": True,
+                "verdict": "ACTIVE_CHAMPION",
+                "dev": ch["dev"],
+                "dev_is": ch["dev_is"],
+                "dev_oos": ch["dev_oos"],
+                "dev_bear": ch["dev_bear"],
+                "set_a": ch["set_a"],
+                "holdout": ch["holdout"],
+                "holdout_is": ch["holdout_is"],
+                "holdout_oos": ch["holdout_oos"],
+                "holdout_bear": ch["holdout_bear"],
+                "holdout_reasons": [f"Active production {CHAMPION_VERSION} baseline"],
             }, overwrite=True)
 
             print(f"\n{'=' * 110}\nWAVE 1 CHALLENGERS — {tf.upper()} (DEV 90 SPLIT FIRST; LOCKED HOLDOUT 89 ONLY FOR DEV PASSERS)\n{'=' * 110}")

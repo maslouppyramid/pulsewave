@@ -11,8 +11,8 @@ Git-tracked Champion/Challenger governance ledger protecting production Package 
 
 | Timeframe | Version | Tag / Commit | Rule Profile | Dev (`90`) | Locked Holdout (`89`) | Holdout Bear PF | Holdout Decades (`IS / OOS PF`) |
 |---|---|---|---|---|---|---|---|
-| **Weekly** | `v1.0` | `pkg1-champion-v1.0` (`6554f10`) | Weekly · EWO W4 + W3 POR + 33% @ +1.5R Close-BE + Strict W5 | 1987 / `65.1%` / PF `2.33` / cSh `+1.80` | 1879 / `64.5%` / PF `2.43` / cSh `+1.84` | `1.44` (`n=424`) | `2.30` / `2.59` |
-| **Daily** | `v1.0` | `pkg1-champion-v1.0` (`6554f10`) | Daily · 1-Bar Buy-Stop + 33% @ +1.5R Close-BE + Strict W5 | 3002 / `60.2%` / PF `1.89` / cSh `+1.43` | 2780 / `61.5%` / PF `1.81` / cSh `+1.13` | `1.29` (`n=523`) | `2.03` / `1.62` |
+| **Weekly** | `v1.1` | `pkg1-champion-v1.1` (`75de77a`) | Weekly v1.1 · EWO W4 + W3 POR + 33% @ +1.5R + 3.0× ATR Runner (NoCap) | 1402 / `64.6%` / PF `2.81` / cSh `+2.02` | 1270 / `67.4%` / PF `2.95` / cSh `+1.97` | `1.50` (`n=309`) | `2.83` / `3.10` |
+| **Daily** | `v1.1` | `pkg1-champion-v1.1` (`75de77a`) | Daily v1.1 · SPY>=200D + 1-Bar Buy-Stop + 33% @ +1.5R + 2.5× ATR Runner | 2002 / `64.4%` / PF `2.43` / cSh `+1.94` | 1876 / `62.6%` / PF `2.22` / cSh `+1.48` | `2.18` (`n=221`) | `2.56` / `1.98` |
 
 ---
 
@@ -29,25 +29,26 @@ Git-tracked Champion/Challenger governance ledger protecting production Package 
 
 ### 3A. Weekly Challengers
 
-**Weekly Leaderboard (Active Champion & Holdout Passers):**
+**Weekly Leaderboard (Active Champion, Holdout Passers & Prior Baseline):**
 
 | ID | Track | Dev n | Dev Win% | Dev AvgRet | Dev AvgR | Dev PF | Dev Inv% | Dev cSh | Dev Bear PF | Verdict | Holdout Summary |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
-| `R2_CHAMPION_V1` | Champion v1.0 | 1987 | 65.1% | +6.74% | +0.199 | **2.33** | 11.9% | +1.80 | 1.14 | **ACTIVE_CHAMPION** | PF `2.43`, cSh `+1.84`, Win `64.5%`, Bear PF `1.44`, `n=1879` |
+| `R2_CHAMPION_V1_1` | Champion v1.1 | 1402 | 64.6% | +11.85% | +0.363 | **2.81** | 18.0% | +2.02 | 1.28 | **ACTIVE_CHAMPION** | PF `2.95`, cSh `+1.97`, Win `67.4%`, Bear PF `1.50`, `n=1270` |
+| `R2_T1_02_Trail_ATR30_NoCap` | Track 1 · Exit/Risk | 1402 | 64.6% | +11.85% | +0.363 | **2.81** | 18.0% | +2.02 | 1.28 | **PROMOTED_TO_V1_1** | PF `2.95`, cSh `+1.97`, Win `67.4%`, Bear PF `1.50`, `n=1270` |
 | `R2_W2_COMBO_Best_Plus_Trail` | Wave 2 + Wave 1 Combo | 1319 | 66.0% | +11.87% | +0.421 | **2.90** | 19.3% | +2.02 | 1.24 | **CANDIDATE_PASS** | PF `2.91`, cSh `+1.95`, Win `65.9%`, Bear PF `1.58`, `n=1295` |
-| `R2_T1_02_Trail_ATR30_NoCap` | Track 1 · Exit/Risk | 1402 | 64.6% | +11.85% | +0.363 | **2.81** | 18.0% | +2.02 | 1.28 | **CANDIDATE_PASS** | PF `2.95`, cSh `+1.97`, Win `67.4%`, Bear PF `1.50`, `n=1270` |
 | `R2_T4_02_SPY_50_Gt_200D` | Track 4 · Regime/Vol | 1664 | 67.2% | +7.50% | +0.223 | **2.77** | 8.8% | +2.14 | 2.39 | **CANDIDATE_PASS** | PF `2.93`, cSh `+2.12`, Win `65.6%`, Bear PF `4.37`, `n=1548` |
 | `R2_T1_01_Trail_ATR25_NoCap` | Track 1 · Exit/Risk | 1417 | 64.6% | +11.73% | +0.355 | **2.77** | 18.1% | +2.09 | 1.27 | **CANDIDATE_PASS** | PF `2.86`, cSh `+1.94`, Win `66.9%`, Bear PF `1.43`, `n=1295` |
 | `R2_T1_04_Trail_ATR25_KeepTgt` | Track 1 · Exit/Risk | 1434 | 65.2% | +11.42% | +0.338 | **2.77** | 17.6% | +2.04 | 1.27 | **CANDIDATE_PASS** | PF `2.81`, cSh `+2.01`, Win `67.0%`, Bear PF `1.41`, `n=1314` |
 | `R2_T1_03_Trail_EMA20_NoCap` | Track 1 · Exit/Risk | 1427 | 64.8% | +11.52% | +0.355 | **2.75** | 18.3% | +2.12 | 1.20 | **CANDIDATE_PASS** | PF `2.83`, cSh `+1.97`, Win `67.3%`, Bear PF `1.47`, `n=1302` |
 | `R2_T4_03_SPY_Weekly_50W` | Track 4 · Regime/Vol | 1676 | 66.6% | +7.17% | +0.216 | **2.66** | 8.9% | +2.02 | 1.28 | **CANDIDATE_PASS** | PF `2.93`, cSh `+2.07`, Win `65.7%`, Bear PF `2.20`, `n=1575` |
 | `R2_T4_01_SPY_Above_200D` | Track 4 · Regime/Vol | 1700 | 64.5% | +6.56% | +0.196 | **2.35** | 10.0% | +1.84 | 1.39 | **CANDIDATE_PASS** | PF `2.65`, cSh `+2.00`, Win `64.7%`, Bear PF `1.79`, `n=1593` |
+| `R2_CHAMPION_V1` | Champion v1.0 | 1987 | 65.1% | +6.74% | +0.199 | **2.33** | 11.9% | +1.80 | 1.14 | **SUPERSEDED_CHAMPION** | PF `2.43`, cSh `+1.84`, Win `64.5%`, Bear PF `1.44`, `n=1879` |
 
 #### Weekly — Track 1 · Exit/Risk
 
 | ID | Track | Dev n | Dev Win% | Dev AvgRet | Dev AvgR | Dev PF | Dev Inv% | Dev cSh | Dev Bear PF | Verdict | Holdout Summary |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
-| `R2_T1_02_Trail_ATR30_NoCap` | Track 1 · Exit/Risk | 1402 | 64.6% | +11.85% | +0.363 | **2.81** | 18.0% | +2.02 | 1.28 | **CANDIDATE_PASS** | PF `2.95`, cSh `+1.97`, Win `67.4%`, Bear PF `1.50`, `n=1270` |
+| `R2_T1_02_Trail_ATR30_NoCap` | Track 1 · Exit/Risk | 1402 | 64.6% | +11.85% | +0.363 | **2.81** | 18.0% | +2.02 | 1.28 | **PROMOTED_TO_V1_1** | PF `2.95`, cSh `+1.97`, Win `67.4%`, Bear PF `1.50`, `n=1270` |
 | `R2_T1_01_Trail_ATR25_NoCap` | Track 1 · Exit/Risk | 1417 | 64.6% | +11.73% | +0.355 | **2.77** | 18.1% | +2.09 | 1.27 | **CANDIDATE_PASS** | PF `2.86`, cSh `+1.94`, Win `66.9%`, Bear PF `1.43`, `n=1295` |
 | `R2_T1_04_Trail_ATR25_KeepTgt` | Track 1 · Exit/Risk | 1434 | 65.2% | +11.42% | +0.338 | **2.77** | 17.6% | +2.04 | 1.27 | **CANDIDATE_PASS** | PF `2.81`, cSh `+2.01`, Win `67.0%`, Bear PF `1.41`, `n=1314` |
 | `R2_T1_03_Trail_EMA20_NoCap` | Track 1 · Exit/Risk | 1427 | 64.8% | +11.52% | +0.355 | **2.75** | 18.3% | +2.12 | 1.20 | **CANDIDATE_PASS** | PF `2.83`, cSh `+1.97`, Win `67.3%`, Bear PF `1.47`, `n=1302` |
@@ -120,27 +121,28 @@ Git-tracked Champion/Challenger governance ledger protecting production Package 
 
 **Weekly Locked Holdout Vault Evaluation (`89` Tickers):**
 
-- `R2_CHAMPION_V1` -> **ACTIVE_CHAMPION** | n=1879 · Win 64.5% · Ret +6.76% · R +0.230 · PF **2.43** · Inv 9.4% · cSh +1.84 | Bear: `1.44` | Active production baseline
+- `R2_CHAMPION_V1_1` -> **ACTIVE_CHAMPION** | n=1270 · Win 67.4% · Ret +11.65% · R +0.388 · PF **2.95** · Inv 15.0% · cSh +1.97 | Bear: `1.50` | Active production v1.1 baseline (promoted from R2_T1_02_Trail_ATR30_NoCap)
+- `R2_T1_02_Trail_ATR30_NoCap` -> **PROMOTED_TO_V1_1** | n=1270 · Win 67.4% · Ret +11.65% · R +0.388 · PF **2.95** · Inv 15.0% · cSh +1.97 | Bear: `1.50` | CANDIDATE_PASS Holdout (PF 2.95 vs 2.43, cSh +1.97 vs +1.84, Bear PF 1.50)
 - `R2_W2_COMBO_Best_Plus_Trail` -> **CANDIDATE_PASS** | n=1295 · Win 65.9% · Ret +10.90% · R +0.397 · PF **2.91** · Inv 17.6% · cSh +1.95 | Bear: `1.58` | CANDIDATE_PASS Holdout (PF 2.91 vs 2.43, cSh +1.95 vs +1.84, Bear PF 1.58)
-- `R2_T1_02_Trail_ATR30_NoCap` -> **CANDIDATE_PASS** | n=1270 · Win 67.4% · Ret +11.65% · R +0.388 · PF **2.95** · Inv 15.0% · cSh +1.97 | Bear: `1.50` | CANDIDATE_PASS Holdout (PF 2.95 vs 2.43, cSh +1.97 vs +1.84, Bear PF 1.50)
 - `R2_T4_02_SPY_50_Gt_200D` -> **CANDIDATE_PASS** | n=1548 · Win 65.6% · Ret +7.44% · R +0.254 · PF **2.93** · Inv 5.8% · cSh +2.12 | Bear: `4.37` | CANDIDATE_PASS Holdout (PF 2.93 vs 2.43, cSh +2.12 vs +1.84, Bear PF 4.37)
 - `R2_T1_01_Trail_ATR25_NoCap` -> **CANDIDATE_PASS** | n=1295 · Win 66.9% · Ret +11.37% · R +0.372 · PF **2.86** · Inv 15.2% · cSh +1.94 | Bear: `1.43` | CANDIDATE_PASS Holdout (PF 2.86 vs 2.43, cSh +1.94 vs +1.84, Bear PF 1.43)
 - `R2_T1_04_Trail_ATR25_KeepTgt` -> **CANDIDATE_PASS** | n=1314 · Win 67.0% · Ret +11.02% · R +0.358 · PF **2.81** · Inv 15.0% · cSh +2.01 | Bear: `1.41` | CANDIDATE_PASS Holdout (PF 2.81 vs 2.43, cSh +2.01 vs +1.84, Bear PF 1.41)
 - `R2_T1_03_Trail_EMA20_NoCap` -> **CANDIDATE_PASS** | n=1302 · Win 67.3% · Ret +11.11% · R +0.364 · PF **2.83** · Inv 15.1% · cSh +1.97 | Bear: `1.47` | CANDIDATE_PASS Holdout (PF 2.83 vs 2.43, cSh +1.97 vs +1.84, Bear PF 1.47)
 - `R2_T4_03_SPY_Weekly_50W` -> **CANDIDATE_PASS** | n=1575 · Win 65.7% · Ret +7.42% · R +0.256 · PF **2.93** · Inv 5.7% · cSh +2.07 | Bear: `2.20` | CANDIDATE_PASS Holdout (PF 2.93 vs 2.43, cSh +2.07 vs +1.84, Bear PF 2.20)
 - `R2_T4_01_SPY_Above_200D` -> **CANDIDATE_PASS** | n=1593 · Win 64.7% · Ret +6.90% · R +0.235 · PF **2.65** · Inv 6.4% · cSh +2.00 | Bear: `1.79` | CANDIDATE_PASS Holdout (PF 2.65 vs 2.43, cSh +2.00 vs +1.84, Bear PF 1.79)
+- `R2_CHAMPION_V1` -> **SUPERSEDED_CHAMPION** | n=1879 · Win 64.5% · Ret +6.76% · R +0.230 · PF **2.43** · Inv 9.4% · cSh +1.84 | Bear: `1.44` | Superseded by pkg1-champion-v1.1
 - `R2_T2_06_Pivot_LocalATR_30` -> **REJECTED_ON_HOLDOUT** | n=1867 · Win 65.5% · Ret +7.22% · R +0.260 · PF **2.66** · Inv 11.1% · cSh +1.77 | Bear: `1.63` | Did not beat Champion on Holdout (PF 2.66 vs 2.43, cSh +1.77 vs +1.84, AvgR +0.260 vs +0.230)
 - `R2_T1_07_Min_RR_20` -> **REJECTED_ON_HOLDOUT** | n=1638 · Win 64.2% · Ret +6.99% · R +0.248 · PF **2.48** · Inv 9.5% · cSh +1.78 | Bear: `1.57` | Did not beat Champion on Holdout (PF 2.48 vs 2.43, cSh +1.78 vs +1.84, AvgR +0.248 vs +0.230)
 - `R2_T4_10_Vol_Accum_Any` -> **REJECTED_ON_HOLDOUT** | n=1810 · Win 64.1% · Ret +6.58% · R +0.220 · PF **2.37** · Inv 9.2% · cSh +1.76 | Bear: `1.42` | Did not beat Champion on Holdout (PF 2.37 vs 2.43, cSh +1.76 vs +1.84, AvgR +0.220 vs +0.230)
 
 ### 3B. Daily Challengers
 
-**Daily Leaderboard (Active Champion & Holdout Passers):**
+**Daily Leaderboard (Active Champion, Holdout Passers & Prior Baseline):**
 
 | ID | Track | Dev n | Dev Win% | Dev AvgRet | Dev AvgR | Dev PF | Dev Inv% | Dev cSh | Dev Bear PF | Verdict | Holdout Summary |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
-| `R2_CHAMPION_V1` | Champion v1.0 | 3002 | 60.2% | +3.34% | +0.150 | **1.89** | 11.5% | +1.43 | 1.12 | **ACTIVE_CHAMPION** | PF `1.81`, cSh `+1.13`, Win `61.5%`, Bear PF `1.29`, `n=2780` |
-| `R2_COMBO_T1_T4` | Track 1 + Track 4 Combo | 2002 | 64.4% | +6.03% | +0.275 | **2.43** | 16.2% | +1.94 | 1.89 | **CANDIDATE_PASS** | PF `2.22`, cSh `+1.48`, Win `62.6%`, Bear PF `2.18`, `n=1876` |
+| `R2_CHAMPION_V1_1` | Champion v1.1 | 2002 | 64.4% | +6.03% | +0.275 | **2.43** | 16.2% | +1.94 | 1.89 | **ACTIVE_CHAMPION** | PF `2.22`, cSh `+1.48`, Win `62.6%`, Bear PF `2.18`, `n=1876` |
+| `R2_COMBO_T1_T4` | Track 1 + Track 4 Combo | 2002 | 64.4% | +6.03% | +0.275 | **2.43** | 16.2% | +1.94 | 1.89 | **PROMOTED_TO_V1_1** | PF `2.22`, cSh `+1.48`, Win `62.6%`, Bear PF `2.18`, `n=1876` |
 | `R2_T1_04_Trail_ATR25_KeepTgt` | Track 1 · Exit/Risk | 2318 | 62.9% | +5.78% | +0.259 | **2.24** | 17.7% | +1.78 | 1.32 | **CANDIDATE_PASS** | PF `2.11`, cSh `+1.46`, Win `62.3%`, Bear PF `1.44`, `n=2154` |
 | `R2_T1_01_Trail_ATR25_NoCap` | Track 1 · Exit/Risk | 2253 | 62.1% | +5.85% | +0.257 | **2.23** | 17.9% | +1.71 | 1.27 | **CANDIDATE_PASS** | PF `2.17`, cSh `+1.36`, Win `62.0%`, Bear PF `1.48`, `n=2109` |
 | `R2_T1_03_Trail_EMA20_NoCap` | Track 1 · Exit/Risk | 2248 | 62.2% | +5.80% | +0.258 | **2.22** | 18.0% | +1.69 | 1.26 | **CANDIDATE_PASS** | PF `2.09`, cSh `+1.42`, Win `62.0%`, Bear PF `1.43`, `n=2112` |
@@ -148,6 +150,7 @@ Git-tracked Champion/Challenger governance ledger protecting production Package 
 | `R2_T4_01_SPY_Above_200D` | Track 4 · Regime/Vol | 2568 | 60.9% | +3.63% | +0.168 | **2.06** | 10.2% | +1.62 | 1.76 | **CANDIDATE_PASS** | PF `1.88`, cSh `+1.08`, Win `61.9%`, Bear PF `1.84`, `n=2386` |
 | `R2_T4_02_SPY_50_Gt_200D` | Track 4 · Regime/Vol | 2520 | 60.6% | +3.59% | +0.165 | **2.05** | 10.7% | +1.85 | 1.86 | **CANDIDATE_PASS** | PF `1.88`, cSh `+1.09`, Win `61.6%`, Bear PF `2.43`, `n=2321` |
 | `R2_T4_03_SPY_Weekly_50W` | Track 4 · Regime/Vol | 2551 | 60.7% | +3.56% | +0.170 | **2.04** | 10.1% | +1.74 | 1.28 | **CANDIDATE_PASS** | PF `1.91`, cSh `+1.30`, Win `62.2%`, Bear PF `1.62`, `n=2374` |
+| `R2_CHAMPION_V1` | Champion v1.0 | 3002 | 60.2% | +3.34% | +0.150 | **1.89** | 11.5% | +1.43 | 1.12 | **SUPERSEDED_CHAMPION** | PF `1.81`, cSh `+1.13`, Win `61.5%`, Bear PF `1.29`, `n=2780` |
 
 #### Daily — Track 1 · Exit/Risk
 
@@ -216,12 +219,12 @@ Git-tracked Champion/Challenger governance ledger protecting production Package 
 
 | ID | Track | Dev n | Dev Win% | Dev AvgRet | Dev AvgR | Dev PF | Dev Inv% | Dev cSh | Dev Bear PF | Verdict | Holdout Summary |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
-| `R2_COMBO_T1_T4` | Track 1 + Track 4 Combo | 2002 | 64.4% | +6.03% | +0.275 | **2.43** | 16.2% | +1.94 | 1.89 | **CANDIDATE_PASS** | PF `2.22`, cSh `+1.48`, Win `62.6%`, Bear PF `2.18`, `n=1876` |
+| `R2_COMBO_T1_T4` | Track 1 + Track 4 Combo | 2002 | 64.4% | +6.03% | +0.275 | **2.43** | 16.2% | +1.94 | 1.89 | **PROMOTED_TO_V1_1** | PF `2.22`, cSh `+1.48`, Win `62.6%`, Bear PF `2.18`, `n=1876` |
 
 **Daily Locked Holdout Vault Evaluation (`89` Tickers):**
 
-- `R2_CHAMPION_V1` -> **ACTIVE_CHAMPION** | n=2780 · Win 61.5% · Ret +3.09% · R +0.147 · PF **1.81** · Inv 11.1% · cSh +1.13 | Bear: `1.29` | Active production baseline
-- `R2_COMBO_T1_T4` -> **CANDIDATE_PASS** | n=1876 · Win 62.6% · Ret +5.66% · R +0.247 · PF **2.22** · Inv 16.6% · cSh +1.48 | Bear: `2.18` | CANDIDATE_PASS Holdout (PF 2.22 vs 1.81, cSh +1.48 vs +1.13, Bear PF 2.18)
+- `R2_CHAMPION_V1_1` -> **ACTIVE_CHAMPION** | n=1876 · Win 62.6% · Ret +5.66% · R +0.247 · PF **2.22** · Inv 16.6% · cSh +1.48 | Bear: `2.18` | Active production v1.1 baseline (promoted from R2_COMBO_T1_T4)
+- `R2_COMBO_T1_T4` -> **PROMOTED_TO_V1_1** | n=1876 · Win 62.6% · Ret +5.66% · R +0.247 · PF **2.22** · Inv 16.6% · cSh +1.48 | Bear: `2.18` | CANDIDATE_PASS Holdout (PF 2.22 vs 1.81, cSh +1.48 vs +1.13, Bear PF 2.18)
 - `R2_T1_04_Trail_ATR25_KeepTgt` -> **CANDIDATE_PASS** | n=2154 · Win 62.3% · Ret +5.47% · R +0.237 · PF **2.11** · Inv 17.6% · cSh +1.46 | Bear: `1.44` | CANDIDATE_PASS Holdout (PF 2.11 vs 1.81, cSh +1.46 vs +1.13, Bear PF 1.44)
 - `R2_T1_01_Trail_ATR25_NoCap` -> **CANDIDATE_PASS** | n=2109 · Win 62.0% · Ret +5.73% · R +0.236 · PF **2.17** · Inv 18.0% · cSh +1.36 | Bear: `1.48` | CANDIDATE_PASS Holdout (PF 2.17 vs 1.81, cSh +1.36 vs +1.13, Bear PF 1.48)
 - `R2_T1_03_Trail_EMA20_NoCap` -> **CANDIDATE_PASS** | n=2112 · Win 62.0% · Ret +5.43% · R +0.234 · PF **2.09** · Inv 18.2% · cSh +1.42 | Bear: `1.43` | CANDIDATE_PASS Holdout (PF 2.09 vs 1.81, cSh +1.42 vs +1.13, Bear PF 1.43)
@@ -229,6 +232,7 @@ Git-tracked Champion/Challenger governance ledger protecting production Package 
 - `R2_T4_01_SPY_Above_200D` -> **CANDIDATE_PASS** | n=2386 · Win 61.9% · Ret +3.20% · R +0.150 · PF **1.88** · Inv 10.4% · cSh +1.08 | Bear: `1.84` | CANDIDATE_PASS Holdout (PF 1.88 vs 1.81, cSh +1.08 vs +1.13, Bear PF 1.84)
 - `R2_T4_02_SPY_50_Gt_200D` -> **CANDIDATE_PASS** | n=2321 · Win 61.6% · Ret +3.15% · R +0.153 · PF **1.88** · Inv 10.4% · cSh +1.09 | Bear: `2.43` | CANDIDATE_PASS Holdout (PF 1.88 vs 1.81, cSh +1.09 vs +1.13, Bear PF 2.43)
 - `R2_T4_03_SPY_Weekly_50W` -> **CANDIDATE_PASS** | n=2374 · Win 62.2% · Ret +3.26% · R +0.156 · PF **1.91** · Inv 10.2% · cSh +1.30 | Bear: `1.62` | CANDIDATE_PASS Holdout (PF 1.91 vs 1.81, cSh +1.30 vs +1.13, Bear PF 1.62)
+- `R2_CHAMPION_V1` -> **SUPERSEDED_CHAMPION** | n=2780 · Win 61.5% · Ret +3.09% · R +0.147 · PF **1.81** · Inv 11.1% · cSh +1.13 | Bear: `1.29` | Superseded by pkg1-champion-v1.1
 - `R2_T4_06_ADX_Ge_18` -> **REJECTED_ON_HOLDOUT** | n=2141 · Win 61.9% · Ret +3.22% · R +0.161 · PF **1.87** · Inv 10.3% · cSh +1.05 | Bear: `1.38` | Did not beat Champion on Holdout (PF 1.87 vs 1.81, cSh +1.05 vs +1.13, AvgR +0.161 vs +0.147)
 
 ---

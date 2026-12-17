@@ -76,16 +76,18 @@ def test_registry_files_and_anti_peeking(tmp_path: Path) -> None:
 
     champs = load_champions()
     assert "weekly" in champs and "daily" in champs
-    assert champs["weekly"]["version"] == "v1.0"
-    assert champs["daily"]["version"] == "v1.0"
-    assert champs["weekly"]["git_tag"] == "pkg1-champion-v1.0"
+    assert champs["weekly"]["version"] == "v1.1"
+    assert champs["daily"]["version"] == "v1.1"
+    assert champs["weekly"]["git_tag"] == "pkg1-champion-v1.1"
+    assert champs["daily"]["git_tag"] == "pkg1-champion-v1.1"
 
     exps = load_experiments()
     keys = [(e["exp_id"], e["timeframe"]) for e in exps]
     assert len(keys) == len(set(keys)), "Duplicate (exp_id, timeframe) found in experiments.jsonl"
 
-    # Verify Wave 2 Track 2 and Track 3 experiments are recorded cleanly for both timeframes
+    # Verify v1.1 Champion + Wave 2 Track 2 and Track 3 experiments are recorded cleanly for both timeframes
     for tf in ("weekly", "daily"):
+        assert ("R2_CHAMPION_V1_1", tf) in keys
         assert ("R2_T2_01_NEoWave_W3_Velocity", tf) in keys
         assert ("R2_T2_06_Pivot_LocalATR_30", tf) in keys
         assert ("R2_T3_01_Miner_DTosc_Cross", tf) in keys
@@ -97,7 +99,7 @@ def test_registry_files_and_anti_peeking(tmp_path: Path) -> None:
             assert row.get("holdout") is None, f"Anti-peeking violation on {row['exp_id']} ({row['timeframe']})"
 
     log_txt = LOG_PATH.read_text(encoding="utf-8")
-    assert "pkg1-champion-v1.0" in log_txt
+    assert "pkg1-champion-v1.1" in log_txt
 
     # Verify duplicate-key rejection on record_experiment(..., overwrite=False)
     tmp_ledger = tmp_path / "experiments.jsonl"
