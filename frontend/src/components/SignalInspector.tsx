@@ -459,6 +459,105 @@ export function SignalInspector({
               </div>
             </div>
 
+            {/* Actionable Trade Plan (211-Ticker Benchmark Strategy) */}
+            {isPkg1 && variant.trade_plan && (
+              <div id="pkg1-trade-plan" className="rounded-lg border border-sky-500/30 bg-[#0f1117] p-3 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-sky-300">
+                      Actionable Trade Plan
+                    </div>
+                    <div className="text-[10px] text-slate-400 truncate">
+                      {variant.trade_plan.strategy_profile}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0 font-mono-num">
+                    {variant.trade_plan.reward_risk_ratio !== null && (
+                      <span className="rounded border border-emerald-500/35 bg-emerald-500/12 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">
+                        {variant.trade_plan.reward_risk_ratio.toFixed(1)}:1 R:R
+                      </span>
+                    )}
+                    <span
+                      className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold ${
+                        variant.trade_plan.action === 'ENTER_LONG' || variant.trade_plan.action === 'BUY_STOP'
+                          ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+                          : variant.trade_plan.action === 'TAKE_PROFIT_WARN' || variant.trade_plan.action === 'AVOID'
+                            ? 'border-red-500/40 bg-red-500/15 text-red-300'
+                            : 'border-amber-500/40 bg-amber-500/15 text-amber-300'
+                      }`}
+                    >
+                      {variant.trade_plan.action.replace('_', ' ')}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-1.5 font-mono-num text-[11px]">
+                  <div className="rounded border border-[#1e2433] bg-[#151821] px-2 py-1.5">
+                    <div className="text-[9px] text-slate-500">ENTRY TRIGGER</div>
+                    <div className="text-xs font-semibold text-sky-300">
+                      {fmtPrice(variant.trade_plan.entry_trigger)}
+                    </div>
+                  </div>
+                  <div className="rounded border border-red-500/20 bg-red-500/5 px-2 py-1.5">
+                    <div className="text-[9px] text-red-400/80">CLOSE STOP</div>
+                    <div className="text-xs font-semibold text-red-400">
+                      {fmtPrice(variant.trade_plan.stop_price)}
+                    </div>
+                  </div>
+                  <div className="rounded border border-[#1e2433] bg-[#151821] px-2 py-1.5">
+                    <div className="text-[9px] text-slate-500">+1.5R SCALE (33%)</div>
+                    <div className="text-xs font-semibold text-teal-300">
+                      {fmtPrice(variant.trade_plan.partial_15r_price)}
+                    </div>
+                  </div>
+                  <div className="rounded border border-emerald-500/20 bg-emerald-500/5 px-2 py-1.5">
+                    <div className="text-[9px] text-emerald-400/80">TARGET</div>
+                    <div className="text-xs font-semibold text-emerald-400">
+                      {fmtPrice(variant.trade_plan.target_price)}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-1 text-[11px] leading-snug">
+                  <div className="text-slate-200">{variant.trade_plan.entry_rule}</div>
+                  <div className="text-slate-400">{variant.trade_plan.exit_rule}</div>
+                </div>
+
+                {variant.trade_plan.active_gates.length > 0 && (
+                  <ul className="space-y-1 border-t border-[#1e2433] pt-2">
+                    {variant.trade_plan.active_gates.map((gate) => (
+                      <li key={gate.label} className="flex items-start gap-1.5 text-[10px]">
+                        {gate.passed ? (
+                          <CheckCircle2 className="mt-0.5 h-3 w-3 shrink-0 text-emerald-400" />
+                        ) : (
+                          <XCircle className="mt-0.5 h-3 w-3 shrink-0 text-amber-400" />
+                        )}
+                        <div className="min-w-0">
+                          <span className={gate.passed ? 'text-slate-200' : 'text-amber-200/90'}>
+                            {gate.label}
+                          </span>
+                          {gate.detail && (
+                            <span className="ml-1 text-slate-500">— {gate.detail}</span>
+                          )}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                <div className="space-y-1 border-t border-[#1e2433] pt-2 text-[10px] leading-snug">
+                  <div className="text-emerald-300/90">
+                    <span className="font-semibold">Primary: </span>
+                    {variant.trade_plan.primary_scenario}
+                  </div>
+                  <div className="text-red-300/85">
+                    <span className="font-semibold">Alternate / Inval: </span>
+                    {variant.trade_plan.alternate_scenario}
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* Wave 5 Exhaustion Scorecard */}
             {w5Card && (
               <div

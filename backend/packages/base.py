@@ -66,5 +66,6 @@ class PackageResult(BaseModel):
     commentary: CommentaryBlock | None = None
     wave_history: list[dict[str, Any]] = Field(default_factory=list)
     backtest: dict[str, Any] | None = None
+    trade_plan: dict[str, Any] | None = None
     overlays: dict[str, Any] = Field(default_factory=dict)
     variants: dict[str, dict[str, Any]] | None = None

@@ -9,6 +9,7 @@ enforcing Echo Analysis close-based invalidation, and tracking both:
 
 from __future__ import annotations
 
+import bisect
 from collections.abc import Callable
 from typing import Any
 
@@ -17,7 +18,7 @@ import pandas as pd
 
 from backend.resample import compute_atr, compute_ema, compute_macd, compute_rsi, compute_sma
 
-LONG_BADGES = frozenset({"A+ Setup", "W2 Sweet Spot", "W2 Reversing", "W4 Support Hold"})
+LONG_BADGES = frozenset({"A+ Setup", "W2 Sweet Spot", "W2 Reversing", "W4 Support Hold", "W3 Breakout"})
 WARNING_BADGES = frozenset({"W5 Exhaustion", "Wave B Trap"})
 
 
@@ -56,6 +57,7 @@ def run_walk_forward_backtest(
     sensitivity: str,
     allow_diagonal_overlap: bool,
     evaluate_fn: Callable[..., dict[str, Any]],
+    htf_timeline: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Run a strict point-in-time walk-forward backtest of Package 1 on historical OHLCV bars."""
     n = len(df)
@@ -84,6 +86,11 @@ def run_walk_forward_backtest(
     # Precompute strictly causal indicators ONCE (value at index t depends ONLY on bars <= t)
     sma50_arr = compute_sma(df["close"], 50).to_numpy(dtype=float)
     sma200_arr = compute_sma(df["close"], 200).to_numpy(dtype=float)
+    sma5_arr = compute_sma(df["close"], 5).to_numpy(dtype=float)
+    sma35_arr = compute_sma(df["close"], 35).to_numpy(dtype=float)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        ewo_arr = np.where(np.abs(sma35_arr) > 1e-9, (sma5_arr - sma35_arr) / sma35_arr * 100.0, np.nan)
+    avg_vol20_arr = df["volume"].rolling(20, min_periods=5).mean().shift(1).to_numpy(dtype=float)
     rsi_s = compute_rsi(df["close"], 14)
     macd_l_s, macd_sig_s, _ = compute_macd(df["close"])
     ema9_s = compute_ema(df["close"], 9)
@@ -98,6 +105,10 @@ def run_walk_forward_backtest(
     next_long_allowed_bar = start_bar
     next_warn_allowed_bar = start_bar
     sig_id = 0
+
+    htf_dates: list[str] = list(htf_timeline.get("dates", [])) if htf_timeline else []
+    htf_above_50: list[bool] = list(htf_timeline.get("above_50wma", [])) if htf_timeline else []
+    htf_bearish: list[bool] = list(htf_timeline.get("weekly_bearish", [])) if htf_timeline else []
 
     for t in range(start_bar, end_bar, step):
         # Skip checkpoint if both long & warning cooldowns are still active
@@ -118,7 +129,20 @@ def run_walk_forward_backtest(
             "ema21": ema21_s.iloc[w0 : t + 1],
             "ema50": ema50_s.iloc[w0 : t + 1],
             "ema200": ema200_s.iloc[w0 : t + 1],
+            "ewo": ewo_arr[w0 : t + 1],
+            "avg_vol20": avg_vol20_arr[w0 : t + 1],
         }
+
+        htf_state: dict[str, bool] | None = None
+        if not is_weekly and htf_dates:
+            w_pos = bisect.bisect_right(htf_dates, dates[t]) - 1
+            if w_pos >= 0:
+                htf_state = {
+                    "above_50wma": bool(htf_above_50[w_pos]),
+                    "weekly_bearish": bool(htf_bearish[w_pos]),
+                }
+            else:
+                htf_state = {"above_50wma": False, "weekly_bearish": False}
 
         snap = evaluate_fn(
             df=hist_df,
@@ -130,6 +154,7 @@ def run_walk_forward_backtest(
             include_history=False,
             include_backtest=False,
             precomp=precomp,
+            htf_state=htf_state,
         )
 
         badge = str(snap.get("badge", ""))
@@ -140,7 +165,7 @@ def run_walk_forward_backtest(
         tgt_primary = tgt_zone[0] if (isinstance(tgt_zone, list) and len(tgt_zone) >= 1) else levels.get("target")
 
         # ------------------------------------------------------------------
-        # 1. Bullish Pullback Entry Signal
+        # 1. Bullish Setup Entry Signal (Weekly: next-bar open; Daily: 1-bar buy-stop)
         # ------------------------------------------------------------------
         if (
             t >= next_long_allowed_bar
@@ -150,18 +175,34 @@ def run_walk_forward_backtest(
             and tgt_primary is not None
             and t + 1 < n
         ):
-            entry_idx = t + 1
-            entry_price = float(opens[entry_idx])
             inv_price = float(inv)
             tgt_price = float(tgt_primary)
-            if entry_price > inv_price * 1.02 and tgt_price > entry_price * 1.05:
+            entry_idx = t + 1
+            entry_valid = True
+
+            if is_weekly:
+                entry_price = float(opens[entry_idx])
+            else:
+                trigger_price = float(highs[t])
+                open_next = float(opens[entry_idx])
+                if open_next <= inv_price or float(highs[entry_idx]) <= trigger_price:
+                    entry_valid = False
+                    entry_price = 0.0
+                else:
+                    entry_price = max(open_next, trigger_price)
+
+            if entry_valid and entry_price > inv_price * 1.02 and tgt_price > entry_price * 1.05:
                 risk = entry_price - inv_price
-                # Cap extreme multi-year log target at +4R for realistic backtest exit, while recording full engine target
+                # Cap extreme multi-year log target at +3R while taking 33% @ +1.5R + close-BE trail
                 effective_target = min(tgt_price, entry_price + 3.0 * risk)
+                t1_price = min(effective_target, entry_price + 1.5 * risk)
                 max_exit_idx = min(n - 1, entry_idx + long_horizon)
 
+                scaled = False
+                rem = 1.0
+                realized_ret = 0.0
+                realized_r = 0.0
                 exit_idx = max_exit_idx
-                exit_price = float(closes[max_exit_idx])
                 outcome = "Horizon Exit"
                 peak_high = entry_price
                 trough_low = entry_price
@@ -172,20 +213,56 @@ def run_walk_forward_backtest(
                     if lows[j] < trough_low:
                         trough_low = float(lows[j])
 
-                    # Check close-based invalidation first if bar closes below invalidation
-                    if closes[j] < inv_price:
-                        exit_idx = j
-                        exit_price = float(closes[j])
-                        outcome = "Invalidated (Close)"
-                        break
+                    if scaled:
+                        if closes[j] < entry_price:
+                            c_j = float(closes[j])
+                            realized_ret += rem * (c_j / entry_price - 1.0) * 100.0
+                            realized_r += rem * ((c_j - entry_price) / max(risk, 1e-9))
+                            exit_idx = j
+                            outcome = "Breakeven Stop"
+                            rem = 0.0
+                            break
+                    else:
+                        if closes[j] < inv_price:
+                            c_j = float(closes[j])
+                            realized_ret = (c_j / entry_price - 1.0) * 100.0
+                            realized_r = (c_j - entry_price) / max(risk, 1e-9)
+                            exit_idx = j
+                            outcome = "Invalidated (Close)"
+                            rem = 0.0
+                            break
+
+                    if (not scaled) and highs[j] >= t1_price:
+                        if highs[j] >= effective_target and t1_price >= effective_target * 0.999:
+                            realized_ret = (effective_target / entry_price - 1.0) * 100.0
+                            realized_r = (effective_target - entry_price) / max(risk, 1e-9)
+                            exit_idx = j
+                            outcome = "Target Hit" if effective_target >= tgt_price * 0.99 else "Target Hit (+3R)"
+                            rem = 0.0
+                            break
+                        realized_ret += 0.33 * (t1_price / entry_price - 1.0) * 100.0
+                        realized_r += 0.33 * ((t1_price - entry_price) / max(risk, 1e-9))
+                        rem = 0.67
+                        scaled = True
+
                     if highs[j] >= effective_target:
+                        realized_ret += rem * (effective_target / entry_price - 1.0) * 100.0
+                        realized_r += rem * ((effective_target - entry_price) / max(risk, 1e-9))
                         exit_idx = j
-                        exit_price = float(effective_target)
                         outcome = "Target Hit" if effective_target >= tgt_price * 0.99 else "Target Hit (+3R)"
+                        rem = 0.0
                         break
 
-                ret_pct = (exit_price / entry_price - 1.0) * 100.0
-                r_mult = (exit_price - entry_price) / max(risk, 1e-9)
+                if rem > 0.0:
+                    c_end = float(closes[max_exit_idx])
+                    realized_ret += rem * (c_end / entry_price - 1.0) * 100.0
+                    realized_r += rem * ((c_end - entry_price) / max(risk, 1e-9))
+                    if scaled:
+                        outcome = "Partial + Horizon"
+
+                ret_pct = realized_ret
+                r_mult = realized_r
+                blended_exit_price = entry_price * (1.0 + ret_pct / 100.0)
                 mfe_pct = (peak_high / entry_price - 1.0) * 100.0
                 mae_pct = (trough_low / entry_price - 1.0) * 100.0
                 won = ret_pct > 0.0
@@ -202,7 +279,7 @@ def run_walk_forward_backtest(
                         "entry_price": round(entry_price, 2),
                         "invalidation": round(inv_price, 2),
                         "target": round(effective_target, 2),
-                        "exit_price": round(exit_price, 2),
+                        "exit_price": round(blended_exit_price, 2),
                         "return_pct": round(ret_pct, 1),
                         "r_multiple": round(r_mult, 2),
                         "mfe_pct": round(mfe_pct, 1),
@@ -297,11 +374,16 @@ def run_walk_forward_backtest(
     warn_acc_pct = round((warn_acc / len(warns)) * 100.0, 1) if warns else None
     avg_drop_avoided = round(float(np.mean([s["mfe_pct"] for s in warns])), 1) if warns else None
 
+    methodology = (
+        "Zero-lookahead walk-forward (weekly bars, EWO W4 + W3 POR): "
+        "next-bar open entry, 33% @ +1.5R partial + close-BE trail."
+        if is_weekly
+        else "Zero-lookahead walk-forward (5-day steps, 1-bar buy-stop): "
+        "entry > signal high, 33% @ +1.5R partial + close-BE trail."
+    )
+
     return {
-        "methodology": (
-            f"Zero-lookahead walk-forward ({'weekly bars' if is_weekly else '5-day steps'}), "
-            "next-bar open entry, close-based invalidation."
-        ),
+        "methodology": methodology,
         "window_start": dates[start_bar],
         "window_end": dates[end_bar - 1],
         "summary": {

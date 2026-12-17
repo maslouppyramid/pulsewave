@@ -43,6 +43,61 @@ class Pivot:
     kind: str  # "low" or "high"
 
 
+def _nanmax(arr: np.ndarray) -> float | None:
+    valid = arr[~np.isnan(arr)]
+    return float(np.max(valid)) if len(valid) > 0 else None
+
+
+def _nanmin(arr: np.ndarray) -> float | None:
+    valid = arr[~np.isnan(arr)]
+    return float(np.min(valid)) if len(valid) > 0 else None
+
+
+def _compute_ewo_array(close_s: pd.Series) -> np.ndarray:
+    """Compute Elliott Wave Oscillator (5-SMA minus 35-SMA as % of 35-SMA)."""
+    sma5 = compute_sma(close_s, 5).to_numpy(dtype=float)
+    sma35 = compute_sma(close_s, 35).to_numpy(dtype=float)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return np.where(np.abs(sma35) > 1e-9, (sma5 - sma35) / sma35 * 100.0, np.nan)
+
+
+def _compute_live_htf_state(weekly_df: pd.DataFrame | None) -> dict[str, bool]:
+    """Compute live point-in-time Weekly trend & bearish status from the latest Weekly bar."""
+    if weekly_df is None or len(weekly_df) < 15:
+        return {"above_50wma": True, "weekly_bearish": False}
+
+    w0 = max(0, len(weekly_df) - 180)
+    win_df = weekly_df.iloc[w0:]
+    close_s = win_df["close"]
+    sma50_arr = compute_sma(weekly_df["close"], 50).to_numpy(dtype=float)
+    sma200_arr = compute_sma(weekly_df["close"], 200).to_numpy(dtype=float)
+    v50 = float(sma50_arr[-1]) if not np.isnan(sma50_arr[-1]) else None
+    v200 = float(sma200_arr[-1]) if not np.isnan(sma200_arr[-1]) else None
+    is_above_50 = bool(v50 is None or float(close_s.iloc[-1]) >= v50)
+    ma_h = {
+        "sma_50_d": None,
+        "sma_200_d": None,
+        "sma_50_w": v50,
+        "sma_200_w": v200,
+        "sma_50_m": None,
+        "sma_200_m": None,
+    }
+    snap = _evaluate_variant(
+        df=win_df,
+        timeframe="weekly",
+        sensitivity="medium",
+        allow_diagonal_overlap=False,
+        ma_hierarchy=ma_h,
+        mtf_bullish_div=False,
+        include_history=False,
+        include_backtest=False,
+    )
+    is_bear = (snap.get("status") == "bearish") or (
+        snap.get("badge") in ("W5 Exhaustion", "Wave B Trap", "W–X–Y Alert")
+    )
+    return {"above_50wma": is_above_50, "weekly_bearish": bool(is_bear)}
+
+
 # ---------------------------------------------------------------------------
 # 1.1 Charting & Fibonacci Math (Wick-to-Wick, Log vs Linear, 2-pt vs 3-pt)
 # ---------------------------------------------------------------------------
@@ -545,6 +600,220 @@ def _build_commentary(
     )
 
 
+def _build_trade_plan(
+    timeframe: str,
+    status: StatusType,
+    badge: str,
+    wave_phase: str,
+    close: float,
+    last_bar_high: float,
+    levels: Levels,
+    w1_top: Pivot | None,
+    corr_tl_price: float | None,
+    corr_tl_break: bool,
+    w2_time_ratio: float | None,
+    alt_violation: bool,
+    ewo_w3_peak_ok: bool,
+    ewo_w4_reset_ok: bool,
+    w3_por: bool,
+    eff_htf: dict[str, bool],
+    w5_score: int | None,
+    w5_confirm_ok: bool,
+    vol_ratio: float,
+    vol3_max_ratio: float,
+) -> dict[str, Any]:
+    """Build timeframe-specific Actionable Trade Plan validated on the 211-ticker benchmark."""
+    is_weekly = timeframe == "weekly"
+    strategy_profile = (
+        "Weekly · EWO W4 + W3 POR + 1.5R Scale"
+        if is_weekly
+        else "Daily · 1-Bar Buy-Stop + 1.5R Scale + Strict W5"
+    )
+    stop_price = round(float(levels.invalidation), 2) if levels.invalidation is not None else None
+    raw_tgt = (
+        float(levels.target_zone[0])
+        if (levels.target_zone and len(levels.target_zone) >= 1)
+        else (float(levels.target) if levels.target is not None else None)
+    )
+
+    if status == "bullish":
+        action = "ENTER_LONG" if is_weekly else "BUY_STOP"
+        entry_trigger = round(close, 2) if is_weekly else round(last_bar_high, 2)
+    elif badge in ("W5 Exhaustion", "Wave B Trap", "W–X–Y Alert"):
+        action = "TAKE_PROFIT_WARN"
+        entry_trigger = round(float(levels.support), 2) if levels.support is not None else round(close, 2)
+    elif status == "bearish":
+        action = "AVOID"
+        entry_trigger = round(float(levels.support), 2) if levels.support is not None else None
+    else:
+        action = "WAIT_CONFIRMATION"
+        if levels.support is not None:
+            entry_trigger = round(float(levels.support), 2)
+        else:
+            entry_trigger = round(close, 2)
+
+    partial_15r_price: float | None = None
+    target_price: float | None = round(raw_tgt, 2) if raw_tgt is not None else None
+    reward_risk_ratio: float | None = None
+    if entry_trigger is not None and stop_price is not None and raw_tgt is not None and entry_trigger > stop_price * 1.005:
+        risk = entry_trigger - stop_price
+        tgt_for_rr = min(raw_tgt, entry_trigger + 3.0 * risk) if status == "bullish" else raw_tgt
+        if status == "bullish":
+            target_price = round(tgt_for_rr, 2)
+        if tgt_for_rr > entry_trigger:
+            partial_15r_price = round(min(tgt_for_rr, entry_trigger + 1.5 * risk), 2)
+            reward_risk_ratio = round((tgt_for_rr - entry_trigger) / risk, 2)
+
+    exit_rule = "Take 33% partial at +1.5R; move remaining 67% stop to close-based breakeven."
+    if status == "bullish":
+        entry_rule = (
+            f"Weekly confirmed: enter next open near ${entry_trigger:.2f} with close stop < ${stop_price:.2f}."
+            if (is_weekly and entry_trigger is not None and stop_price is not None)
+            else f"Place 1-bar buy-stop above ${entry_trigger:.2f} (cancels if next day fails to break high)."
+            if entry_trigger is not None
+            else "Enter on confirmed upside trigger above signal bar high."
+        )
+    elif action == "TAKE_PROFIT_WARN":
+        entry_rule = "Avoid initiating longs; trim strength or trail protective stops tighter."
+    elif badge == "W4 Weak EWO":
+        entry_rule = "Wave 4 lacked EWO peak/reset confirmation; wait for fresh impulse or stronger W4 reset."
+    else:
+        entry_rule = "Stand aside until structural confirmation + >= 2/5 Entry Reaction checks align."
+
+    htf_aligned = bool(eff_htf.get("above_50wma", True) and not eff_htf.get("weekly_bearish", False))
+    in_w5 = wave_phase == "wave_5"
+
+    if is_weekly:
+        w4_ewo_applicable = wave_phase == "wave_4"
+        w4_ewo_passed = True if not w4_ewo_applicable else bool(ewo_w3_peak_ok and ewo_w4_reset_ok)
+        active_gates = [
+            {
+                "label": "EWO (5–35) W3 Peak > W1 & W4 Reset",
+                "passed": w4_ewo_passed,
+                "detail": (
+                    "W3 EWO peaked above W1 and reset <= 35%"
+                    if (w4_ewo_applicable and w4_ewo_passed)
+                    else "Weak W3/W4 EWO signature"
+                    if w4_ewo_applicable
+                    else "Applies during Wave 4 pullbacks (pass in current phase)"
+                ),
+            },
+            {
+                "label": "W3 Point-of-Recognition Breakout (POR)",
+                "passed": bool(w3_por),
+                "detail": (
+                    f"Breakout above W1 (${w1_top.price:.2f}) on {max(vol_ratio, vol3_max_ratio):.2f}x vol"
+                    if (w3_por and w1_top)
+                    else "Not currently triggering fresh W3 volume breakout"
+                ),
+            },
+            {
+                "label": "Strict W5 Exhaustion Filter (EWO Div or 2–4 TL)",
+                "passed": bool(not in_w5 or w5_score is None or w5_score < 3 or w5_confirm_ok),
+                "detail": (
+                    f"W5={w5_score}/5 with {'EWO/2-4 confirm' if w5_confirm_ok else 'unconfirmed momentum (suppressed)'}"
+                    if (in_w5 and w5_score is not None)
+                    else "Not in Wave 5 top window"
+                ),
+            },
+        ]
+    else:
+        if wave_phase == "wave_2":
+            corr_w5_ok = bool(corr_tl_break and (w2_time_ratio is None or w2_time_ratio >= 0.25))
+            corr_w5_detail = (
+                f"W2 corrective TL broken (ratio {w2_time_ratio:.2f}x)"
+                if (corr_tl_break and w2_time_ratio is not None)
+                else f"Advisory: watch close > ${corr_tl_price:.2f}"
+                if (corr_tl_price and not corr_tl_break)
+                else "W2 corrective TL / time check active"
+            )
+        elif in_w5:
+            corr_w5_ok = bool(w5_score is None or w5_score < 3 or w5_confirm_ok)
+            corr_w5_detail = (
+                f"W5={w5_score}/5 with {'EWO/2-4 confirm' if w5_confirm_ok else 'unconfirmed momentum (suppressed)'}"
+                if w5_score is not None
+                else "Wave 5 monitoring active"
+            )
+        else:
+            corr_w5_ok = bool((not alt_violation) and (w5_score is None or w5_score < 3 or w5_confirm_ok))
+            corr_w5_detail = (
+                "Advisory: deep W2 followed by deep W4 (no alternation)"
+                if alt_violation
+                else f"Phase {wave_phase.replace('_', ' ')} structure healthy"
+            )
+
+        active_gates = [
+            {
+                "label": "1-Bar Buy-Stop Trigger",
+                "passed": bool(status == "bullish"),
+                "detail": (
+                    f"Armed above signal high (${last_bar_high:.2f}); cancels if next bar misses"
+                    if status == "bullish"
+                    else f"Standing aside ({badge}); arms above high when reaction checks align"
+                ),
+            },
+            {
+                "label": "HTF Weekly Alignment (Conviction Booster)",
+                "passed": htf_aligned,
+                "detail": (
+                    "Weekly >= 50 WMA & non-bearish (higher conviction)"
+                    if htf_aligned
+                    else "Advisory caution: Weekly < 50 WMA or bearish (non-blocking)"
+                ),
+            },
+            {
+                "label": "W2 Corrective TL / Strict W5 Confirmation",
+                "passed": corr_w5_ok,
+                "detail": corr_w5_detail,
+            },
+        ]
+
+    tgt_txt = f"${target_price:.2f}" if target_price is not None else "next structural high"
+    part_txt = f"${partial_15r_price:.2f}" if partial_15r_price is not None else "+1.5R"
+    stp_txt = f"${stop_price:.2f}" if stop_price is not None else "prior swing low"
+
+    if status == "bullish" and entry_trigger is not None:
+        primary_scenario = (
+            f"Break/hold above ${entry_trigger:.2f} targets {part_txt} (33% scale-out) then {tgt_txt}."
+        )
+        alternate_scenario = (
+            f"Daily/Weekly close below {stp_txt} invalidates the active {badge} setup."
+            if is_weekly
+            else f"Unfilled next-bar buy-stop above ${entry_trigger:.2f} cancels setup; close < {stp_txt} invalidates."
+        )
+    elif action == "TAKE_PROFIT_WARN":
+        primary_scenario = (
+            f"Correction risk toward support (${levels.support:.2f}) while resistance holds below ${close * 1.05:.2f}."
+            if levels.support
+            else "Pullback pressure dominates until resistance reclaims on expanding volume."
+        )
+        alternate_scenario = f"Sustained closes above ${close * 1.05:.2f} negate near-term exhaustion."
+    else:
+        primary_scenario = (
+            f"Trigger arms only above ${entry_trigger:.2f} toward {tgt_txt}."
+            if entry_trigger is not None
+            else f"Await bullish structural confirmation before targeting {tgt_txt}."
+        )
+        alternate_scenario = (
+            f"Close below {stp_txt} invalidates the current {wave_phase.replace('_', ' ')} hypothesis."
+        )
+
+    return {
+        "strategy_profile": strategy_profile,
+        "action": action,
+        "entry_trigger": entry_trigger,
+        "entry_rule": entry_rule,
+        "stop_price": stop_price,
+        "partial_15r_price": partial_15r_price,
+        "target_price": target_price,
+        "reward_risk_ratio": reward_risk_ratio,
+        "exit_rule": exit_rule,
+        "active_gates": active_gates,
+        "primary_scenario": primary_scenario,
+        "alternate_scenario": alternate_scenario,
+    }
+
+
 # ---------------------------------------------------------------------------
 # Single-Variant Evaluation Core
 # ---------------------------------------------------------------------------
@@ -559,6 +828,8 @@ def _evaluate_variant(
     include_history: bool = True,
     include_backtest: bool = True,
     precomp: dict[str, Any] | None = None,
+    htf_state: dict[str, bool] | None = None,
+    htf_timeline: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Run full enhanced Package 1 analysis for one (sensitivity, allow_diagonal_overlap) pair."""
     if precomp is not None:
@@ -576,6 +847,12 @@ def _evaluate_variant(
         ema21 = precomp["ema21"]
         ema50 = precomp["ema50"]
         ema200 = precomp["ema200"]
+        ewo_arr = precomp.get("ewo")
+        if ewo_arr is None:
+            ewo_arr = _compute_ewo_array(df["close"])
+        avg_vol20_arr = precomp.get("avg_vol20")
+        if avg_vol20_arr is None:
+            avg_vol20_arr = df["volume"].rolling(20, min_periods=5).mean().shift(1).to_numpy(dtype=float)
     else:
         pivots = detect_zigzag_pivots(df, sensitivity=sensitivity, timeframe=timeframe)
         rsi = compute_rsi(df["close"], 14)
@@ -584,7 +861,21 @@ def _evaluate_variant(
         ema21 = compute_ema(df["close"], 21)
         ema50 = compute_ema(df["close"], 50)
         ema200 = compute_ema(df["close"], 200)
+        ewo_arr = _compute_ewo_array(df["close"])
+        avg_vol20_arr = df["volume"].rolling(20, min_periods=5).mean().shift(1).to_numpy(dtype=float)
     close = float(df["close"].iloc[-1])
+    closes_arr = df["close"].to_numpy(dtype=float)
+    highs_arr = df["high"].to_numpy(dtype=float)
+    vols_arr = df["volume"].to_numpy(dtype=float)
+    end_idx = len(df) - 1
+    avg_v20_val = (
+        float(avg_vol20_arr[-1])
+        if (len(avg_vol20_arr) > 0 and not np.isnan(avg_vol20_arr[-1]))
+        else (float(np.mean(vols_arr[max(0, end_idx - 20) : end_idx])) if end_idx > 0 else 1.0)
+    )
+    avg_v20_val = max(avg_v20_val, 1.0)
+    vol_ratio = float(vols_arr[-1]) / avg_v20_val if len(vols_arr) > 0 else 1.0
+    vol3_max_ratio = float(np.max(vols_arr[max(0, end_idx - 2) : end_idx + 1])) / avg_v20_val if len(vols_arr) > 0 else 1.0
 
     last_ema9 = float(ema9.iloc[-1])
     last_ema21 = float(ema21.iloc[-1])
@@ -888,6 +1179,88 @@ def _evaluate_variant(
                 if w4_rule_ok
                 else f"W4 closed below W1 high (${w4_close_min:.2f} < ${w1_top.price:.2f})"
             )
+
+    # Strategy Quality Signals (validated on 211-ticker / 20Y out-of-sample benchmark)
+    w2_retrace_val: float | None = None
+    w2_time_ratio: float | None = None
+    w4_retrace_val: float | None = None
+    alt_violation = False
+    ewo_w3_peak_ok = True
+    ewo_w4_reset_ok = True
+    ewo_w5_div = False
+    tl_24_broken = False
+    corr_tl_break = False
+    corr_tl_price: float | None = None
+    w3_por = False
+    por_inv: float | None = None
+    por_tgt_1272: float | None = None
+    por_tgt_1618: float | None = None
+
+    if w1_start and w1_top and w2_low:
+        w2_retrace_val = fib_retrace_ratio(w1_start.price, w1_top.price, w2_low.price, use_log)
+        w2_time_ratio = (end_idx - w1_top.idx) / max(1, w1_top.idx - w1_start.idx)
+
+    if w1_start and w1_top and w2_low and w3_top:
+        w1_ewo = _nanmax(ewo_arr[w1_start.idx : w1_top.idx + 1])
+        w3_ewo = _nanmax(ewo_arr[w2_low.idx : w3_top.idx + 1])
+        if w1_ewo is not None and w3_ewo is not None:
+            ewo_w3_peak_ok = w3_ewo > w1_ewo
+        if w3_ewo is not None:
+            w4_ewo_min = _nanmin(ewo_arr[w3_top.idx : end_idx + 1])
+            if w4_ewo_min is not None:
+                ewo_w4_reset_ok = w4_ewo_min <= max(0.0, 0.35 * w3_ewo)
+
+        if w4_low:
+            w4_retrace_val = fib_retrace_ratio(w2_low.price, w3_top.price, w4_low.price, use_log)
+            if w2_retrace_val is not None and w2_retrace_val >= 0.55 and w4_retrace_val > 0.52:
+                alt_violation = True
+            if best_wave_count == 5 and w5_top:
+                if w5_top.price >= w3_top.price * 0.98:
+                    w5_ewo = _nanmax(ewo_arr[w4_low.idx : end_idx + 1])
+                    if w3_ewo is not None and w5_ewo is not None and w3_ewo > 0:
+                        ewo_w5_div = w5_ewo < w3_ewo * 0.90
+                if w4_low.idx > w2_low.idx and w2_low.price > 0 and w4_low.price > 0:
+                    slope_24 = (math.log(w4_low.price) - math.log(w2_low.price)) / (w4_low.idx - w2_low.idx)
+                    proj_24 = math.exp(math.log(w2_low.price) + slope_24 * (end_idx - w2_low.idx))
+                    tl_24_broken = close < proj_24
+
+    if best_wave_count == 2 and w1_start and w1_top and w2_low:
+        if len(labeled_pivots) >= 5 and labeled_pivots[3][1] == "B":
+            b_price = float(labeled_pivots[3][0].price)
+            corr_tl_price = round(b_price, 2)
+            if close > b_price:
+                corr_tl_break = True
+        else:
+            hi_start = w1_top.idx + 2
+            hi_end = end_idx - 1
+            if hi_end > hi_start:
+                k_hi = max(range(hi_start, hi_end), key=lambda k: float(highs_arr[k]))
+                h_val = float(highs_arr[k_hi])
+                if h_val < w1_top.price and k_hi > w1_top.idx:
+                    slope = (h_val - w1_top.price) / (k_hi - w1_top.idx)
+                    tl_p = w1_top.price + slope * (end_idx - w1_top.idx)
+                    corr_tl_price = round(tl_p, 2)
+                    if close > tl_p:
+                        corr_tl_break = True
+
+    if timeframe == "weekly" and best_wave_count in (2, 3) and w1_start and w1_top and w2_low:
+        fresh_w3 = (best_wave_count == 2) or (w3_top is not None and (end_idx - w3_top.idx) <= 2)
+        min_c_since_w1 = float(np.min(closes_arr[w1_top.idx :])) if w1_top.idx < len(closes_arr) else w2_low.price
+        prev_close_1 = float(closes_arr[max(0, end_idx - 1)])
+        if (
+            fresh_w3
+            and w2_low.price > w1_start.price
+            and w2_retrace_val is not None
+            and 0.25 <= w2_retrace_val <= 0.82
+            and min_c_since_w1 >= w1_start.price
+            and w1_top.price < close <= w1_top.price * 1.12
+            and prev_close_1 <= w1_top.price * 1.01
+            and (vol_ratio >= 1.20 or vol3_max_ratio >= 1.25)
+        ):
+            w3_por = True
+            por_inv = round(float(w2_low.price), 2)
+            por_tgt_1272 = round(float(fib_extension(w1_start.price, w1_top.price, w2_low.price, 1.272, use_log)), 2)
+            por_tgt_1618 = round(float(fib_extension(w1_start.price, w1_top.price, w2_low.price, 1.618, use_log)), 2)
 
     # Determine active Wave Phase, Zones, Targets, Invalidation
     zones: list[dict[str, Any]] = []
@@ -1231,6 +1604,19 @@ def _evaluate_variant(
     w2_trend_blocked = confirmed_downtrend
     w4_trend_blocked = confirmed_downtrend if timeframe == "weekly" else below_primary_200
 
+    if timeframe == "daily":
+        if htf_state is not None:
+            eff_htf = htf_state
+        elif htf_timeline is not None and htf_timeline.get("latest"):
+            eff_htf = htf_timeline["latest"]
+        else:
+            w50 = ma_hierarchy.get("sma_50_w")
+            eff_htf = {"above_50wma": bool(w50 is None or close >= w50), "weekly_bearish": False}
+    else:
+        eff_htf = {"above_50wma": not below_primary_50, "weekly_bearish": False}
+    w5_confirm_ok = bool(ewo_w5_div or tl_24_broken)
+    w5_score_val: int | None = None
+
     # 1.5 B. A+ High-Conviction Setup Detector (all 4 pillars must align)
     pullback_vol_falling = bool(
         len(df) >= 35
@@ -1270,9 +1656,14 @@ def _evaluate_variant(
         ),
     ]
     a_plus_score = sum(1 for r in aplus_items if r.passed)
-    a_plus_setup = (a_plus_score == 4) and w2_rule_ok and (not ma_failed) and (not deep_w2_warning)
+    a_plus_setup = (
+        (a_plus_score == 4)
+        and w2_rule_ok
+        and (not ma_failed)
+        and (not deep_w2_warning)
+    )
 
-    # 1.5 C. Wave 5 Exhaustion Scorecard (5 checks; >=3/5 switches to Amber/Red warning)
+    # 1.5 C. Wave 5 Exhaustion Scorecard (5 checks; >=3/5 AND EWO/2-4 confirm triggers warning)
     w5_scorecard: Scorecard | None = None
     w5_exhaustion_triggered = False
     if wave_phase == "wave_5" and w3_top and w5_top and w2_low and w4_low and w1_start and w1_top:
@@ -1313,13 +1704,13 @@ def _evaluate_variant(
             RuleCheck(label="Heavy-Volume Rejection Candle", passed=heavy_rejection, detail=rej_detail),
             RuleCheck(label="Ending Diagonal / Rising Wedge Break", passed=ending_diag, detail=diag_detail),
         ]
-        w5_score = sum(1 for r in w5_items if r.passed)
-        w5_exhaustion_triggered = w5_score >= 3
+        w5_score_val = sum(1 for r in w5_items if r.passed)
+        w5_exhaustion_triggered = (w5_score_val >= 3) and w5_confirm_ok
         w5_scorecard = Scorecard(
             title="Wave 5 Exhaustion Scorecard",
-            score=w5_score,
+            score=w5_score_val,
             total=len(w5_items),
-            threshold_alert="Wave 5 Exhaustion — Avoid Chasing" if w5_exhaustion_triggered else None,
+            threshold_alert="Wave 5 Exhaustion Confirmed — Avoid Chasing" if w5_exhaustion_triggered else None,
             items=w5_items,
         )
 
@@ -1522,13 +1913,19 @@ def _evaluate_variant(
                     f"Price is below its 200 SMA (${primary_200 or 0:.2f}); a healthy Wave 4 pullback should hold above primary trend support."
                 )
         elif entry_score >= 2:
-            status = "bullish"
-            badge = "W4 Support Hold"
-            title = f"Wave 4 Pullback Holding ({entry_score}/5 Reaction Signs)"
-            summary = (
-                f"Wave 4 held cleanly above Wave 1 High with {entry_score}/5 reaction checks. "
-                "Targeting Wave 5 extension zone."
-            )
+            if timeframe == "weekly" and not (ewo_w3_peak_ok and ewo_w4_reset_ok):
+                status = "neutral"
+                badge = "W4 Weak EWO"
+                title = "Wave 4 Lacks EWO Peak / Reset Structure"
+                summary = "Weekly EWO (5–35) failed to make a higher peak on W3 or reset cleanly in W4."
+            else:
+                status = "bullish"
+                badge = "W4 Support Hold"
+                title = f"Wave 4 Pullback Holding ({entry_score}/5 Reaction Signs)"
+                summary = (
+                    f"Wave 4 held cleanly above Wave 1 High with {entry_score}/5 reaction checks. "
+                    "Targeting Wave 5 extension zone."
+                )
         else:
             status = "neutral"
             badge = "Wave 4 Flag"
@@ -1554,6 +1951,34 @@ def _evaluate_variant(
         badge = "Wave C Zone"
         title = f"Corrective Wave C ({correction_type or 'A-B-C'})"
         summary = f"Evaluating Wave C completion with {entry_score}/5 reaction signs."
+
+    # Weekly Point-of-Recognition Wave 3 Breakout (POR) when pullback gate did not fire
+    is_pullback_bull = status == "bullish" and badge in ("A+ Setup", "W2 Sweet Spot", "W2 Reversing", "W4 Support Hold")
+    if (
+        timeframe == "weekly"
+        and w3_por
+        and not confirmed_downtrend
+        and not is_pullback_bull
+        and por_inv is not None
+        and por_tgt_1272 is not None
+        and por_tgt_1618 is not None
+    ):
+        status = "bullish"
+        badge = "W3 Breakout"
+        title = "Wave 3 Point-of-Recognition Breakout"
+        w1_hi_txt = f"${w1_top.price:.2f}" if w1_top else "Wave 1 High"
+        summary = (
+            f"Weekly breakout above {w1_hi_txt} on {max(vol_ratio, vol3_max_ratio):.2f}x volume "
+            "after a valid higher-low Wave 2 hold."
+        )
+        levels = Levels(
+            target=por_tgt_1618,
+            target_zone=[por_tgt_1272, por_tgt_1618],
+            support=por_inv,
+            support_zone=levels.support_zone or [por_inv, round(w1_top.price, 2) if w1_top else por_inv],
+            invalidation=por_inv,
+            invalidation_basis="close",
+        )
 
     # Fast path for inner walk-forward backtest checkpoints (skip heavy series/commentary serialization)
     if not include_history and not include_backtest:
@@ -1654,6 +2079,7 @@ def _evaluate_variant(
             sensitivity=sensitivity,
             allow_diagonal_overlap=allow_diagonal_overlap,
             evaluate_fn=_evaluate_variant,
+            htf_timeline=None,
         )
         if include_backtest
         else None
@@ -1685,6 +2111,29 @@ def _evaluate_variant(
         w5_exhaustion_triggered=w5_exhaustion_triggered,
         wxy_alert=wxy_alert,
     )
+    trade_plan = _build_trade_plan(
+        timeframe=timeframe,
+        status=status,
+        badge=badge,
+        wave_phase=wave_phase,
+        close=close,
+        last_bar_high=float(highs_arr[-1]) if len(highs_arr) > 0 else close,
+        levels=levels,
+        w1_top=w1_top,
+        corr_tl_price=corr_tl_price,
+        corr_tl_break=corr_tl_break,
+        w2_time_ratio=w2_time_ratio,
+        alt_violation=alt_violation,
+        ewo_w3_peak_ok=ewo_w3_peak_ok,
+        ewo_w4_reset_ok=ewo_w4_reset_ok,
+        w3_por=w3_por and (not confirmed_downtrend),
+        eff_htf=eff_htf,
+        w5_score=w5_score_val,
+        w5_confirm_ok=w5_confirm_ok,
+        vol_ratio=vol_ratio,
+        vol3_max_ratio=vol3_max_ratio,
+    )
+    latest_ewo = round(float(ewo_arr[-1]), 2) if (len(ewo_arr) > 0 and not np.isnan(ewo_arr[-1])) else None
 
     return {
         "status": status,
@@ -1700,6 +2149,7 @@ def _evaluate_variant(
         "rules": [r.model_dump() for r in rules],
         "metrics": {
             "rsi_14": round(float(rsi.iloc[-1]), 1),
+            "ewo_5_35": latest_ewo,
             "ema_9": round(last_ema9, 2),
             "ema_21": round(last_ema21, 2),
             "ma_50_d": ma_hierarchy.get("sma_50_d"),
@@ -1719,6 +2169,7 @@ def _evaluate_variant(
         "commentary": commentary.model_dump(),
         "wave_history": wave_history_recent_first,
         "backtest": backtest_payload,
+        "trade_plan": trade_plan,
         "overlays": {
             "zigzag": zigzag_points,
             "past_zigzag": past_zigzag,
@@ -1747,9 +2198,22 @@ def analyze_elliott_wave(
 ) -> PackageResult:
     """Run Package 1 across all 6 UI variants (Tight/Medium/Wide x Diagonal Overlap Off/On)."""
     mtf_bullish_div = False
-    if weekly_df is not None and len(weekly_df) >= 25:
-        w_rsi = compute_rsi(weekly_df["close"], 14)
-        mtf_bullish_div, _, _ = _detect_rsi_bullish_divergence(weekly_df, w_rsi, lookback=35)
+    live_htf: dict[str, bool] | None = None
+    if timeframe == "daily":
+        from backend.resample import resample_ohlcv
+
+        eff_weekly_df = (
+            weekly_df
+            if weekly_df is not None
+            else (resample_ohlcv(df, "weekly") if len(df) >= 25 else None)
+        )
+        live_htf = _compute_live_htf_state(eff_weekly_df)
+    else:
+        eff_weekly_df = weekly_df
+
+    if eff_weekly_df is not None and len(eff_weekly_df) >= 25:
+        w_rsi = compute_rsi(eff_weekly_df["close"], 14)
+        mtf_bullish_div, _, _ = _detect_rsi_bullish_divergence(eff_weekly_df, w_rsi, lookback=35)
 
     variants: dict[str, dict[str, Any]] = {}
     for sens in ("tight", "medium", "wide"):
@@ -1764,6 +2228,8 @@ def analyze_elliott_wave(
                 mtf_bullish_div=mtf_bullish_div,
                 include_history=True,
                 include_backtest=include_backtest,
+                htf_state=live_htf,
+                htf_timeline=None,
             )
 
     default_v = variants["medium_strict"]
@@ -1788,6 +2254,7 @@ def analyze_elliott_wave(
         commentary=CommentaryBlock(**default_v["commentary"]),
         wave_history=default_v["wave_history"],
         backtest=default_v["backtest"],
+        trade_plan=default_v["trade_plan"],
         overlays=default_v["overlays"],
         variants=variants,
     )

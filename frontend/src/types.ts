@@ -189,6 +189,21 @@ export interface PackageOverlays {
   mansfield_rs?: LinePoint[];
 }
 
+export interface TradePlan {
+  strategy_profile: string;
+  action: 'BUY_STOP' | 'ENTER_LONG' | 'TAKE_PROFIT_WARN' | 'WAIT_CONFIRMATION' | 'AVOID';
+  entry_trigger: number | null;
+  entry_rule: string;
+  stop_price: number | null;
+  partial_15r_price: number | null;
+  target_price: number | null;
+  reward_risk_ratio: number | null;
+  exit_rule: string;
+  active_gates: RuleCheck[];
+  primary_scenario: string;
+  alternate_scenario: string;
+}
+
 export interface PackageVariantData {
   status: StatusType;
   badge: string;
@@ -207,6 +222,7 @@ export interface PackageVariantData {
   commentary: CommentaryBlock | null;
   wave_history?: WaveCycleItem[];
   backtest?: BacktestPayload | null;
+  trade_plan?: TradePlan | null;
   overlays: PackageOverlays;
 }
 

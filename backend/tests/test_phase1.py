@@ -148,7 +148,7 @@ def test_pkg1_wave5_exhaustion_trigger() -> None:
         if v.get("wave_phase") == "wave_5":
             sc = v["scorecards"]["wave5_exhaustion"]
             assert sc["total"] == 5
-            if sc["score"] >= 3:
+            if sc["threshold_alert"]:
                 assert v["badge"] == "W5 Exhaustion"
                 assert v["status"] == "bearish"
 
@@ -418,6 +418,147 @@ def test_macro_geometry_overlays_and_clamping() -> None:
     assert tiny_geom["weekly"]["available"] is False
     assert not tiny_geom["daily"].get("gann_square", {}).get("available")
     assert not tiny_geom["weekly"].get("gann_square", {}).get("available")
+
+
+def test_pkg1_timeframe_strategies_and_trade_plan() -> None:
+    from backend.packages.pkg1_backtest import run_walk_forward_backtest
+    from backend.packages.pkg1_elliott_wave import _evaluate_variant
+
+    oss_d = generate_demo_eod("OSS", years=6)
+    oss_w = resample_ohlcv(oss_d, "weekly")
+    oss_m = resample_ohlcv(oss_d, "monthly")
+    ma_h = compute_ma_hierarchy(oss_d, oss_w, oss_m)
+
+    res_d = analyze_elliott_wave(oss_d, "daily", ma_h, weekly_df=oss_w, include_backtest=False)
+    res_w = analyze_elliott_wave(oss_w, "weekly", ma_h, include_backtest=False)
+
+    assert res_d.trade_plan is not None and res_w.trade_plan is not None
+    assert "Daily" in res_d.trade_plan["strategy_profile"]
+    assert "Weekly" in res_w.trade_plan["strategy_profile"]
+    assert res_d.trade_plan["strategy_profile"] != res_w.trade_plan["strategy_profile"]
+    for tp in (res_d.trade_plan, res_w.trade_plan):
+        assert "33%" in tp["exit_rule"] and "1.5R" in tp["exit_rule"]
+        assert len(tp["active_gates"]) == 3
+        assert tp["primary_scenario"] and tp["alternate_scenario"]
+
+    # Daily constructive W2 reversal above 50/200 SMA remains bullish regardless of Weekly HTF,
+    # while trade_plan surfaces Weekly alignment cleanly as an advisory conviction gate
+    df_w2_rev = _df_from_waypoints([
+        (0, 50.0), (160, 96.0), (185, 82.0), (218, 125.0), (228, 100.0), (238, 114.0), (248, 99.0), (254, 120.0),
+    ])
+    df_w2_rev.iloc[-1, df_w2_rev.columns.get_loc("open")] = 113.0
+    df_w2_rev.iloc[-1, df_w2_rev.columns.get_loc("low")] = 112.5
+    df_w2_rev.iloc[-1, df_w2_rev.columns.get_loc("high")] = 123.5
+    df_w2_rev.iloc[-1, df_w2_rev.columns.get_loc("close")] = 123.0
+    df_w2_rev.iloc[-1, df_w2_rev.columns.get_loc("volume")] = 4_000_000.0
+    ma_rev = compute_ma_hierarchy(df_w2_rev, resample_ohlcv(df_w2_rev, "weekly"), resample_ohlcv(df_w2_rev, "monthly"))
+    htf_good = _evaluate_variant(
+        df=df_w2_rev,
+        timeframe="daily",
+        sensitivity="medium",
+        allow_diagonal_overlap=False,
+        ma_hierarchy=ma_rev,
+        mtf_bullish_div=False,
+        include_history=True,
+        include_backtest=False,
+        htf_state={"above_50wma": True, "weekly_bearish": False},
+    )
+    htf_caution = _evaluate_variant(
+        df=df_w2_rev,
+        timeframe="daily",
+        sensitivity="medium",
+        allow_diagonal_overlap=False,
+        ma_hierarchy=ma_rev,
+        mtf_bullish_div=False,
+        include_history=True,
+        include_backtest=False,
+        htf_state={"above_50wma": False, "weekly_bearish": True},
+    )
+    assert htf_good["status"] == "bullish"
+    assert htf_caution["status"] == "bullish"
+    assert htf_good["trade_plan"]["action"] == "BUY_STOP"
+    gate_good = next(g for g in htf_good["trade_plan"]["active_gates"] if "HTF Weekly Alignment" in g["label"])
+    gate_caution = next(g for g in htf_caution["trade_plan"]["active_gates"] if "HTF Weekly Alignment" in g["label"])
+    assert gate_good["passed"] is True
+    assert gate_caution["passed"] is False
+
+    # Weekly W3 Breakout (POR): valid W2 hold followed by fresh close > W1 high on >= 1.2x volume
+    df_w3_por = _df_from_waypoints([
+        (0, 20.0), (15, 36.0), (27, 25.0), (34, 34.5), (35, 37.8),
+    ])
+    df_w3_por.iloc[-1, df_w3_por.columns.get_loc("volume")] = 2_500_000.0
+    ma_por = {"sma_50_d": None, "sma_200_d": None, "sma_50_w": 30.0, "sma_200_w": 24.0, "sma_50_m": None, "sma_200_m": None}
+    por_res = _evaluate_variant(
+        df=df_w3_por,
+        timeframe="weekly",
+        sensitivity="medium",
+        allow_diagonal_overlap=False,
+        ma_hierarchy=ma_por,
+        mtf_bullish_div=False,
+        include_history=False,
+        include_backtest=False,
+    )
+    assert por_res["status"] == "bullish"
+    assert por_res["badge"] == "W3 Breakout"
+
+    # Weekly W4 EWO gate: monotonically decelerating W3 (< W1 EWO) downgrades Weekly W4 bounce to W4 Weak EWO
+    df_w4_weak = _df_from_waypoints([
+        (0, 10.0), (35, 10.0), (45, 24.0), (52, 16.5), (105, 32.0), (114, 24.5), (118, 28.0),
+    ])
+    df_w4_weak.iloc[-1, df_w4_weak.columns.get_loc("open")] = 25.0
+    df_w4_weak.iloc[-1, df_w4_weak.columns.get_loc("low")] = 24.5
+    df_w4_weak.iloc[-1, df_w4_weak.columns.get_loc("high")] = 29.0
+    df_w4_weak.iloc[-1, df_w4_weak.columns.get_loc("close")] = 28.8
+    df_w4_weak.iloc[-1, df_w4_weak.columns.get_loc("volume")] = 4_000_000.0
+    ma_w4 = {"sma_50_d": None, "sma_200_d": None, "sma_50_w": 22.0, "sma_200_w": 18.0, "sma_50_m": None, "sma_200_m": None}
+    w4_res = _evaluate_variant(
+        df=df_w4_weak,
+        timeframe="weekly",
+        sensitivity="medium",
+        allow_diagonal_overlap=False,
+        ma_hierarchy=ma_w4,
+        mtf_bullish_div=False,
+        include_history=False,
+        include_backtest=False,
+    )
+    assert w4_res["wave_phase"] == "wave_4"
+    assert w4_res["status"] == "neutral"
+    assert w4_res["badge"] == "W4 Weak EWO"
+
+    # Synthetic backtest test verifying Daily 1-bar buy-stop cancel + 33% @ 1.5R + close-BE outcome
+    dates = pd.bdate_range("2025-01-02", periods=170)
+    closes = np.full(170, 100.0)
+    opens = np.full(170, 100.0)
+    highs = np.full(170, 101.0)
+    lows = np.full(170, 99.0)
+    # Bar 140 fires bullish signal (high=101, inv=90, tgt=140). Bar 141 breaks high (102) -> fills @ 102
+    # Risk = 102 - 90 = 12, +1.5R = 120. Bar 143 hits 122 (+1.5R partial), then Bar 146 closes 98 (< 102 BE)
+    opens[141] = 101.5
+    highs[141] = 103.0
+    closes[141] = 102.5
+    highs[143] = 122.0
+    closes[143] = 119.0
+    closes[146] = 98.0
+    lows[146] = 97.5
+    df_bt = pd.DataFrame(
+        {"open": opens, "high": highs, "low": lows, "close": closes, "volume": np.full(170, 1_000_000.0)},
+        index=dates,
+    )
+
+    def _mock_eval(**kwargs):
+        cur_t = len(kwargs["df"])
+        if cur_t == 141:
+            return {"status": "bullish", "badge": "W2 Reversing", "levels": {"invalidation": 90.0, "target_zone": [150.0]}}
+        return {"status": "neutral", "badge": "Trend Digesting", "levels": {"invalidation": 90.0, "target_zone": [150.0]}}
+
+    bt = run_walk_forward_backtest(df_bt, "daily", "medium", False, _mock_eval)
+    assert bt["summary"]["long_trades"] == 1
+    sig = bt["signals"][0]
+    assert sig["entry_price"] == 101.5
+    assert sig["outcome"] == "Breakeven Stop"
+    assert sig["return_pct"] > 0.0
+    assert bt["methodology"].startswith("Zero-lookahead")
+
 
 
 
