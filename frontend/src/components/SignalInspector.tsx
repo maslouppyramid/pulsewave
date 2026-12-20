@@ -21,6 +21,8 @@ import type {
 export type InspectorTab = 'live' | 'history';
 
 interface SignalInspectorProps {
+  through?: string;
+  version?: string;
   ticker: string;
   activePackage: PackageId;
   variant: PackageVariantData | null;
@@ -51,6 +53,7 @@ function fmtZone(zone: [number, number] | null | undefined, fallback: number | n
 }
 
 export function SignalInspector({
+  through, version,
   ticker,
   activePackage,
   variant,
@@ -82,6 +85,10 @@ export function SignalInspector({
 
   return (
     <aside className="flex w-full lg:w-[410px] shrink-0 flex-col border-l border-[#252a38] bg-[#151821] overflow-hidden">
+      <div className="flex justify-between border-b border-[#252a38] px-3 py-1 text-[11px] text-slate-400">
+        <span>Last bar {through}</span>
+        <span>{isPkg1 ? 'Elliott Wave' : 'Watchlist RS'} · {version ?? 'legacy'}</span>
+      </div>
       {/* Top Tab Bar for Package 1 (Live Setup vs Past Waves & Backtest) */}
       {isPkg1 && (
         <div className="shrink-0 flex items-center gap-1 border-b border-[#252a38] bg-[#12151e] px-3 py-2">
@@ -468,7 +475,9 @@ export function SignalInspector({
                       Actionable Trade Plan
                     </div>
                     <div className="text-[10px] text-slate-400 truncate">
-                      {variant.trade_plan.strategy_profile}
+                      {version === 'v1.2' && variant.trade_plan.strategy_profile?.startsWith('Daily v1.1')
+                        ? variant.trade_plan.strategy_profile.replace('Daily v1.1', 'Daily longs v1.1 · warnings v2')
+                        : variant.trade_plan.strategy_profile}
                     </div>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0 font-mono-num">

@@ -217,6 +217,7 @@ def fetch_universe_eod(
     force_refresh: bool = False,
     pause_seconds: float = 0.25,
     max_fetches: int | None = None,
+    target_session: str | None = None,
 ) -> dict[str, pd.DataFrame]:
     """Fetch Daily OHLCV for every ticker plus SPY benchmark."""
     universe = list(dict.fromkeys([t.strip().upper() for t in tickers] + [BENCHMARK_TICKER]))
@@ -232,6 +233,14 @@ def fetch_universe_eod(
     for symbol in order:
         cached = latest[symbol]
         current = cached and cached.stem.endswith(today) and not force_refresh
+        # A download date is not proof of coverage. Reuse across midnight if the
+        # session matches, and retry stale same-day downloads in the next wave.
+        if cached and target_session and not force_refresh:
+            frame = _normalize_tiingo_rows(json.loads(cached.read_text(encoding="utf-8")))
+            if not frame.empty and frame.index[-1].date().isoformat() == target_session:
+                results[symbol] = frame
+                continue
+            current = False
         if current or (max_fetches is not None and attempts >= max_fetches):
             if cached is None:
                 missing.append(symbol)
@@ -247,7 +256,8 @@ def fetch_universe_eod(
         attempts += 1
         try:
             results[symbol] = fetch_ticker_eod(
-                symbol, api_key=api_key, years=years, cache_dir=cache_dir, force_refresh=force_refresh,
+                symbol, api_key=api_key, years=years, cache_dir=cache_dir,
+                force_refresh=force_refresh or target_session is not None,
                 max_retries=1 if max_fetches is not None else 3, stop_on_limit=max_fetches is not None,
             )
         except TiingoRateLimit as exc:

@@ -1,7 +1,9 @@
+import { useState, useEffect } from 'react';
 import { Activity, BarChart3, Grid2x2, AlertTriangle } from 'lucide-react';
-import type { ViewMode } from '../types';
+import type { IndexPayload, ViewMode } from '../types';
 
 interface TopNavProps {
+  index: IndexPayload | null;
   view: ViewMode;
   onViewChange: (v: ViewMode) => void;
   generatedAt: string;
@@ -11,6 +13,7 @@ interface TopNavProps {
 }
 
 export function TopNav({
+  index,
   view,
   onViewChange,
   generatedAt,
@@ -27,6 +30,15 @@ export function TopNav({
       })
     : '—';
 
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const interval = window.setInterval(() => setNow(Date.now()), 60000);
+    return () => window.clearInterval(interval);
+  }, []);
+  const snap = index?.snapshot;
+  const through = snap?.through ?? index?.tickers.map(t => t.last_bar_date).sort()[0];
+  const status = !index ? 'Loading' : !snap ? 'Unverified' :
+    now >= Date.parse(snap.next_close) ? 'Stale' : 'EOD';
   const isDemo = dataSource === 'demo_synthetic';
 
   return (
@@ -109,11 +121,17 @@ export function TopNav({
             <span className="text-slate-500">WATCHLIST</span>
             <span className="text-slate-200">{tickerCount}</span>
             <span className="text-[#252a38]">|</span>
-            <span className="text-slate-500">EOD SYNC</span>
-            <span className="text-slate-300">{formattedDate}</span>
+            <span className={status === 'EOD' ? 'text-emerald-300' : 'text-amber-300'}
+              title={`Generated ${formattedDate} · ${dataSource} · ${snap?.revision ?? 'No manifest'}`}>
+              {status} {through}
+            </span>
+            <span className="text-slate-300">P1 {snap?.packages.pkg1_elliott_wave.version ?? 'legacy'}</span>
           </div>
         </div>
       </div>
+      {index && <div className="sm:hidden px-3 pb-2 text-xs text-amber-300">
+        {status} {through} · P1 {snap?.packages.pkg1_elliott_wave.version ?? 'legacy'}
+      </div>}
     </header>
   );
 }

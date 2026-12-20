@@ -1,3 +1,6 @@
+import { Indicators, useStudies } from './Indicators';
+import { packageIds, packages } from '../market';
+import { mountStudies } from '../chart/layers';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CandlestickSeries,
@@ -113,7 +116,12 @@ export function ChartWorkbench({
   const chartApiRef = useRef<IChartApi | null>(null);
   const gannLabPrimRef = useRef<GannLabPrimitive | null>(null);
 
-  const [showEmas, setShowEmas] = useState(true);
+  const custom = useStudies();
+  const [showEmas, setShowEmas] = useState(() => loadStoredJson('pulsewave.defaults', {ema:true}).ema);
+  useEffect(() => {
+    try {localStorage.setItem('pulsewave.defaults', JSON.stringify({ema:showEmas}));} catch { /* session only */ }
+  }, [showEmas]);
+  const zoom = useRef<{bars:CandlePoint[]; range: ReturnType<ReturnType<IChartApi['timeScale']>['getVisibleLogicalRange']>} | null>(null);
   const [showPastCycles, setShowPastCycles] = useState(true);
   const [showMacroFibs, setShowMacroFibs] = useState<boolean>(() => {
     try {
@@ -585,9 +593,14 @@ export function ChartWorkbench({
       }
     }
 
-    chart.timeScale().fitContent();
+    if (zoom.current?.bars === tfData.candles && zoom.current.range) {
+      chart.timeScale().setVisibleLogicalRange(zoom.current.range);
+    } else {
+      chart.timeScale().fitContent();
+    }
 
     return () => {
+      zoom.current = {bars: tfData.candles, range: chart.timeScale().getVisibleLogicalRange()};
       chart.unsubscribeClick(handleChartClick);
       gannLabPrimRef.current = null;
       chartApiRef.current = null;
@@ -608,6 +621,16 @@ export function ChartWorkbench({
     tfData,
     timeframe,
   ]);
+
+  // Study edits never rebuild the underlying candles or recompute a Package.
+  useEffect(() => {
+    const chart = chartApiRef.current;
+    if (!chart || !tfData) return;
+    const clear = mountStudies(chart, tfData.candles, custom.studies);
+    return () => { if (chartApiRef.current === chart) clear(); };
+  }, [custom.studies, activeVariant, degreeMode, isPkg1, isolatedCycleId, macroGeometry,
+      selectedTrade, showBacktestSignals, showEmas, showGannFan, showMacroFibs,
+      showPastCycles, tfData, timeframe]);
 
   // Smoothly zoom chart to isolated cycle or audited backtest trade
   useEffect(() => {
@@ -777,6 +800,7 @@ export function ChartWorkbench({
               </button>
             </div>
 
+            <Indicators {...custom} bars={candles.length}/>
             <button
               id="workbench-toggle-log"
               type="button"
@@ -925,32 +949,21 @@ export function ChartWorkbench({
 
         {/* Eligible Package Tabs */}
         <div className="flex shrink-0 items-center gap-1.5">
-          <button
-            id="workbench-pkg-1"
-            type="button"
-            onClick={() => onActivePackageChange('pkg1_elliott_wave')}
-            className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
-              isPkg1
-                ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
-                : 'border-[#252a38] bg-[#0f1117] text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <Layers className="h-3.5 w-3.5" />
-            <span>1 · Elliott Wave</span>
-          </button>
-          <button
-            id="workbench-pkg-6"
-            type="button"
-            onClick={() => onActivePackageChange('pkg6_relative_strength')}
-            className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
-              isPkg6
-                ? 'border-sky-500/40 bg-sky-500/15 text-sky-300'
-                : 'border-[#252a38] bg-[#0f1117] text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <TrendingUp className="h-3.5 w-3.5" />
-            <span>6 · Relative Strength</span>
-          </button>
+          {packageIds.map(id => {
+            const pkg = packages[id];
+            const Icon = id === 'pkg1_elliott_wave' ? Layers : TrendingUp;
+            return <button key={id} type="button" id={`workbench-pkg-${pkg.shortcut}`}
+              onClick={() => onActivePackageChange(id)}
+              className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                activePackage !== id
+                  ? 'border-[#252a38] bg-[#0f1117] text-slate-400 hover:text-slate-200'
+                  : isPkg1 ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+                  : 'border-sky-500/40 bg-sky-500/15 text-sky-300'
+              }`}>
+              <Icon className="h-3.5 w-3.5" />
+              <span>{pkg.shortcut} · {pkg.name}</span>
+            </button>;
+          })}
         </div>
       </div>
 
@@ -1049,7 +1062,7 @@ export function ChartWorkbench({
                   onChange={(e) => setShowEmas(e.target.checked)}
                   className="h-3 w-3 rounded border-[#252a38] bg-[#0f1117] accent-sky-500"
                 />
-                EMA
+                EMA 50/200
               </label>
             </div>
 
@@ -1079,6 +1092,13 @@ export function ChartWorkbench({
         )}
       </div>
 
+      {custom.studies.some(s => s.visible) && <div className="flex flex-wrap gap-3 border-b border-slate-800 px-4 py-1 text-[11px]">
+        {custom.studies.map((s,i) => s.visible && <button key={i} style={{color:s.color}}
+          title="Hide this chart indicator" onClick={() => custom.setStudies(
+            custom.studies.map((item,j)=>j===i ? {...item,visible:false} : item))}>
+          ● {s.kind} {s.period}{s.period + Number(s.kind === 'RSI') > candles.length ? ' (too few bars)' : ''}
+        </button>)}
+      </div>}
       {/* Chart Canvas Area */}
       <div className="relative flex min-h-0 flex-1 flex-col">
         {loading || !tickerData ? (

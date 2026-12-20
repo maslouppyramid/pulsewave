@@ -1,6 +1,6 @@
 export type TimeframeKey = 'daily' | 'weekly';
 export type StatusType = 'bullish' | 'neutral' | 'bearish';
-export type PackageId = 'pkg1_elliott_wave' | 'pkg6_relative_strength';
+export type PackageId = keyof typeof import('./market').packages;
 export type SensitivityKey = 'tight' | 'medium' | 'wide';
 export type ViewMode = 'matrix' | 'workbench';
 
@@ -336,7 +336,18 @@ export interface TimeframeDataset {
   packages: Record<PackageId, PackageResult>;
 }
 
+export interface Snapshot {
+  schema: number;
+  id: string;
+  calendar: string;
+  through: string;
+  next_close: string;
+  revision: string;
+  packages: Record<PackageId, {name: string; version: string; timeframes: TimeframeKey[]}>;
+}
+
 export interface TickerPayload {
+  snapshot?: Snapshot;
   ticker: string;
   data_source: string;
   last_bar_date: string;
@@ -406,6 +417,7 @@ export interface IndexTickerRow {
 }
 
 export interface IndexPayload {
+  snapshot?: Snapshot;
   generated_at: string;
   data_source: string;
   phase: number;

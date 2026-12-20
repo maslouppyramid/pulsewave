@@ -62,3 +62,15 @@ def test_actions_preserves_dashboard(tmp_path, monkeypatch, capsys):
     fetch.side_effect = tiingo.TiingoAuthError("invalid")
     with pytest.raises(tiingo.TiingoAuthError):
         pipeline.main()
+
+
+def test_retry_by_session_instead_of_filename(tmp_path, api):
+    opts = {"api_key": "test", "cache_dir": tmp_path, "pause_seconds": 0, "max_fetches": 1}
+    tiingo.fetch_universe_eod(["SPY"], **opts, target_session="2026-12-17")
+    api.return_value.json.return_value[0]["date"] = "2026-12-18"
+    updated = tiingo.fetch_universe_eod(["SPY"], **opts, target_session="2026-12-18")
+    assert updated["SPY"].index[-1].day == 18
+    assert api.call_count == 2
+    next(tmp_path.glob("SPY_*.json")).rename(tmp_path / "SPY_2026-12-18.json")
+    tiingo.fetch_universe_eod(["SPY"], **opts, target_session="2026-12-18")
+    assert api.call_count == 2

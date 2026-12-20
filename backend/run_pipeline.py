@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import json
 import os
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -25,10 +24,10 @@ from backend.fetch_tiingo import (
     generate_demo_universe,
     load_watchlist_groups,
 )
+from backend.packages.catalog import PACKAGES, Context, summarize
 from backend.packages.macro_geometry import compute_macro_geometry_overlays
-from backend.packages.pkg1_elliott_wave import analyze_elliott_wave
-from backend.packages.pkg6_relative_strength import analyze_relative_strength
 from backend.resample import compute_ma_hierarchy, resample_ohlcv
+from backend.snapshot import check_feed, closed_weeks, expected_session, metadata, publish
 
 ACTIVE_TIMEFRAMES = ("daily", "weekly")
 CHART_BAR_LIMITS = {"daily": 520, "weekly": 260}
@@ -86,6 +85,8 @@ def _analyze_single_ticker(args: tuple[str, pd.DataFrame, dict[str, pd.DataFrame
     """Worker function analyzing one ticker across Daily & Weekly timeframes."""
     symbol, daily_df, spy_by_tf, data_source = args
     weekly_df = resample_ohlcv(daily_df, "weekly")
+    if data_source == "tiingo":
+        weekly_df = closed_weeks(weekly_df, daily_df.index[-1])
     monthly_df = resample_ohlcv(daily_df, "monthly")
     ma_hierarchy = compute_ma_hierarchy(daily_df, weekly_df, monthly_df)
 
@@ -110,25 +111,10 @@ def _analyze_single_ticker(args: tuple[str, pd.DataFrame, dict[str, pd.DataFrame
         candles = candles_by_tf[tf]
         min_time = candles[0]["time"] if candles else "1900-01-01"
 
-        pkg1 = analyze_elliott_wave(
-            df=df,
-            timeframe=tf,
-            ma_hierarchy=ma_hierarchy,
-            weekly_df=weekly_df if tf == "daily" else None,
-            spy_df=spy_by_tf["daily"],
-        ).model_dump()
-        pkg1 = _trim_pkg_payload(pkg1, min_time)
-
-        pkg6 = analyze_relative_strength(
-            df=df,
-            spy_df=spy_by_tf[tf],
-            timeframe=tf,
-        ).model_dump()
-        pkg6 = _trim_pkg_payload(pkg6, min_time)
-
+        ctx = Context(df, tf, ma_hierarchy, weekly_df, spy_by_tf)
         packages = {
-            "pkg1_elliott_wave": pkg1,
-            "pkg6_relative_strength": pkg6,
+            key: _trim_pkg_payload(spec.run(ctx).model_dump(), min_time)
+            for key, spec in PACKAGES.items() if tf in spec.timeframes
         }
         bullish_count = sum(1 for p in packages.values() if p["status"] == "bullish")
         tf_map[tf] = {
@@ -211,8 +197,10 @@ def run_pipeline(
         raw_universe = generate_demo_universe(tickers, years=years)
         data_source = "demo_synthetic"
     else:
+        target = expected_session(datetime.now(UTC))
         raw_universe = fetch_universe_eod(
             tickers,
+            target_session=target,
             years=years,
             cache_dir=cache_dir,
             force_refresh=force_refresh,
@@ -220,17 +208,20 @@ def run_pipeline(
         )
         data_source = "tiingo"
 
+        check_feed(raw_universe, tickers, target)
+
     spy_daily = raw_universe[BENCHMARK_TICKER]
     spy_by_tf = {
         "daily": resample_ohlcv(spy_daily, "daily"),
         "weekly": resample_ohlcv(spy_daily, "weekly"),
     }
 
-    output_dir.mkdir(parents=True, exist_ok=True)
+    if not demo:
+        spy_by_tf["weekly"] = closed_weeks(spy_by_tf["weekly"], spy_daily.index[-1])
     work_items = [(sym, raw_universe[sym], spy_by_tf, data_source) for sym in tickers]
 
     ticker_payloads: dict[str, dict[str, Any]] = {}
-    workers = min(len(work_items), os.cpu_count() or 2)
+    workers = min(len(work_items), os.cpu_count() or 2, 4)
     if workers > 1 and len(work_items) > 4:
         with ProcessPoolExecutor(max_workers=workers) as pool:
             for sym, payload in pool.map(_analyze_single_ticker, work_items):
@@ -285,11 +276,6 @@ def run_pipeline(
         gid, gname = ticker_group_map[symbol]
         payload["group_id"] = gid
         payload["group_name"] = gname
-        (output_dir / f"{symbol}.json").write_text(
-            json.dumps(payload, separators=(",", ":")),
-            encoding="utf-8",
-        )
-
         tf_summary: dict[str, Any] = {}
         for tf in ACTIVE_TIMEFRAMES:
             tf_data = payload["timeframes"][tf]
@@ -314,18 +300,7 @@ def run_pipeline(
                     "warnings_accurate": bt_sum.get("warnings_accurate", 0),
                     "warning_accuracy_pct": bt_sum.get("warning_accuracy_pct"),
                 },
-                "packages": {
-                    "pkg1_elliott_wave": {
-                        "status": p1["status"],
-                        "badge": p1["badge"],
-                        "a_plus_setup": bool(p1.get("a_plus_setup", False)),
-                    },
-                    "pkg6_relative_strength": {
-                        "status": p6["status"],
-                        "badge": p6["badge"],
-                        "rs_rank": p6.get("metrics", {}).get("rs_rank"),
-                    },
-                },
+                "packages": summarize(tf_data["packages"]),
             }
 
         index_rows.append(
@@ -349,13 +324,12 @@ def run_pipeline(
         "watchlist": tickers,
         "backtest_aggregates": backtest_aggregates,
         "eligible_packages": {
-            "daily": ["pkg1_elliott_wave", "pkg6_relative_strength"],
-            "weekly": ["pkg1_elliott_wave", "pkg6_relative_strength"],
+            **{tf: [key for key, spec in PACKAGES.items() if tf in spec.timeframes] for tf in ACTIVE_TIMEFRAMES},
             "monthly": [],
         },
         "tickers": index_rows,
     }
-    (output_dir / "index.json").write_text(json.dumps(index_doc, indent=2), encoding="utf-8")
+    publish(output_dir, index_doc, ticker_payloads, metadata(index_rows[0]["last_bar_date"]))
     return index_doc
 
 
@@ -374,6 +348,9 @@ def main() -> None:
     )
     args = parser.parse_args()
 
+    if args.demo and args.output_dir.resolve() == ROOT_DIR / "frontend/public/data":
+        args.output_dir = ROOT_DIR / "backend/.cache/demo"
+        print(f"Demo output isolated at {args.output_dir}")
     try:
         doc = run_pipeline(
             watchlist_path=args.watchlist,

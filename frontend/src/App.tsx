@@ -1,3 +1,4 @@
+import { market, chartRoute, packageIds, packages } from './market';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChartWorkbench, type ChartFocusRange } from './components/ChartWorkbench';
 import { ConfluenceMatrix } from './components/ConfluenceMatrix';
@@ -21,10 +22,12 @@ import type {
 export default function App() {
   const [indexData, setIndexData] = useState<IndexPayload | null>(null);
   const [indexError, setIndexError] = useState<string | null>(null);
-  const [view, setView] = useState<ViewMode>('matrix');
-  const [timeframe, setTimeframe] = useState<TimeframeKey>('daily');
-  const [selectedTicker, setSelectedTicker] = useState<string>('OSS');
-  const [activePackage, setActivePackage] = useState<PackageId>('pkg1_elliott_wave');
+  const [initial] = useState(() => chartRoute(location.hash));
+  const [tickerError, setTickerError] = useState('');
+  const [view, setView] = useState<ViewMode>(initial ? 'workbench' : 'matrix');
+  const [timeframe, setTimeframe] = useState<TimeframeKey>(initial?.timeframe ?? 'daily');
+  const [selectedTicker, setSelectedTicker] = useState<string>(initial?.ticker ?? 'OSS');
+  const [activePackage, setActivePackage] = useState<PackageId>(initial?.pkg ?? 'pkg1_elliott_wave');
   const [sensitivity, setSensitivity] = useState<SensitivityKey>('medium');
   const [allowDiagonalOverlap, setAllowDiagonalOverlap] = useState(false);
   const [degreeMode, setDegreeMode] = useState<DegreeMode>('active_sub');
@@ -81,15 +84,11 @@ export default function App() {
   // Load master index.json
   useEffect(() => {
     let cancelled = false;
-    fetch('./data/index.json')
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status} loading index.json`);
-        return res.json() as Promise<IndexPayload>;
-      })
+    market.index()
       .then((data) => {
         if (cancelled) return;
         setIndexData(data);
-        if (data.watchlist.length > 0) {
+        if (!initial && data.watchlist.length > 0) {
           setSelectedTicker((prev) =>
             data.watchlist.includes(prev) ? prev : data.watchlist[0],
           );
@@ -105,26 +104,47 @@ export default function App() {
     };
   }, []);
 
+  useEffect(() => {
+    const navigate = () => {
+      const route = chartRoute(location.hash);
+      setView(route ? 'workbench' : 'matrix');
+      if (route) {
+        setSelectedTicker(route.ticker);
+        setTimeframe(route.timeframe);
+        setActivePackage(route.pkg);
+      }
+    };
+    window.addEventListener('hashchange', navigate);
+    return () => window.removeEventListener('hashchange', navigate);
+  }, []);
+
+  useEffect(() => {
+    if (!indexData) return;
+    const hash = view === 'matrix' ? '#/matrix'
+      : `#/chart/${selectedTicker}?tf=${timeframe}&pkg=${packages[activePackage].shortcut}`;
+    if (location.hash !== hash) history.replaceState(null, '', hash);
+  }, [indexData, view, selectedTicker, timeframe, activePackage]);
+
   // Load selected ticker JSON on demand (cached in memory)
   useEffect(() => {
-    if (!selectedTicker || tickerCache[selectedTicker]) return;
-    const isSynced = indexData?.tickers.some((t) => t.ticker === selectedTicker);
-    if (!isSynced) return;
+    setTickerError('');
+    setLoadingTicker(false);
+    if (!indexData || !selectedTicker || tickerCache[selectedTicker]) return;
+    if (!indexData.watchlist.includes(selectedTicker)) {
+      setTickerError(selectedTicker + ' is outside the published universe. Local additions do not start data collection.');
+      return;
+    }
 
     let cancelled = false;
     setLoadingTicker(true);
-    fetch(`./data/${selectedTicker}.json`)
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json() as Promise<TickerPayload>;
-      })
+    market.ticker(selectedTicker, indexData)
       .then((payload) => {
         if (!cancelled) {
           setTickerCache((prev) => ({ ...prev, [selectedTicker]: payload }));
         }
       })
-      .catch(() => {
-        // ticker may be newly added locally before next pipeline sync
+      .catch((error: Error) => {
+        if (!cancelled) setTickerError(error.message);
       })
       .finally(() => {
         if (!cancelled) setLoadingTicker(false);
@@ -188,13 +208,13 @@ export default function App() {
   useEffect(() => {
     if (view !== 'workbench') return;
     const onKeyDown = (e: KeyboardEvent) => {
+      if (document.querySelector("dialog[open]")) return;
       const target = e.target as HTMLElement | null;
       if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
 
-      if (e.key === '1') {
-        setActivePackage('pkg1_elliott_wave');
-      } else if (e.key === '6') {
-        setActivePackage('pkg6_relative_strength');
+      const pkg = packageIds.find(id => packages[id].shortcut === e.key);
+      if (pkg) {
+        setActivePackage(pkg);
       } else if (e.key === 'Escape') {
         handleClearFocus();
       } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -230,7 +250,7 @@ export default function App() {
           <h1 className="text-sm font-semibold text-red-300">Unable to load PulseWave EOD Data</h1>
           <p className="text-xs text-slate-400">{indexError}</p>
           <p className="font-mono-num text-[11px] text-slate-500">
-            Run: python backend/run_pipeline.py
+            Refresh to retry loading the published dashboard.
           </p>
         </div>
       </div>
@@ -242,12 +262,16 @@ export default function App() {
       <TopNav
         view={view}
         onViewChange={setView}
+        index={indexData}
         generatedAt={indexData?.generated_at ?? ''}
         dataSource={indexData?.data_source ?? ''}
         tickerCount={watchlist.length}
         selectedTicker={selectedTicker}
       />
 
+      {tickerError && view === 'workbench' && (
+        <div role="alert" className="px-4 py-2 text-xs text-amber-300">{tickerError}</div>
+      )}
       {view === 'matrix' ? (
         <ConfluenceMatrix
           rows={indexData?.tickers ?? []}
@@ -307,6 +331,8 @@ export default function App() {
             onClearFocus={handleClearFocus}
           />
           <SignalInspector
+            through={activeTickerData?.timeframes[timeframe].candles.at(-1)?.time}
+            version={activeTickerData?.snapshot?.packages[activePackage].version}
             ticker={selectedTicker}
             activePackage={activePackage}
             variant={activeVariant}

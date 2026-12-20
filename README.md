@@ -2,6 +2,8 @@
 
 A **$0/month**, automated personal stock-analysis platform that fetches End-of-Day (EOD) market data via the **Tiingo API**, evaluates a customizable watchlist across **Daily** and **Weekly** timeframes (Monthly in Phase 3), and renders an interactive dark-slate **Confluence Matrix** and **Chart Workbench** powered by **TradingView Lightweight Charts**.
 
+See [platform operations](docs/PLATFORM_OPERATIONS.md) for data freshness, chart indicators, deployment checks and private archive recovery. The [development plan](docs/PLATFORM_PLAN.md) describes the roadmap.
+
 ## Phase 1 (MVP) Included
 - **Tiingo EOD Data Pipeline (`backend/fetch_tiingo.py`, `backend/resample.py`, `backend/run_pipeline.py`)**: Fetches 6 years of adjusted Daily OHLCV data for every watchlist ticker plus `SPY`, aggregates Weekly and Monthly candles (preserving wick highs/lows), and outputs static JSON to `frontend/public/data/`.
 - **Package 1 — Enhanced Elliott Wave & Trend Structure (`backend/packages/pkg1_elliott_wave.py`)**: Implements the Echo Analysis specification (`docs/package_1_enhanced_rules.md`), including wick-to-wick ZigZag pivots (`Tight` / `Medium` / `Wide`), Log-scale Weekly & >100% swing Fibonacci math, distinct 2-point Retracement vs. 3-point Extension tools, hard impulse rules with `Allow Diagonal Overlap`, dual-method Wave 5 target confluence, 50/200 MA hierarchy, Correction Classifier (`Zigzag`, `Flat`, `Triangle`, `W-X-Y`), Entry Reaction Scorecard, `A+ Setup` detector, Wave 5 Exhaustion Scorecard (`>=3/5` warning), context-aware playbook commentary, and the 4-category Pre-Buy Checklist.
@@ -20,7 +22,7 @@ pip install -r backend/requirements.txt
 # Live Tiingo EOD sync
 python backend/run_pipeline.py
 
-# Or synthetic demo mode (offline testing)
+# Or synthetic demo mode (offline testing in backend/.cache/demo)
 python backend/run_pipeline.py --demo
 
 # Run unit tests & lint
