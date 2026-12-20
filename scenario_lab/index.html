@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PulseWave · Scenario Lab</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/style.css">
+<header><div class="brand"><svg viewBox="0 0 40 32" width="37" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 17h7l5-12 8 22 5-15 4 5h7"/></svg>PulseWave</div><span class="crumb">Scenario Lab</span><span class="spacer"></span><small class="snapshot">Historical data</small><button id="help">Method</button></header>
+<main><aside><div class="title">Scenario <button id="reset">Reset</button></div>
+<label>Universe<select id="group"></select></label>
+<label>Symbol<input id="symbol" list="choices" value="AAPL" autocomplete="off" spellcheck="false"></label><datalist id="choices"></datalist>
+<div class="divider"></div>
+<label>Strategy<select id="rule"><option value="ema">EMA crossover</option><option value="sma">SMA crossover</option><option value="rsi">RSI reversal</option></select></label>
+<div class="pair"><label><span id="fastLabel">Fast EMA</span><input id="fast" type="number" min="2" max="500"></label><label><span id="slowLabel">Slow EMA</span><input id="slow" type="number" min="3" max="500"></label></div>
+<label>Cost per side (bps)<input id="cost" type="number" value="5" min="0" max="200"></label>
+<div id="logic"></div><button class="primary" id="pin">Pin for comparison</button><button id="unpin" hidden>Clear comparison</button>
+<div class="divider"></div>
+<button id="batch">Run on development set</button><p class="note">90 symbols · Independent backtests<br>89 holdout symbols excluded</p>
+</aside>
+<section><div class="toolbar"><strong id="name">AAPL</strong><span class="interval">1D</span><span id="dates"></span><span class="spacer"></span><div id="period"></div></div>
+<div id="error" hidden role="alert"></div>
+<div id="output">
+<div id="metrics"></div>
+<div class="panel"><div class="pricehead"><b>Price</b><span id="legend"></span><span class="spacer"></span><span class="positive">▲ Buy</span><span class="negative">▼ Sell</span></div>
+<div id="price"></div></div>
+<div class="panel">
+<div class="tabs"><button data-tab="performance" class="active">Performance</button><button data-tab="trades">Trades</button><button data-tab="universe">Development</button><span class="spacer"></span><button id="export">CSV ↓</button></div>
+<div id="performance"><div id="key"></div><div id="equity"></div></div>
+<div id="trades" hidden></div><div id="universe" hidden>Run the scenario across 90 development symbols to compare outcomes.</div></div>
+<footer>Adjusted daily prices · Next-open execution <a href="https://www.tradingview.com/" target="_blank" rel="noopener">Lightweight Charts™ by TradingView</a></footer>
+</div></section></main>
+<dialog id="method"><form method="dialog"><button>Close</button></form><h2>How this lab works</h2>
+<p>These are exploratory long-only strategies. They run independently of the Elliott Wave and Relative Strength Packages.</p>
+<p>Discovery and development use the frozen research histories. Watchlist uses the shorter December 2026 snapshot. Dates vary by ticker. Indicators warm up on all earlier available bars. The simulation starts in cash and waits for a new crossing in the selected window.</p>
+<p>Signals use the adjusted close. Each trade uses all available capital at the next adjusted open. The final open trade is liquidated at the last close. Costs apply on both sides. Five basis points means 0.05% per side. There is no leverage, interest on cash or further slippage.</p>
+<p>Buy and hold buys at the first open and sells at the last close with the same costs. Drawdown uses daily closing equity. Win rate counts closed trades with positive net returns. A pin preserves the settings and recalculates them for the displayed symbol and dates.</p>
+<p>Development runs the current settings separately on each symbol, ending on its last available day. Short histories use the available period. The median includes flat, zero-trade runs. The results describe individual tickers. The holdout remains locked.</p></dialog>
+<script src="/charts.js"></script><script src="/lab.js"></script></html>
