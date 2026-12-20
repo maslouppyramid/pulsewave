@@ -38,4 +38,4 @@ npm run dev
 ### 3. GitHub Automation ($0/Month)
 1. In your repository **Settings → Secrets and variables → Actions**, add `TIINGO_API_KEY`.
 2. In **Settings → Pages**, set **Source** to **GitHub Actions**.
-3. Trigger **Daily EOD Market Sync** manually from the **Actions** tab to populate live data.
+3. Trigger **Daily EOD Market Sync** manually from the **Actions** tab to populate live data. With an empty cache, allow two runs at least 65 minutes apart or let the two weekday schedules handle recovery. Each run makes at most 45 requests. Missing tickers come first, followed by the oldest cached prices. If a ticker still lacks history, Actions reports a warmup warning and saves progress without replacing the dashboard. Once all symbols have history, the first daily run can reuse older prices until the second run refreshes them.

@@ -20,6 +20,7 @@ if str(ROOT_DIR) not in sys.path:
 
 from backend.fetch_tiingo import (
     BENCHMARK_TICKER,
+    CacheWarmupPending,
     fetch_universe_eod,
     generate_demo_universe,
     load_watchlist_groups,
@@ -373,14 +374,21 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    doc = run_pipeline(
-        watchlist_path=args.watchlist,
-        output_dir=args.output_dir,
-        years=args.years,
-        demo=args.demo,
-        force_refresh=args.force_refresh,
-        max_fetches=args.max_fetches,
-    )
+    try:
+        doc = run_pipeline(
+            watchlist_path=args.watchlist,
+            output_dir=args.output_dir,
+            years=args.years,
+            demo=args.demo,
+            force_refresh=args.force_refresh,
+            max_fetches=args.max_fetches,
+        )
+    except CacheWarmupPending as exc:
+        # actions/cache persists partial progress only when the job succeeds.
+        if not args.max_fetches or os.environ.get("GITHUB_ACTIONS") != "true":
+            raise
+        print(f"::warning::{exc} Dashboard unchanged. Resume on the next sync.")
+        return
     print(
         f"PulseWave pipeline complete ({doc['data_source']}): "
         f"{len(doc['tickers'])} tickers across {len(doc['groups'])} groups written to {args.output_dir}"

@@ -24,6 +24,14 @@ class TiingoError(RuntimeError):
     """Base error raised for Tiingo API failures."""
 
 
+class CacheWarmupPending(TiingoError):
+    """A later sync must finish filling the watchlist cache before publishing."""
+
+
+class TiingoRateLimit(TiingoError):
+    """Stop a budgeted run immediately when the provider throttles requests."""
+
+
 class TiingoAuthError(TiingoError):
     """Raised when Tiingo rejects TIINGO_API_KEY (401/403)."""
 
@@ -123,6 +131,7 @@ def fetch_ticker_eod(
     force_refresh: bool = False,
     max_retries: int = 3,
     allow_stale_fallback: bool = True,
+    stop_on_limit: bool = False,
 ) -> pd.DataFrame:
     """Fetch adjusted Daily OHLCV history for a single ticker from Tiingo."""
     load_dotenv()
@@ -167,6 +176,8 @@ def fetch_ticker_eod(
             )
         if resp.status_code == 404:
             raise TiingoError(f"Ticker {symbol} not found on Tiingo (HTTP 404).")
+        if resp.status_code == 429 and stop_on_limit:
+            raise TiingoRateLimit(f"Tiingo HTTP 429 for {symbol}")
         if resp.status_code == 429 or resp.status_code >= 500:
             last_err = TiingoError(f"Tiingo transient HTTP {resp.status_code} for {symbol}")
             time.sleep(2.0 * attempt)
@@ -179,9 +190,12 @@ def fetch_ticker_eod(
         rows = resp.json()
         if not isinstance(rows, list):
             raise TiingoError(f"Unexpected Tiingo response shape for {symbol}: {type(rows)}")
+        frame = _normalize_tiingo_rows(rows)
+        if frame.empty:
+            raise TiingoError(f"No usable Tiingo prices for {symbol}")
         if cache_file is not None:
             cache_file.write_text(json.dumps(rows), encoding="utf-8")
-        return _normalize_tiingo_rows(rows)
+        return frame
 
     if allow_stale_fallback:
         stale = _latest_cached_file(cache_dir, symbol)
@@ -207,43 +221,46 @@ def fetch_universe_eod(
     """Fetch Daily OHLCV for every ticker plus SPY benchmark."""
     universe = list(dict.fromkeys([t.strip().upper() for t in tickers] + [BENCHMARK_TICKER]))
     results: dict[str, pd.DataFrame] = {}
-    network_fetches = 0
-    for idx, symbol in enumerate(universe):
-        today_cached = bool(
-            cache_dir is not None
-            and not force_refresh
-            and (cache_dir / f"{symbol}_{date.today().isoformat()}.json").exists()
-        )
-        if today_cached:
-            results[symbol] = fetch_ticker_eod(
-                symbol,
-                api_key=api_key,
-                years=years,
-                cache_dir=cache_dir,
-                force_refresh=False,
-            )
+    if max_fetches is not None and max_fetches < 0:
+        raise ValueError("max_fetches must be non-negative")
+    latest = {symbol: _latest_cached_file(cache_dir, symbol) for symbol in universe}
+    today = date.today().isoformat()
+    # Missing first, then oldest. A second wave may start after midnight UTC.
+    order = sorted(universe, key=lambda sym: latest[sym].stem[-10:] if latest[sym] else "")
+    attempts = 0
+    missing = []
+    for symbol in order:
+        cached = latest[symbol]
+        current = cached and cached.stem.endswith(today) and not force_refresh
+        if current or (max_fetches is not None and attempts >= max_fetches):
+            if cached is None:
+                missing.append(symbol)
+                continue
+            if not current:
+                print(f"[tiingo] Budget reached, using {cached.name}", file=sys.stderr)
+            results[symbol] = _normalize_tiingo_rows(json.loads(cached.read_text(encoding="utf-8")))
             continue
 
-        if max_fetches is not None and network_fetches >= max_fetches:
-            stale = _latest_cached_file(cache_dir, symbol)
-            if stale is not None:
-                print(
-                    f"[tiingo] Fetch budget ({max_fetches}) reached; using prior cache {stale.name} for {symbol}",
-                    file=sys.stderr,
-                )
-                results[symbol] = _normalize_tiingo_rows(json.loads(stale.read_text(encoding="utf-8")))
-                continue
-
-        results[symbol] = fetch_ticker_eod(
-            symbol,
-            api_key=api_key,
-            years=years,
-            cache_dir=cache_dir,
-            force_refresh=force_refresh,
-        )
-        network_fetches += 1
-        if pause_seconds > 0 and idx < len(universe) - 1:
+        # A capped run spends at most one HTTP attempt per symbol, including failures.
+        if attempts and pause_seconds > 0:
             time.sleep(pause_seconds)
+        attempts += 1
+        try:
+            results[symbol] = fetch_ticker_eod(
+                symbol, api_key=api_key, years=years, cache_dir=cache_dir, force_refresh=force_refresh,
+                max_retries=1 if max_fetches is not None else 3, stop_on_limit=max_fetches is not None,
+            )
+        except TiingoRateLimit as exc:
+            if cache_dir is None or attempts == 1:
+                raise
+            raise CacheWarmupPending(f"{exc}. Stopped after {attempts} attempts, preserving cache.") from exc
+
+    if missing:
+        raise CacheWarmupPending(
+            f"Budget reached after {attempts} requests. Cached {len(results)}/{len(universe)}. "
+            f"Still missing: {', '.join(missing)}"
+        )
+    results = {symbol: results[symbol] for symbol in universe}
     return results
 
 
