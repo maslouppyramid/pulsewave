@@ -1,5 +1,5 @@
 import { Indicators, useStudies } from './Indicators';
-import { packageIds, packages } from '../market';
+import { type ChartData, packageIds, packages } from '../market';
 import { mountStudies } from '../chart/layers';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -46,7 +46,6 @@ import type {
   PackageId,
   PackageVariantData,
   SensitivityKey,
-  TickerPayload,
   TimeframeKey,
 } from '../types';
 import { GannSquarePopover, SquareOf9Popover } from './GannLabPopovers';
@@ -69,7 +68,7 @@ export interface ChartFocusRange {
 }
 
 interface ChartWorkbenchProps {
-  tickerData: TickerPayload | null;
+  tickerData: ChartData | null;
   loading: boolean;
   timeframe: TimeframeKey;
   onTimeframeChange: (tf: TimeframeKey) => void;
@@ -271,7 +270,7 @@ export function ChartWorkbench({
     }
   };
 
-  const tfData = tickerData?.timeframes[timeframe] ?? null;
+  const tfData = tickerData?.frame ?? null;
   const candles = tfData?.candles ?? [];
   candlesRef.current = candles;
   const macroGeometry = tfData?.shared_overlays?.macro_geometry ?? null;
@@ -820,6 +819,7 @@ export function ChartWorkbench({
           <div className="flex shrink-0 items-center gap-1">
             <button
               id="workbench-toggle-macro-fibs"
+              aria-pressed={showMacroFibs}
               type="button"
               disabled={!hasMacroGeometry}
               onClick={toggleMacroFibs}
@@ -841,6 +841,7 @@ export function ChartWorkbench({
             </button>
             <button
               id="workbench-toggle-gann-fan"
+              aria-pressed={showGannFan}
               type="button"
               disabled={!hasMacroGeometry}
               onClick={toggleGannFan}
@@ -873,6 +874,7 @@ export function ChartWorkbench({
             >
               <button
                 id="workbench-toggle-gann-square"
+                aria-pressed={showGannSquare}
                 type="button"
                 disabled={!hasGannSquare}
                 onClick={toggleGannSquare}
@@ -910,6 +912,7 @@ export function ChartWorkbench({
             >
               <button
                 id="workbench-toggle-sq9"
+                aria-pressed={showSq9}
                 type="button"
                 disabled={!hasSq9}
                 onClick={toggleSq9}

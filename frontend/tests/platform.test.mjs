@@ -61,3 +61,22 @@ test('reader accepts legacy data but never combines releases', async (t) => {
   index.snapshot = { ...snapshot, schema: 3 };
   await assert.rejects(market.index());
 });
+
+test('chart cancellation stops the active request without downloading the fallback', async t => {
+  const controller = new AbortController();
+  const request = t.mock.method(globalThis, 'fetch', (_, {signal}) =>
+    new Promise((_,reject) => signal.addEventListener('abort', () => reject(Error('aborted')))));
+  const result = market.chart('NASA', {}, 'weekly', 'medium_strict', controller.signal);
+  controller.abort();
+  await assert.rejects(result);
+  assert.equal(request.mock.callCount(),1);
+});
+
+test('a stalled chart stops loading and can be retried', async t => {
+  t.mock.timers.enable({apis:['setTimeout']});
+  t.mock.method(globalThis,'fetch', (_, {signal}) =>
+    new Promise((_,reject) => signal.addEventListener('abort', () => reject(Error('aborted')))));
+  const result = market.chart('NASA', {}, 'weekly', 'medium_strict', new AbortController().signal);
+  t.mock.timers.tick(9000);
+  await assert.rejects(result,/timed out/);
+});

@@ -1,4 +1,4 @@
-import { market, chartRoute, packageIds, packages } from './market';
+import { type ChartData, market, chartRoute, packageIds, packages } from './market';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChartWorkbench, type ChartFocusRange } from './components/ChartWorkbench';
 import { ConfluenceMatrix } from './components/ConfluenceMatrix';
@@ -13,7 +13,6 @@ import type {
   PackageId,
   PackageVariantData,
   SensitivityKey,
-  TickerPayload,
   TimeframeKey,
   ViewMode,
   WaveCycleItem,
@@ -39,8 +38,12 @@ export default function App() {
   const [isolatedCycleId, setIsolatedCycleId] = useState<number | null>(null);
   const [selectedTrade, setSelectedTrade] = useState<BacktestSignal | null>(null);
 
-  const [tickerCache, setTickerCache] = useState<Record<string, TickerPayload>>({});
-  const [loadingTicker, setLoadingTicker] = useState(false);
+  const [tickerCache, setTickerCache] = useState<Record<string, ChartData>>({});
+  const [retry, setRetry] = useState(0);
+  const variantKey = activePackage === 'pkg1_elliott_wave'
+    ? `${sensitivity}_${allowDiagonalOverlap ? 'diag' : 'strict'}` : 'medium_strict';
+  const cacheKey = [selectedTicker, timeframe, variantKey].join('/');
+  const activeTickerData = tickerCache[cacheKey] ?? null;
 
   const defaultGroups = useMemo(() => {
     if (indexData?.groups && indexData.groups.length > 0) return indexData.groups;
@@ -125,35 +128,24 @@ export default function App() {
     if (location.hash !== hash) history.replaceState(null, '', hash);
   }, [indexData, view, selectedTicker, timeframe, activePackage]);
 
-  // Load selected ticker JSON on demand (cached in memory)
+  // Keep the loading state tied to the selected chart. Cancel obsolete downloads.
   useEffect(() => {
     setTickerError('');
-    setLoadingTicker(false);
-    if (!indexData || !selectedTicker || tickerCache[selectedTicker]) return;
+    if (view !== 'workbench' || !indexData || activeTickerData) return;
     if (!indexData.watchlist.includes(selectedTicker)) {
-      setTickerError(selectedTicker + ' is outside the published universe. Local additions do not start data collection.');
+      setTickerError(selectedTicker + ' is outside the published universe.');
       return;
     }
-
-    let cancelled = false;
-    setLoadingTicker(true);
-    market.ticker(selectedTicker, indexData)
-      .then((payload) => {
-        if (!cancelled) {
-          setTickerCache((prev) => ({ ...prev, [selectedTicker]: payload }));
-        }
+    const controller = new AbortController();
+    market.chart(selectedTicker, indexData, timeframe, variantKey, controller.signal)
+      .then(data => {
+        if (!controller.signal.aborted) setTickerCache(prev => ({...prev, [cacheKey]:data}));
       })
       .catch((error: Error) => {
-        if (!cancelled) setTickerError(error.message);
-      })
-      .finally(() => {
-        if (!cancelled) setLoadingTicker(false);
+        if (!controller.signal.aborted) setTickerError(error.message);
       });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [indexData, selectedTicker, tickerCache]);
+    return () => controller.abort();
+  }, [indexData, view, selectedTicker, activeTickerData, timeframe, variantKey, cacheKey, retry]);
 
   const handleOpenTicker = useCallback((ticker: string, pkg?: PackageId) => {
     setSelectedTicker(ticker);
@@ -230,11 +222,11 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [handleClearFocus, selectedTicker, view, watchlist]);
 
-  const activeTickerData = tickerCache[selectedTicker] ?? null;
+
 
   const activeVariant: PackageVariantData | null = useMemo(() => {
     if (!activeTickerData) return null;
-    const pkg = activeTickerData.timeframes[timeframe]?.packages[activePackage];
+    const pkg = activeTickerData.frame.packages[activePackage];
     if (!pkg) return null;
     if (activePackage === 'pkg1_elliott_wave' && pkg.variants) {
       const key = `${sensitivity}_${allowDiagonalOverlap ? 'diag' : 'strict'}`;
@@ -250,7 +242,7 @@ export default function App() {
           <h1 className="text-sm font-semibold text-red-300">Unable to load PulseWave EOD Data</h1>
           <p className="text-xs text-slate-400">{indexError}</p>
           <p className="font-mono-num text-[11px] text-slate-500">
-            Refresh to retry loading the published dashboard.
+            <button onClick={() => location.reload()} className="text-sky-300 underline">Reload dashboard</button>
           </p>
         </div>
       </div>
@@ -270,7 +262,13 @@ export default function App() {
       />
 
       {tickerError && view === 'workbench' && (
-        <div role="alert" className="px-4 py-2 text-xs text-amber-300">{tickerError}</div>
+        <div role="alert" className="px-4 py-2 text-xs text-amber-300">
+          {selectedTicker} · {tickerError}
+          {indexData?.watchlist.includes(selectedTicker) && <>
+            <button className="ml-3 text-sky-300 underline" onClick={() => setRetry(n => n+1)}>Retry chart</button>
+            <button className="ml-3 text-sky-300 underline" onClick={() => location.reload()}>Reload dashboard</button>
+          </>}
+        </div>
       )}
       {view === 'matrix' ? (
         <ConfluenceMatrix
@@ -311,7 +309,7 @@ export default function App() {
           />
           <ChartWorkbench
             tickerData={activeTickerData}
-            loading={loadingTicker}
+            loading={!activeTickerData && !tickerError}
             timeframe={timeframe}
             onTimeframeChange={setTimeframe}
             activePackage={activePackage}
@@ -331,7 +329,7 @@ export default function App() {
             onClearFocus={handleClearFocus}
           />
           <SignalInspector
-            through={activeTickerData?.timeframes[timeframe].candles.at(-1)?.time}
+            through={activeTickerData?.frame.candles.at(-1)?.time}
             version={activeTickerData?.snapshot?.packages[activePackage].version}
             ticker={selectedTicker}
             activePackage={activePackage}
