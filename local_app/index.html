@@ -1,0 +1,76 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PulseWave · Research library</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{background:#0b111b;color:#e5ecf6;font:14px system-ui;margin:0;--line:1px solid #243041;--mint:#5ce0bb}
+header,nav,footer,.row{display:flex;align-items:center;gap:16px}header{padding:15px 22px;border-bottom:var(--line);background:#101925}
+strong{font-size:19px;letter-spacing:-.6px}svg,b,a{color:var(--mint)}small,footer,aside span{color:#98aac0;font-size:12px}
+main{display:grid;grid-template-columns:1fr 222px;height:calc(100dvh - 56px)}section{min-width:0;display:flex;flex-direction:column}
+aside{border-left:var(--line);display:flex;flex-direction:column;overflow:hidden;background:#101925}
+nav{padding:18px 20px 10px;flex-wrap:wrap}h1{margin:0;font-size:26px}button,input,select{color:inherit;font:inherit;background:#152132;border:var(--line);padding:8px;border-radius:6px;cursor:pointer}
+button:hover,.on{color:var(--mint);background:#193837}#chart{flex:1;min-height:260px}
+#list{overflow:auto;flex:1}#list button{width:100%;border:none;border-radius:0;border-bottom:var(--line);padding:10px 15px;text-align:left;background-color:transparent}
+#list button.on,#list button:hover{background:#173437}aside span{float:right;text-transform:capitalize}
+#quote{padding:0 20px 10px;color:#bfccdf;font:13px/1.65 monospace}
+footer{border-top:var(--line);padding:13px 20px;flex-wrap:wrap}
+.pad{padding:13px;display:grid;gap:10px;border-bottom:var(--line)}input{width:100%;cursor:text}
+@media(max-width:720px){main{display:block;height:auto}section{height:70vh}aside{height:400px}header small{display:none}nav{gap:8px;padding:10px}footer{gap:5px}}
+</style>
+<header><svg width="33" height="25" viewBox="0 0 33 25"><path d="M0 13H7L12 3L18 22L24 8L27 13H33" fill="none" stroke="currentColor" stroke-width="3"/></svg><strong>PulseWave</strong> Research library <small style="margin-left:auto">LOCAL &nbsp; / &nbsp; FROZEN HISTORY</small></header>
+<main><section>
+<nav><h1 id="ticker">…</h1><small id="range"></small><div style="margin-left:auto">
+<button id="ma" class="on">50 SMA</button> <button id="year">1Y</button> <button id="all">All</button></div></nav>
+<div id="quote" role="status">Loading daily prices…</div><div id="chart"></div>
+<footer><span id="stats"></span><span>Adjusted daily bars</span><a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer">Lightweight Charts™ by TradingView</a></footer>
+</section><aside><div class="pad"><select aria-label="Dataset" id="dataset"><option value="watch">Watchlist · 74</option><option value="symbols">Research · 122</option></select><input id="search" type="search" placeholder="Search ticker" aria-label="Search ticker">
+<select id="filter" aria-label="Research group"><option value="">All available</option><option value="discovery">Discovery</option><option value="development">Development</option></select></div><div id="list"></div>
+<div class="pad"><small id="lock"></small></div></aside></main>
+<script src="/charts.js"></script><script>
+const el=id=>document.getElementById(id), L=LightweightCharts;
+const chart=L.createChart(el('chart'),{autoSize:true,layout:{background:{color:'#0b111b'},textColor:'#93a4b9'},grid:{vertLines:{color:'#131f2d'},horzLines:{color:'#192434'}},rightPriceScale:{scaleMargins:{top:.08,bottom:.22}}});
+const up='#42c8a6',down='#f27879';
+const price=chart.addSeries(L.CandlestickSeries,{upColor:up,downColor:down,borderVisible:false,wickUpColor:up,wickDownColor:down});
+const ma=chart.addSeries(L.LineSeries,{color:'#edbc67',lineWidth:2,priceLineVisible:false});
+const vol=chart.addSeries(L.HistogramSeries,{priceScaleId:'v',priceFormat:{type:'volume'},lastValueVisible:false,priceLineVisible:false});
+vol.priceScale().applyOptions({scaleMargins:{top:.84,bottom:0}});
+let inventory,symbols={},current='',bars=[],serial=0;
+function render(){
+ el('list').replaceChildren();
+ for(const [symbol,group] of Object.entries(symbols)){
+  if(!symbol.includes(el('search').value.trim().toUpperCase()) || (el('filter').value && el('filter').value!==group))continue;
+  const button=document.createElement('button'), label=document.createElement('span');
+  label.textContent=el('dataset').value==='watch'?'':group;button.title=group;button.append(symbol,label);button.classList.toggle('on',symbol===current);
+  button.onclick=()=>load(symbol);el('list').append(button);
+ }
+}
+function show(i){
+ const v=bars[i];if(v)el('quote').textContent=v.time+'   '+['open','high','low','close'].map(k=>k[0].toUpperCase()+' '+v[k].toFixed(2)).join('   ')+'   Vol '+Math.round(v.volume).toLocaleString();
+}
+chart.subscribeCrosshairMove(p=>show(p.logical??bars.length-1));
+function year(){chart.timeScale().setVisibleLogicalRange({from:Math.max(0,bars.length-252),to:bars.length+4})}
+async function load(symbol){
+ const id=++serial;
+ try{
+  const response=await fetch((el('dataset').value==='watch'?'/api/watch/':'/api/bars/')+symbol);
+  const data=await response.json(); if(id!==serial)return;
+  bars=data.map(([time,open,high,low,close,volume])=>({time,open,high,low,close,volume}));
+  let sum=0;const avg=[];
+  bars.forEach((b,i)=>{sum+=b.close-(bars[i-50]?.close??0);if(i>=49)avg.push({time:b.time,value:sum/50})});
+  price.setData(bars);ma.setData(avg);vol.setData(bars.map(b=>({time:b.time,value:b.volume,color:(b.close>=b.open?up:down)+'70'})));
+  current=symbol;el('ticker').textContent=symbol;el('range').textContent=symbols[symbol]+' · '+bars[0].time+' — '+bars.at(-1).time;
+  render();show(bars.length-1);year();
+ }catch(e){el('quote').textContent='Could not load '+symbol+'. Check the local server.'}
+}
+el('ma').onclick=()=>ma.applyOptions({visible:el('ma').classList.toggle('on')});
+el('year').onclick=year;el('all').onclick=()=>chart.timeScale().fitContent();
+el('search').oninput=el('filter').onchange=render;
+function changeDataset(){
+ const watch=el('dataset').value==='watch';
+ symbols=inventory[el('dataset').value];el('search').value='';
+ el('filter').replaceChildren(new Option('All groups',''),...[...new Set(Object.values(symbols))].map(g=>new Option(g,g)));
+ el('stats').textContent=watch?'Watchlist · December 2026 snapshot':'Benchmark · 211 symbols · 1,024,373 bars';
+ el('lock').textContent=watch?'Historical snapshot · No live feed':'89 holdout symbols excluded from browsing';
+ render();load('SPY');
+}
+el('dataset').onchange=changeDataset;
+fetch('/api/library').then(r=>r.json()).then(d=>{inventory=d;changeDataset()}).catch(()=>el('quote').textContent='Start the local server and reopen its address.');
+</script></html>
