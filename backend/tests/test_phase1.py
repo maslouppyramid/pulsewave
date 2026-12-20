@@ -435,7 +435,7 @@ def test_pkg1_timeframe_strategies_and_trade_plan() -> None:
     assert res_d.trade_plan is not None and res_w.trade_plan is not None
     assert "Daily" in res_d.trade_plan["strategy_profile"]
     assert "Weekly" in res_w.trade_plan["strategy_profile"]
-    assert "v1.1" in res_d.trade_plan["strategy_profile"] and "v1.1" in res_w.trade_plan["strategy_profile"]
+    assert "v1.1" in res_d.trade_plan["strategy_profile"] and "v1.2" in res_w.trade_plan["strategy_profile"]
     assert res_d.trade_plan["strategy_profile"] != res_w.trade_plan["strategy_profile"]
     for tp in (res_d.trade_plan, res_w.trade_plan):
         assert "33%" in tp["exit_rule"] and "1.5R" in tp["exit_rule"] and "ATR" in tp["exit_rule"]
@@ -504,25 +504,28 @@ def test_pkg1_timeframe_strategies_and_trade_plan() -> None:
     assert spy_gate_d["passed"] is False
 
     # Weekly W3 Breakout (POR): valid W2 hold followed by fresh close > W1 high on >= 1.2x volume;
-    # Weekly remains bullish even when SPY 50 <= 200 DMA (advisory-only SPY gate)
+    # Weekly requires SPY 50 > 200 DMA
     df_w3_por = _df_from_waypoints([
         (0, 20.0), (15, 36.0), (27, 25.0), (34, 34.5), (35, 37.8),
     ])
     df_w3_por.iloc[-1, df_w3_por.columns.get_loc("volume")] = 2_500_000.0
     ma_por = {"sma_50_d": None, "sma_200_d": None, "sma_50_w": 30.0, "sma_200_w": 24.0, "sma_50_m": None, "sma_200_m": None}
-    por_res = _evaluate_variant(
-        df=df_w3_por,
-        timeframe="weekly",
-        sensitivity="medium",
-        allow_diagonal_overlap=False,
-        ma_hierarchy=ma_por,
-        mtf_bullish_div=False,
-        include_history=True,
-        include_backtest=False,
-        spy_state=spy_bear,
-    )
-    assert por_res["status"] == "bullish"
-    assert por_res["badge"] == "W3 Breakout"
+    por_args = {
+        "df": df_w3_por,
+        "timeframe": "weekly",
+        "sensitivity": "medium",
+        "allow_diagonal_overlap": False,
+        "ma_hierarchy": ma_por,
+        "mtf_bullish_div": False,
+        "include_history": True,
+        "include_backtest": False,
+    }
+    allowed = _evaluate_variant(**por_args, spy_state={"sma50_gt_200d": True})
+    assert allowed["badge"] == "W3 Breakout"
+    por_res = _evaluate_variant(**por_args, spy_state={"above_200d": True, "sma50_gt_200d": False})
+    assert por_res["status"] == "neutral"
+    assert por_res["badge"] == "Regime Caution (SPY 50<=200)"
+    assert por_res["trade_plan"]["action"] == "WAIT_CONFIRMATION"
     spy_gate_w = next(g for g in por_res["trade_plan"]["active_gates"] if "SPY Macro Regime" in g["label"])
     assert spy_gate_w["passed"] is False
 
@@ -642,3 +645,20 @@ def test_pkg1_timeframe_strategies_and_trade_plan() -> None:
 
 
 
+
+
+def test_v12_warning_boundaries_and_spy_dates():
+    from backend.packages.pkg1_backtest import spy_state_as_of
+    from backend.packages.pkg1_elliott_wave import _w5_confirmed, _wave_b_confirmed
+
+    assert not _w5_confirmed(10, 10, True, True)
+    assert not _w5_confirmed(9, 10, False, False)
+    assert _w5_confirmed(9, 10, True, False)
+    assert _w5_confirmed(9, 10, False, True)
+    assert not _wave_b_confirmed(10, 10, {})
+    assert _wave_b_confirmed(9, 10, {})
+    assert _wave_b_confirmed(11, 10, {"above_200d": False})
+    timeline = {"d_dates": ["2026-01-02", "2026-01-05"], "d_above_200": [True, False],
+                "d_50_gt_200": [False, True]}
+    assert not spy_state_as_of(timeline, "2026-01-04")["sma50_gt_200d"]
+    assert spy_state_as_of(timeline, "2026-01-05")["sma50_gt_200d"]

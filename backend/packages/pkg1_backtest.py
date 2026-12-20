@@ -23,6 +23,20 @@ LONG_BADGES = frozenset({"A+ Setup", "W2 Sweet Spot", "W2 Reversing", "W4 Suppor
 WARNING_BADGES = frozenset({"W5 Exhaustion", "Wave B Trap"})
 
 
+def spy_state_as_of(timeline: dict[str, Any], date: str) -> dict[str, Any]:
+    """Use only daily SPY observations available by this signal bar."""
+    dates = timeline["d_dates"]
+    i = bisect.bisect_right(dates, date) - 1
+    if i < 0:
+        return {"above_200d": True, "sma50_gt_200d": True}
+    if i == len(dates) - 1 and timeline.get("latest"):
+        return timeline["latest"]
+    return {
+        "above_200d": bool(timeline["d_above_200"][i]),
+        "sma50_gt_200d": bool(timeline["d_50_gt_200"][i]),
+    }
+
+
 def _point_in_time_ma_hierarchy(
     df: pd.DataFrame,
     timeframe: str,
@@ -75,7 +89,7 @@ def run_walk_forward_backtest(
     warn_horizon = 10 if is_weekly else 20
 
     atr_trail_mult = 3.0 if is_weekly else 2.5
-    ignore_fib_target_on_runner = True if is_weekly else False
+    ignore_fib_target_on_runner = is_weekly
 
     if n < warmup + min_forward + 5:
         return _empty_backtest(timeframe, sensitivity)
@@ -116,10 +130,6 @@ def run_walk_forward_backtest(
     htf_dates: list[str] = list(htf_timeline.get("dates", [])) if htf_timeline else []
     htf_above_50: list[bool] = list(htf_timeline.get("above_50wma", [])) if htf_timeline else []
     htf_bearish: list[bool] = list(htf_timeline.get("weekly_bearish", [])) if htf_timeline else []
-
-    spy_d_dates: list[str] = list(spy_timeline.get("d_dates", [])) if spy_timeline else []
-    spy_d_above200: list[bool] = list(spy_timeline.get("d_above_200", [])) if spy_timeline else []
-    spy_d_50_gt_200: list[bool] = list(spy_timeline.get("d_50_gt_200", [])) if spy_timeline else []
 
     for t in range(start_bar, end_bar, step):
         # Skip checkpoint if both long & warning cooldowns are still active
@@ -167,12 +177,8 @@ def run_walk_forward_backtest(
             "precomp": precomp,
             "htf_state": htf_state,
         }
-        if spy_timeline is not None and spy_d_dates:
-            sp = bisect.bisect_right(spy_d_dates, dates[t]) - 1
-            eval_kwargs["spy_state"] = {
-                "above_200d": bool(spy_d_above200[sp]) if sp >= 0 else True,
-                "sma50_gt_200d": bool(spy_d_50_gt_200[sp]) if sp >= 0 else True,
-            }
+        if spy_timeline:
+            eval_kwargs["spy_state"] = spy_state_as_of(spy_timeline, dates[t])
 
         snap = evaluate_fn(**eval_kwargs)
 
@@ -410,7 +416,7 @@ def run_walk_forward_backtest(
     avg_drop_avoided = round(float(np.mean([s["mfe_pct"] for s in warns])), 1) if warns else None
 
     methodology = (
-        "Zero-lookahead walk-forward (Weekly v1.1 — EWO W4 + W3 POR): "
+        "Zero-lookahead walk-forward (Weekly v1.2 — SPY 50>200 DMA + EWO W4 + W3 POR): "
         "next-bar open entry, 33% @ +1.5R partial + 3.0x ATR(14) Chandelier uncapped runner."
         if is_weekly
         else "Zero-lookahead walk-forward (Daily v1.1 — SPY>=200D + 1-bar buy-stop): "

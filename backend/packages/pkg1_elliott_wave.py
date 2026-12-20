@@ -30,7 +30,7 @@ from backend.packages.base import (
     Scorecard,
     StatusType,
 )
-from backend.packages.pkg1_backtest import run_walk_forward_backtest
+from backend.packages.pkg1_backtest import LONG_BADGES, run_walk_forward_backtest, spy_state_as_of
 from backend.packages.pkg1_wave_history import build_two_degree_wave_structure
 from backend.resample import compute_atr, compute_ema, compute_macd, compute_rsi, compute_sma
 
@@ -99,7 +99,7 @@ def _compute_live_htf_state(weekly_df: pd.DataFrame | None) -> dict[str, bool]:
 
 
 def _build_spy_regime_timeline(spy_df: pd.DataFrame | None) -> dict[str, Any] | None:
-    """Compute causal Daily SPY 200 DMA & Golden Cross regime timeline for Package 1 v1.1."""
+    """Compute causal Daily SPY 200 DMA & Golden Cross regime timeline for Package 1 v1.2."""
     if spy_df is None or len(spy_df) < 15:
         return None
     d_dates = [idx.strftime("%Y-%m-%d") for idx in spy_df.index]
@@ -649,7 +649,7 @@ def _build_trade_plan(
     eff_spy: dict[str, Any] | None = None,
     atr_14: float | None = None,
 ) -> dict[str, Any]:
-    """Build timeframe-specific Actionable Trade Plan aligned with Package 1 v1.1 Champions."""
+    """Build timeframe-specific Actionable Trade Plan aligned with Package 1 v1.2 Champions."""
     is_weekly = timeframe == "weekly"
     spy_info = eff_spy or {
         "above_200d": True,
@@ -659,7 +659,7 @@ def _build_trade_plan(
         "spy_sma200": None,
     }
     strategy_profile = (
-        "Weekly v1.1 · EWO W4 + W3 POR + 3.0× ATR Runner"
+        "Weekly v1.2 · SPY 50>200 DMA + EWO W4 + W3 POR + 3.0× ATR Runner"
         if is_weekly
         else "Daily v1.1 · SPY>=200D + 1-Bar Buy-Stop + 2.5× ATR Runner"
     )
@@ -715,6 +715,8 @@ def _build_trade_plan(
         )
     elif action == "TAKE_PROFIT_WARN":
         entry_rule = "Avoid initiating longs; trim strength or trail protective stops tighter."
+    elif badge == "Regime Caution (SPY 50<=200)":
+        entry_rule = "Wait for SPY 50 DMA > 200 DMA before entering weekly longs."
     elif badge == "Regime Caution (SPY<200)":
         entry_rule = "SPY is below its 200 DMA; Daily v1.1 waits for SPY >= 200 DMA before arming 1-bar buy-stops."
     elif badge == "W4 Weak EWO":
@@ -736,7 +738,7 @@ def _build_trade_plan(
         spy_w_detail = (
             f"SPY 50 DMA (${spy_s50:.2f}) {'>' if spy_50_gt_200 else '<='} 200 DMA (${spy_s200:.2f})"
             if (spy_s50 is not None and spy_s200 is not None)
-            else ("SPY 50 > 200 DMA (Golden Cross)" if spy_50_gt_200 else "SPY 50 <= 200 DMA (advisory caution)")
+            else ("SPY 50 > 200 DMA (Golden Cross)" if spy_50_gt_200 else "SPY 50 <= 200 DMA (longs blocked)")
         )
         active_gates = [
             {
@@ -760,16 +762,16 @@ def _build_trade_plan(
                 ),
             },
             {
-                "label": "Strict W5 Exhaustion Filter (EWO Div or 2–4 TL)",
+                "label": "Strict W5 Exhaustion Filter (below EMA9 and EWO Div or 2–4 TL)",
                 "passed": bool(not in_w5 or w5_score is None or w5_score < 3 or w5_confirm_ok),
                 "detail": (
-                    f"W5={w5_score}/5 with {'EWO/2-4 confirm' if w5_confirm_ok else 'unconfirmed momentum (suppressed)'}"
+                    f"W5={w5_score}/5 with {'EMA9 and EWO/2-4 confirm' if w5_confirm_ok else 'unconfirmed momentum (suppressed)'}"
                     if (in_w5 and w5_score is not None)
                     else "Not in Wave 5 top window"
                 ),
             },
             {
-                "label": "SPY Macro Regime (50 DMA > 200 DMA — Advisory)",
+                "label": "SPY Macro Regime (50 DMA > 200 DMA)",
                 "passed": spy_50_gt_200,
                 "detail": spy_w_detail,
             },
@@ -787,7 +789,7 @@ def _build_trade_plan(
         elif in_w5:
             corr_w5_ok = bool(w5_score is None or w5_score < 3 or w5_confirm_ok)
             corr_w5_detail = (
-                f"W5={w5_score}/5 with {'EWO/2-4 confirm' if w5_confirm_ok else 'unconfirmed momentum (suppressed)'}"
+                f"W5={w5_score}/5 with {'EMA9 and EWO/2-4 confirm' if w5_confirm_ok else 'unconfirmed momentum (suppressed)'}"
                 if w5_score is not None
                 else "Wave 5 monitoring active"
             )
@@ -892,6 +894,14 @@ def _build_trade_plan(
 # Single-Variant Evaluation Core
 # ---------------------------------------------------------------------------
 
+def _w5_confirmed(close: float, ema9: float, divergence: bool, trend_break: bool) -> bool:
+    return bool(close < ema9 and (divergence or trend_break))
+
+
+def _wave_b_confirmed(close: float, ema21: float, spy: dict[str, Any]) -> bool:
+    return bool(close < ema21 or not spy.get("above_200d", True))
+
+
 def _evaluate_variant(
     df: pd.DataFrame,
     timeframe: str,
@@ -942,21 +952,9 @@ def _evaluate_variant(
         ewo_arr = _compute_ewo_array(df["close"])
         avg_vol20_arr = df["volume"].rolling(20, min_periods=5).mean().shift(1).to_numpy(dtype=float)
 
-    eff_spy: dict[str, Any] = (
-        spy_state
-        if spy_state is not None
-        else (
-            spy_timeline["latest"]
-            if (spy_timeline is not None and spy_timeline.get("latest"))
-            else {
-                "above_200d": True,
-                "sma50_gt_200d": True,
-                "spy_close": None,
-                "spy_sma50": None,
-                "spy_sma200": None,
-            }
-        )
-    )
+    eff_spy = spy_state
+    if eff_spy is None:
+        eff_spy = spy_state_as_of(spy_timeline, df.index[-1].strftime("%Y-%m-%d")) if spy_timeline else {}
     close = float(df["close"].iloc[-1])
     closes_arr = df["close"].to_numpy(dtype=float)
     highs_arr = df["high"].to_numpy(dtype=float)
@@ -1708,7 +1706,7 @@ def _evaluate_variant(
             eff_htf = {"above_50wma": bool(w50 is None or close >= w50), "weekly_bearish": False}
     else:
         eff_htf = {"above_50wma": not below_primary_50, "weekly_bearish": False}
-    w5_confirm_ok = bool(ewo_w5_div or tl_24_broken)
+    w5_confirm_ok = _w5_confirmed(close, last_ema9, ewo_w5_div, tl_24_broken)
     w5_score_val: int | None = None
 
     # 1.5 B. A+ High-Conviction Setup Detector (all 4 pillars must align)
@@ -1757,7 +1755,7 @@ def _evaluate_variant(
         and (not deep_w2_warning)
     )
 
-    # 1.5 C. Wave 5 Exhaustion Scorecard (5 checks; >=3/5 AND EWO/2-4 confirm triggers warning)
+    # 1.5 C. Wave 5 Exhaustion Scorecard (5 checks; >=3/5 AND EMA9 and EWO/2-4 confirm triggers warning)
     w5_scorecard: Scorecard | None = None
     w5_exhaustion_triggered = False
     if wave_phase == "wave_5" and w3_top and w5_top and w2_low and w4_low and w1_start and w1_top:
@@ -1939,6 +1937,11 @@ def _evaluate_variant(
                 f"Price bounced after a {wave_a_depth * 100:.0f}% pullback while holding above its 50 & 200 SMA. "
                 "Watch whether it clears the prior high or rejects into Wave C."
             )
+        elif not _wave_b_confirmed(close, last_ema21, eff_spy):
+            status = "neutral"
+            badge = "W-B Caution"
+            title = "Wave B Bounce — Await Confirmation"
+            summary = "Watch for a close below EMA21 or SPY below its 200 DMA."
         else:
             status = "bearish"
             badge = "Wave B Trap"
@@ -2074,13 +2077,13 @@ def _evaluate_variant(
             invalidation_basis="close",
         )
 
-    # Daily v1.1 Market Regime Gate (R2_COMBO_T1_T4): suppress Daily longs when SPY < 200 DMA
-    if (
-        timeframe == "daily"
-        and status == "bullish"
-        and badge in ("A+ Setup", "W2 Sweet Spot", "W2 Reversing", "W4 Support Hold", "W3 Breakout")
-        and not bool(eff_spy.get("above_200d", True))
-    ):
+    is_long = status == "bullish" and badge in LONG_BADGES
+    if timeframe == "weekly" and is_long and not eff_spy.get("sma50_gt_200d", True):
+        status = "neutral"
+        badge = "Regime Caution (SPY 50<=200)"
+        title = "Weekly Long Suppressed — SPY 50 DMA at or Below 200 DMA"
+        summary = "Wait for the SPY 50 DMA to rise above its 200 DMA."
+    elif timeframe == "daily" and is_long and not eff_spy.get("above_200d", True):
         spy_c = eff_spy.get("spy_close")
         spy_200 = eff_spy.get("spy_sma200")
         spy_txt = (
@@ -2326,7 +2329,6 @@ def analyze_elliott_wave(
     mtf_bullish_div = False
     live_htf: dict[str, bool] | None = None
     spy_timeline = _build_spy_regime_timeline(spy_df)
-    live_spy_state = spy_timeline["latest"] if spy_timeline else None
 
     if timeframe == "daily":
         from backend.resample import resample_ohlcv
@@ -2359,7 +2361,6 @@ def analyze_elliott_wave(
                 include_backtest=include_backtest,
                 htf_state=live_htf,
                 htf_timeline=None,
-                spy_state=live_spy_state,
                 spy_timeline=spy_timeline,
             )
 
