@@ -4,7 +4,7 @@ Keep this folder private. Extract the whole Mac ZIP into a writable folder, such
 
 ## Start on Apple Silicon
 
-1. Install Python 3.13 from https://www.python.org/downloads/macos/ if needed. Use the macOS universal2 installer. Python 3.12 also works.
+1. Python 3.9.6 or later is required. macOS-provided Python 3.9.6 should work, so you can skip the large Python download. The first launch installs the small DuckDB 1.4.4 dependency into an isolated environment.
 2. Open Start PulseWave.command. The first start installs DuckDB into a separate environment under ~/Library/Application Support/PulseWave. The app then works offline. If macOS blocks an unsigned launcher, inspect it first. For a file you trust, use System Settings → Privacy & Security → Open Anyway. Do not disable system protections.
 3. Keep the Terminal window open. The browser opens at a random local port. Press Control+C in Terminal to stop it.
 
@@ -20,4 +20,4 @@ The command compares the resulting JSON with the archived Round 1 benchmark, inc
 
 ## Source build
 
-From a full repository checkout with Node installed, run npm --prefix frontend ci and then python3 local_app/package_local.py /path/to/extracted-backup /path/to/new-folder. Use an output folder outside the repo. Run check_local.py from the assembled folder with Python 3.12 and DuckDB 2.0.1 to test the local API and watchlist.
+From a full repository checkout with Node installed, run npm --prefix frontend ci and then python3 local_app/package_local.py /path/to/extracted-backup /path/to/new-folder. Use an output folder outside the repo. Run check_local.py from the assembled folder with Python 3.12+ and DuckDB 2.0.1 to test the local API and watchlist.
