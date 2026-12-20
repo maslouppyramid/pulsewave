@@ -424,6 +424,12 @@ def render_experiment_log(
                 f"`{_fmt_num(ho_bear.get('pf'), '.2f')}` (`n={ho_bear.get('n', 0)}`) | "
                 f"`{_fmt_num(ho_is.get('pf'), '.2f')}` / `{_fmt_num(ho_oos.get('pf'), '.2f')}` |"
             )
+        if champions.get("weekly", {}).get("warning_source"):
+            lines.append("")
+            lines.append(
+                f"Warnings on both timeframes use `{champions['weekly']['warning_source']}`. "
+                "Long metrics come from the verified source experiments. See §3C for warning results."
+            )
         lines.append("")
     else:
         lines.append("_No champions initialized yet._\n")
@@ -440,7 +446,8 @@ def render_experiment_log(
         "",
     ])
 
-    r3_long = [e for e in experiments if e.get("round") == 3 and "Warnings" not in str(e.get("track", ""))]
+    r3_long = [e for e in experiments if e.get("round") == 3 and e.get("verdict") != "ACTIVE_CHAMPION"
+               and "Warnings" not in str(e.get("track", ""))]
     r3_warn = [e for e in experiments if e.get("round") == 3 and "Warnings" in str(e.get("track", ""))]
     has_r3 = bool(r3_long or r3_warn)
     r2_sec_num = 4 if has_r3 else 3
@@ -514,7 +521,7 @@ def render_experiment_log(
                 if r.get("verdict") in ("PROMOTED_TO_V1_2", "CANDIDATE_PASS")
             ]
             if leaders:
-                lines.append(f"**{tf.capitalize()} Leaderboard (Active v1.1 Champion & Wave 3 Holdout Passers):**")
+                lines.append(f"**{tf.capitalize()} Leaderboard (Active Champion & Wave 3 Holdout Passers):**")
                 lines.append("")
                 _append_table(sorted(leaders, key=_sort_key))
 
@@ -601,7 +608,7 @@ def render_experiment_log(
             if r.get("verdict") in ("ACTIVE_CHAMPION", "PROMOTED_TO_V1_1", "CANDIDATE_PASS", "SUPERSEDED_CHAMPION")
         ]
         if leaders:
-            lines.append(f"**{tf.capitalize()} Leaderboard (Active Champion, Holdout Passers & Prior Baseline):**")
+            lines.append(f"**{tf.capitalize()} Leaderboard (Round 2 Champions & Holdout Passers):**")
             lines.append("")
             _append_table(sorted(leaders, key=_sort_key))
 

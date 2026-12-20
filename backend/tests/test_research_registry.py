@@ -82,18 +82,24 @@ def test_registry_files_and_anti_peeking(tmp_path: Path) -> None:
 
     champs = load_champions()
     assert "weekly" in champs and "daily" in champs
-    assert champs["weekly"]["version"] == "v1.1"
-    assert champs["daily"]["version"] == "v1.1"
-    assert champs["weekly"]["git_tag"] == "pkg1-champion-v1.1"
-    assert champs["daily"]["git_tag"] == "pkg1-champion-v1.1"
+    assert champs["weekly"]["version"] == "v1.2"
+    assert champs["daily"]["version"] == "v1.2"
+    assert champs["weekly"]["git_tag"] == "pkg1-champion-v1.2"
+    assert champs["daily"]["git_tag"] == "pkg1-champion-v1.2"
 
     exps = load_experiments()
     keys = [(e["exp_id"], e["timeframe"]) for e in exps]
     assert len(keys) == len(set(keys)), "Duplicate (exp_id, timeframe) found in experiments.jsonl"
 
-    # Verify v1.1 Champion + Wave 2 + Wave 3 experiments are recorded cleanly for both timeframes
+    # Verify v1.2 Champion + Wave 2 + Wave 3 experiments are recorded cleanly for both timeframes
     for tf in ("weekly", "daily"):
-        assert ("R2_CHAMPION_V1_1", tf) in keys
+        rows = {r["exp_id"]: r for r in exps if r["timeframe"] == tf}
+        assert rows["R2_CHAMPION_V1_1"]["verdict"] == "SUPERSEDED_CHAMPION"
+        assert [k for k, r in rows.items() if r["verdict"] == "ACTIVE_CHAMPION"] == ["R3_CHAMPION_V1_2"]
+        source = "R3_T5_09_Macro_SPY_GoldenCross" if tf == "weekly" else "R2_COMBO_T1_T4"
+        assert champs[tf]["spec"] == rows[source]["params"]
+        assert champs[tf]["holdout"] == rows[source]["holdout"] == rows["R3_CHAMPION_V1_2"]["holdout"]
+        assert rows["R3_WARN_05_Strict_W5_EMA9_WB_EMA21"]["verdict"] == "PROMOTED_TO_V1_2"
         assert ("R2_T2_01_NEoWave_W3_Velocity", tf) in keys
         assert ("R2_T2_06_Pivot_LocalATR_30", tf) in keys
         assert ("R2_T3_01_Miner_DTosc_Cross", tf) in keys
@@ -111,7 +117,8 @@ def test_registry_files_and_anti_peeking(tmp_path: Path) -> None:
             assert row.get("holdout") is None, f"Anti-peeking violation on {row['exp_id']} ({row['timeframe']})"
 
     log_txt = LOG_PATH.read_text(encoding="utf-8")
-    assert "pkg1-champion-v1.1" in log_txt
+    assert "pkg1-champion-v1.2" in log_txt
+    assert log_txt.count("| `R3_CHAMPION_V1_2` |") == 2
     assert "Round 3 Challengers" in log_txt
 
     # Verify duplicate-key rejection on record_experiment(..., overwrite=False)

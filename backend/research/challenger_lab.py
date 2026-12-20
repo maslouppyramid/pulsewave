@@ -48,6 +48,7 @@ from backend.research.registry import (
     backfill_round1_history,
     check_dev_gate,
     check_holdout_gate,
+    load_champions,
     load_experiments,
     load_universe_splits,
     record_experiment,
@@ -57,11 +58,11 @@ from backend.research.registry import (
 from backend.resample import compute_atr, compute_ema, compute_sma, resample_ohlcv
 
 SIDECARS_PATH = BENCH20Y_DIR / "_sidecars_v1.pkl"
-CHAMPION_VERSION = "v1.1"
-CHAMPION_TAG = "pkg1-champion-v1.1"
-CHAMPION_COMMIT = "75de77a09b496edd9c168bd547c2c3082b402b93"
+CHAMPION_VERSION = "v1.2"
+CHAMPION_TAG = "pkg1-champion-v1.2"
+CHAMPION_COMMIT = "755e3e70929a5b79d933233ca10cec995df76322"
 CHAMPION_PROMOTED_FROM = {
-    "weekly": "R2_T1_02_Trail_ATR30_NoCap",
+    "weekly": "R3_T5_09_Macro_SPY_GoldenCross",
     "daily": "R2_COMBO_T1_T4",
 }
 
@@ -73,6 +74,7 @@ CHAMPION_SPECS: dict[str, dict[str, Any]] = {
         "partial_15r_be": True,
         "partial_frac": 0.33,
         "partial_r": 1.5,
+        "require_spy_50_gt_200d": True,
         "runner_trail": "atr30",
         "uncap_3r": True,
         "ignore_fib_target_on_runner": True,
@@ -92,8 +94,8 @@ CHAMPION_SPECS: dict[str, dict[str, Any]] = {
 }
 
 CHAMPION_NAMES = {
-    "weekly": "Weekly v1.1 · EWO W4 + W3 POR + 33% @ +1.5R + 3.0× ATR Runner (NoCap)",
-    "daily": "Daily v1.1 · SPY>=200D + 1-Bar Buy-Stop + 33% @ +1.5R + 2.5× ATR Runner",
+    "weekly": "Weekly v1.2 · SPY 50>200 DMA + EWO W4 + W3 POR + 33% @ +1.5R + 3.0× ATR Runner (NoCap)",
+    "daily": "Daily v1.2 · SPY>=200D + 1-Bar Buy-Stop + 33% @ +1.5R + 2.5× ATR Runner",
 }
 
 
@@ -752,6 +754,62 @@ def _fmt_line(label: str, st: dict[str, Any]) -> str:
     return f"{label}: n={st['n']:4d} Win={st['win_rate']:5.1f}% Ret={st['avg_ret']:+6.2f}% R={st['avg_r']:+5.3f} PF={st['pf']:4.2f} Inv={st['inv_pct']:4.1f}% cSh={csh}"
 
 
+WARNING_SOURCE = "R3_WARN_05_Strict_W5_EMA9_WB_EMA21"
+
+
+def _promote_champion() -> None:
+    """Promote only previously verified results. Never reopen the holdout for a release."""
+    rows = {(e["exp_id"], e["timeframe"]): e for e in load_experiments()}
+    previous = load_champions()
+    champions = {}
+    updates = []
+    for tf, source in CHAMPION_PROMOTED_FROM.items():
+        old = rows["R2_CHAMPION_V1_1", tf]
+        long = rows[source, tf]
+        warning = rows[WARNING_SOURCE, tf]
+        for row in (long, warning):
+            if not (row.get("dev_passed") and row.get("evaluated_holdout") and row.get("holdout")
+                    and row["verdict"] in {"CANDIDATE_PASS", "PROMOTED_TO_V1_1", "PROMOTED_TO_V1_2"}):
+                raise ValueError(f"Unverified promotion source {row['exp_id']} ({tf})")
+        if long["params"] != CHAMPION_SPECS[tf] or warning["params"] != {"w5_ema9": True, "wb_ema21_or_spy200": True}:
+            raise ValueError(f"Unexpected promotion parameters for {tf}")
+        metrics = {k: long[k] for k in (
+            "dev", "dev_is", "dev_oos", "dev_bear", "set_a", "holdout", "holdout_is", "holdout_oos", "holdout_bear"
+        )}
+        provenance = {
+            "git_tag": CHAMPION_TAG, "commit": CHAMPION_COMMIT, "promoted_from": source,
+            "warning_source": WARNING_SOURCE, "warning_spec": warning["params"],
+        }
+        prior = previous.get(tf, {})
+        same_run = prior.get("spec") == long["params"] and all(prior.get(k) == v for k, v in metrics.items())
+        champions[tf] = {
+            "version": CHAMPION_VERSION, **provenance,
+            "previous_version": "v1.1", "previous_git_tag": "pkg1-champion-v1.1",
+            "strategy_name": CHAMPION_NAMES[tf], "spec": CHAMPION_SPECS[tf], **metrics,
+            # The source ledger has split results only, not a pooled 179-ticker run.
+            "set_b_all": prior.get("set_b_all") if same_run else None,
+        }
+        updates.append({**old, "verdict": "SUPERSEDED_CHAMPION", "holdout_reasons": [f"Superseded by {CHAMPION_TAG}"]})
+        if tf == "weekly":
+            updates.append({**long, "verdict": "PROMOTED_TO_V1_2"})
+        updates.append({**warning, "verdict": "PROMOTED_TO_V1_2"})
+        key = ("R3_CHAMPION_V1_2", tf)
+        active = {
+            "exp_id": key[0], "round": 3, "track": "Champion v1.2", "timeframe": tf,
+            "parent_champion": "v1.1", **provenance, "hypothesis": CHAMPION_NAMES[tf],
+            "params": CHAMPION_SPECS[tf], "evaluated_holdout": True, "verdict": "ACTIVE_CHAMPION",
+            **metrics, "holdout_reasons": [f"Verified long results from {source}. Warnings from {WARNING_SOURCE}."],
+        }
+        if key in rows:
+            active["recorded_at"] = rows[key]["recorded_at"]
+        updates.append(active)
+
+    for update in updates:
+        record_experiment(update, overwrite=True)
+    save_champions(champions)
+    render_experiment_log(CHAMPIONS_PATH, EXPERIMENTS_PATH, LOG_PATH)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run isolated Challenger experiments with Dev/Holdout governance.")
     parser.add_argument("--init-registry", action="store_true", help="Initialize champions.json and backfill Round 1 history.")
@@ -759,6 +817,12 @@ def main() -> None:
     parser.add_argument("--promote-champion", action="store_true", help="Promote current CHAMPION_SPECS to active Champions in registry.")
     parser.add_argument("--rebuild-sidecars", action="store_true", help="Force rebuild causal indicator sidecar cache.")
     args = parser.parse_args()
+    if args.promote_champion:
+        if args.init_registry or args.run_wave1 or args.rebuild_sidecars:
+            parser.error("Run --promote-champion separately from research or initialization.")
+        _promote_champion()
+        print(f"Promoted {CHAMPION_TAG} from verified registry rows without reopening the holdout.")
+        return
 
     t0 = time.time()
     items = _discover_work_items()
@@ -781,8 +845,8 @@ def main() -> None:
             "version": CHAMPION_VERSION,
             "git_tag": CHAMPION_TAG,
             "commit": CHAMPION_COMMIT,
-            "previous_version": "v1.0",
-            "previous_git_tag": "pkg1-champion-v1.0",
+            "previous_version": "v1.1",
+            "previous_git_tag": "pkg1-champion-v1.1",
             "promoted_from": CHAMPION_PROMOTED_FROM[tf],
             "strategy_name": CHAMPION_NAMES[tf],
             "spec": spec,
@@ -807,78 +871,10 @@ def main() -> None:
         n_r1 = backfill_round1_history(overwrite=True)
         print(f"\nSaved {CHAMPIONS_PATH} and backfilled {n_r1} Round 1 entries -> {EXPERIMENTS_PATH}")
 
-    if args.promote_champion:
-        save_champions(champions_payload)
-        existing_by_key = {(str(e["exp_id"]), str(e["timeframe"])): e for e in load_experiments(EXPERIMENTS_PATH)}
-        for tf in ("weekly", "daily"):
-            v1_row = existing_by_key.get(("R2_CHAMPION_V1", tf))
-            if v1_row:
-                updated_v1 = dict(v1_row)
-                updated_v1["verdict"] = "SUPERSEDED_CHAMPION"
-                updated_v1["holdout_reasons"] = [f"Superseded by {CHAMPION_TAG}"]
-                record_experiment(updated_v1, overwrite=True)
-
-            src_id = CHAMPION_PROMOTED_FROM[tf]
-            src_row = existing_by_key.get((src_id, tf))
-            if src_row:
-                updated_src = dict(src_row)
-                updated_src["verdict"] = "PROMOTED_TO_V1_1"
-                record_experiment(updated_src, overwrite=True)
-
-            ch = champions_payload[tf]
-            record_experiment({
-                "exp_id": "R2_CHAMPION_V1_1",
-                "round": 2,
-                "track": "Champion v1.1",
-                "timeframe": tf,
-                "parent_champion": "v1.0",
-                "promoted_from": src_id,
-                "git_tag": CHAMPION_TAG,
-                "commit": CHAMPION_COMMIT,
-                "hypothesis": ch["strategy_name"],
-                "params": CHAMPION_SPECS[tf],
-                "evaluated_holdout": True,
-                "verdict": "ACTIVE_CHAMPION",
-                "dev": ch["dev"],
-                "dev_is": ch["dev_is"],
-                "dev_oos": ch["dev_oos"],
-                "dev_bear": ch["dev_bear"],
-                "set_a": ch["set_a"],
-                "holdout": ch["holdout"],
-                "holdout_is": ch["holdout_is"],
-                "holdout_oos": ch["holdout_oos"],
-                "holdout_bear": ch["holdout_bear"],
-                "holdout_reasons": [f"Active production {CHAMPION_VERSION} baseline (promoted from {src_id})"],
-            }, overwrite=True)
-        print(f"\nPromoted active Champions in {CHAMPIONS_PATH} and {EXPERIMENTS_PATH} -> {CHAMPION_TAG}")
-
     if args.run_wave1:
         for tf in ("weekly", "daily"):
-            ch = champions_payload[tf]
             cb_dev = champ_bundles[tf]["dev"]
             cb_ho = champ_bundles[tf]["holdout"]
-
-            record_experiment({
-                "exp_id": "R2_CHAMPION_V1_1",
-                "round": 2,
-                "track": f"Champion {CHAMPION_VERSION}",
-                "timeframe": tf,
-                "parent_champion": CHAMPION_VERSION,
-                "hypothesis": ch["strategy_name"],
-                "params": CHAMPION_SPECS[tf],
-                "evaluated_holdout": True,
-                "verdict": "ACTIVE_CHAMPION",
-                "dev": ch["dev"],
-                "dev_is": ch["dev_is"],
-                "dev_oos": ch["dev_oos"],
-                "dev_bear": ch["dev_bear"],
-                "set_a": ch["set_a"],
-                "holdout": ch["holdout"],
-                "holdout_is": ch["holdout_is"],
-                "holdout_oos": ch["holdout_oos"],
-                "holdout_bear": ch["holdout_bear"],
-                "holdout_reasons": [f"Active production {CHAMPION_VERSION} baseline"],
-            }, overwrite=True)
 
             print(f"\n{'=' * 110}\nWAVE 1 CHALLENGERS — {tf.upper()} (DEV 90 SPLIT FIRST; LOCKED HOLDOUT 89 ONLY FOR DEV PASSERS)\n{'=' * 110}")
 
