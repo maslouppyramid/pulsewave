@@ -62,21 +62,59 @@ test('reader accepts legacy data but never combines releases', async (t) => {
   await assert.rejects(market.index());
 });
 
-test('chart cancellation stops the active request without downloading the fallback', async t => {
+test('chart cancellation stops the active request without downloading the fallback', async (t) => {
   const controller = new AbortController();
-  const request = t.mock.method(globalThis, 'fetch', (_, {signal}) =>
-    new Promise((_,reject) => signal.addEventListener('abort', () => reject(Error('aborted')))));
+  const request = t.mock.method(
+    globalThis,
+    'fetch',
+    (_, { signal }) =>
+      new Promise((_, reject) => signal.addEventListener('abort', () => reject(Error('aborted')))),
+  );
   const result = market.chart('NASA', {}, 'weekly', 'medium_strict', controller.signal);
   controller.abort();
   await assert.rejects(result);
-  assert.equal(request.mock.callCount(),1);
+  assert.equal(request.mock.callCount(), 1);
 });
 
-test('a stalled chart stops loading and can be retried', async t => {
-  t.mock.timers.enable({apis:['setTimeout']});
-  t.mock.method(globalThis,'fetch', (_, {signal}) =>
-    new Promise((_,reject) => signal.addEventListener('abort', () => reject(Error('aborted')))));
+test('a stalled chart stops loading and can be retried', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  t.mock.method(
+    globalThis,
+    'fetch',
+    (_, { signal }) =>
+      new Promise((_, reject) => signal.addEventListener('abort', () => reject(Error('aborted')))),
+  );
   const result = market.chart('NASA', {}, 'weekly', 'medium_strict', new AbortController().signal);
   t.mock.timers.tick(9000);
-  await assert.rejects(result,/timed out/);
+  await assert.rejects(result, /timed out/);
+});
+
+test('all default charts load from the page without fetching JSON', async (t) => {
+  const { gzipSync } = await import('node:zlib');
+  const snapshot = { id: 'release' };
+  const ticker = 'AMD';
+  const packages = { pkg1_elliott_wave: {}, pkg6_relative_strength: {} };
+  const view = { packages, candles: [{ time: '2026-12-18' }] };
+  const data = {
+    snapshot,
+    ticker,
+    last_bar_date: '2026-12-18',
+    data_source: 'tiingo',
+    timeframes: { daily: view, weekly: view },
+  };
+  const index = { snapshot, tickers: [data], data_source: 'tiingo' };
+  const block = { textContent: gzipSync(JSON.stringify(data)).toString('base64'), dataset: { ready: '1' } };
+  globalThis.document = { getElementById: (id) => (id === 'bars-AMD' ? block : { textContent: '{}' }) };
+  t.after(() => {
+    delete globalThis.document;
+  });
+  const fetch = t.mock.method(globalThis, 'fetch', () => {
+    throw Error('offline');
+  });
+  for (const tf of ['daily', 'weekly']) {
+    const result = await market.chart(ticker, index, tf, 'medium_strict', new AbortController().signal);
+    assert.equal(result.ticker, ticker);
+    assert.deepEqual(result.frame, view);
+  }
+  assert.equal(fetch.mock.callCount(), 0);
 });
