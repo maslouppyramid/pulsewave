@@ -4,9 +4,11 @@ Keep this folder private. Extract the whole Mac ZIP into a writable folder, such
 
 ## Start on Apple Silicon
 
-1. Python 3.9.6 or later is required. macOS-provided Python 3.9.6 should work, so you can skip the large Python download. The first launch installs the small DuckDB 1.4.4 dependency into an isolated environment.
-2. Open Start PulseWave.command. The first start installs DuckDB into a separate environment under ~/Library/Application Support/PulseWave. The app then works offline. If macOS blocks an unsigned launcher, inspect it first. For a file you trust, use System Settings → Privacy & Security → Open Anyway. Do not disable system protections.
-3. Keep the Terminal window open. The browser opens at a random local port. Press Control+C in Terminal to stop it.
+1. Python 3.9.6 or later is required. macOS-provided Python 3.9.6 should work, so you can skip the large Python download. The first launch installs DuckDB 1.4.4 into an isolated environment.
+2. In Finder, open Applications → Utilities → Terminal. Type `/bin/bash ` including the trailing space, then drag `Start PulseWave.command` from the extracted folder into Terminal and press Return. Running it through bash bypasses Finder's executable-permission check. Keep the Terminal window open. PulseWave opens in your browser. Press Control+C to stop it.
+3. The first launch needs internet access to download DuckDB. Later launches work offline.
+
+If startup reports missing Python, you can inspect available versions using `/usr/bin/python3 --version` and `which -a python3`. The app does not need Python 3.13 specifically.
 
 The default chart uses a 74-symbol December 2026 archive. Select Research for 32 discovery and 90 development histories. The two archives have different coverage. Each chart shows its own first and last date. 1Y shows up to 252 sessions. The gold line is a 50-session simple moving average. TradingView Lightweight Charts 5.4.0 is bundled under Apache 2.0 (see LICENSE). There is no broker connection, trading or live refresh.
 
@@ -20,4 +22,4 @@ The command compares the resulting JSON with the archived Round 1 benchmark, inc
 
 ## Source build
 
-From a full repository checkout with Node installed, run npm --prefix frontend ci and then python3 local_app/package_local.py /path/to/extracted-backup /path/to/new-folder. Use an output folder outside the repo. Run check_local.py from the assembled folder with Python 3.12+ and DuckDB 2.0.1 to test the local API and watchlist.
+From a full repository checkout with Node installed, run npm --prefix frontend ci and then python3 local_app/package_local.py /path/to/extracted-backup /path/to/new-folder. Use an output folder outside the repo. Run check_local.py from the assembled folder with Python 3.12 and DuckDB 2.0.1 to test the local API and watchlist.
