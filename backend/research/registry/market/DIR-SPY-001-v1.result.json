@@ -1,0 +1,5343 @@
+{
+  "study": "DIR-SPY-001",
+  "run_id": "19e275a4bf8561ce21257d12b6d6e8c6345ec43e2bca964b35f1797618921749",
+  "plan_id": "85ac3429e8e6acf01a1056bddd3cf24cf256734e1811e1369bed8e849e8cfd3f",
+  "code_revision": "f5a2a4e740bda6f152bd87ed4fcbd43487591a85",
+  "engine_sha256": "e22018a01a902ffa19c0788f43eb2c758676fd9842d9ee96fa31d137658fc28e",
+  "audit_sha256": "7aca042137c7d7c8a14559ad1b0a393605c9934b753746ec8e06072e4cbe213f",
+  "verdict": "INCONCLUSIVE",
+  "evaluated_holdout": false,
+  "primary_horizon": 20,
+  "scores": {
+    "5": {
+      "blocks": {
+        "2013": {
+          "n": 1003,
+          "up": 602,
+          "non_up": 401,
+          "observed_up_rate": 0.6001994017946162,
+          "mean_probability": 0.5652607407924767,
+          "baseline_probability": 0.5510597302504817,
+          "probability_difference": 0.014201010541995017,
+          "classification": {
+            "indicator": {
+              "tp": 602,
+              "tn": 0,
+              "fp": 401,
+              "fn": 0,
+              "accuracy": 0.6001994017946162,
+              "balanced_accuracy": 0.5
+            },
+            "baseline": {
+              "tp": 602,
+              "tn": 0,
+              "fp": 401,
+              "fn": 0,
+              "accuracy": 0.6001994017946162,
+              "balanced_accuracy": 0.5
+            },
+            "always_up": {
+              "tp": 602,
+              "tn": 0,
+              "fp": 401,
+              "fn": 0,
+              "accuracy": 0.6001994017946162,
+              "balanced_accuracy": 0.5
+            }
+          },
+          "direction": {
+            "baseline_error": 0.24237478719946653,
+            "forecast_error": 0.24210460600495992,
+            "skill": 0.0011147248343296168
+          },
+          "signed": {
+            "baseline_error": 1.2217749394175617,
+            "forecast_error": 1.2231866002177152,
+            "skill": -0.0011554180353596788,
+            "observed_median": 0.327673517974425,
+            "median_forecast": 0.3417801146941457,
+            "median_baseline": 0.32347802118979363
+          },
+          "absolute": {
+            "baseline_error": 0.8957220963519982,
+            "forecast_error": 0.8240754242904934,
+            "skill": 0.07998761262371412,
+            "observed_median": 0.9533559408211767,
+            "median_forecast": 1.2557829998585346,
+            "median_baseline": 1.5050402512023497
+          },
+          "by_state": {
+            "A": {
+              "n": 896,
+              "up": 533,
+              "non_up": 363,
+              "observed_up_rate": 0.5948660714285714,
+              "mean_probability": 0.5717073170731706,
+              "baseline_probability": 0.5510597302504817,
+              "probability_difference": 0.020647586822688968,
+              "classification": {
+                "indicator": {
+                  "tp": 533,
+                  "tn": 0,
+                  "fp": 363,
+                  "fn": 0,
+                  "accuracy": 0.5948660714285714,
+                  "balanced_accuracy": 0.5
+                },
+                "baseline": {
+                  "tp": 533,
+                  "tn": 0,
+                  "fp": 363,
+                  "fn": 0,
+                  "accuracy": 0.5948660714285714,
+                  "balanced_accuracy": 0.5
+                },
+                "always_up": {
+                  "tp": 533,
+                  "tn": 0,
+                  "fp": 363,
+                  "fn": 0,
+                  "accuracy": 0.5948660714285714,
+                  "balanced_accuracy": 0.5
+                }
+              },
+              "direction": {
+                "baseline_error": 0.2429194240191204,
+                "forecast_error": 0.24153675639500297,
+                "skill": 0.005691877583278826
+              },
+              "signed": {
+                "baseline_error": 1.1296430919401907,
+                "forecast_error": 1.1301559397988223,
+                "skill": -0.00045399105459997813,
+                "observed_median": 0.2875615193392411,
+                "median_forecast": 0.3417801146941457,
+                "median_baseline": 0.32347802118979363
+              },
+              "absolute": {
+                "baseline_error": 0.8575723366374834,
+                "forecast_error": 0.7729621952399677,
+                "skill": 0.09866239590851278,
+                "observed_median": 0.9089036542093865,
+                "median_forecast": 1.2557829998585346,
+                "median_baseline": 1.5050402512023497
+              }
+            },
+            "B": {
+              "n": 107,
+              "up": 69,
+              "non_up": 38,
+              "observed_up_rate": 0.6448598130841121,
+              "mean_probability": 0.5112781954887219,
+              "baseline_probability": 0.5510597302504817,
+              "probability_difference": -0.03978153476175994,
+              "classification": {
+                "indicator": {
+                  "tp": 69,
+                  "tn": 0,
+                  "fp": 38,
+                  "fn": 0,
+                  "accuracy": 0.6448598130841121,
+                  "balanced_accuracy": 0.5
+                },
+                "baseline": {
+                  "tp": 69,
+                  "tn": 0,
+                  "fp": 38,
+                  "fn": 0,
+                  "accuracy": 0.6448598130841121,
+                  "balanced_accuracy": 0.5
+                },
+                "always_up": {
+                  "tp": 69,
+                  "tn": 0,
+                  "fp": 38,
+                  "fn": 0,
+                  "accuracy": 0.6448598130841121,
+                  "balanced_accuracy": 0.5
+                }
+              },
+              "direction": {
+                "baseline_error": 0.23781409009283208,
+                "forecast_error": 0.24685968311263717,
+                "skill": -0.038036404892048736
+              },
+              "signed": {
+                "baseline_error": 1.9932715313776008,
+                "forecast_error": 2.002209700547885,
+                "skill": -0.004484170385008701,
+                "observed_median": 0.8846461415838114,
+                "median_forecast": 0.2816855463341539,
+                "median_baseline": 0.32347802118979363
+              },
+              "absolute": {
+                "baseline_error": 1.2151817664847575,
+                "forecast_error": 1.252089005872467,
+                "skill": -0.030371785033010967,
+                "observed_median": 1.8173488088428336,
+                "median_forecast": 2.3727557701208326,
+                "median_baseline": 1.5050402512023497
+              }
+            }
+          },
+          "supported": true,
+          "training_end": "2012-12-31",
+          "training_A": 1025,
+          "training_B": 532
+        },
+        "2017": {
+          "n": 1002,
+          "up": 638,
+          "non_up": 364,
+          "observed_up_rate": 0.6367265469061876,
+          "mean_probability": 0.577262379574433,
+          "baseline_probability": 0.5711500974658871,
+          "probability_difference": 0.006112282108546169,
+          "classification": {
+            "indicator": {
+              "tp": 638,
+              "tn": 0,
+              "fp": 364,
+              "fn": 0,
+              "accuracy": 0.6367265469061876,
+              "balanced_accuracy": 0.5
+            },
+            "baseline": {
+              "tp": 638,
+              "tn": 0,
+              "fp": 364,
+              "fn": 0,
+              "accuracy": 0.6367265469061876,
+              "balanced_accuracy": 0.5
+            },
+            "always_up": {
+              "tp": 638,
+              "tn": 0,
+              "fp": 364,
+              "fn": 0,
+              "accuracy": 0.6367265469061876,
+              "balanced_accuracy": 0.5
+            }
+          },
+          "direction": {
+            "baseline_error": 0.23560612209230633,
+            "forecast_error": 0.23503179005321853,
+            "skill": 0.0024376787580365766
+          },
+          "signed": {
+            "baseline_error": 1.5025520719700594,
+            "forecast_error": 1.502125203345886,
+            "skill": 0.000284095727620004,
+            "observed_median": 0.48282968700892326,
+            "median_forecast": 0.3074851245236654,
+            "median_baseline": 0.32815790765774455
+          },
+          "absolute": {
+            "baseline_error": 1.0860155779203828,
+            "forecast_error": 1.0181419732488066,
+            "skill": 0.06249781867912774,
+            "observed_median": 1.0712717708309505,
+            "median_forecast": 1.0662952039617202,
+            "median_baseline": 1.2838238198336405
+          },
+          "by_state": {
+            "A": {
+              "n": 875,
+              "up": 558,
+              "non_up": 317,
+              "observed_up_rate": 0.6377142857142857,
+              "mean_probability": 0.5835929387331256,
+              "baseline_probability": 0.5711500974658871,
+              "probability_difference": 0.012442841267238713,
+              "classification": {
+                "indicator": {
+                  "tp": 558,
+                  "tn": 0,
+                  "fp": 317,
+                  "fn": 0,
+                  "accuracy": 0.6377142857142857,
+                  "balanced_accuracy": 0.5
+                },
+                "baseline": {
+                  "tp": 558,
+                  "tn": 0,
+                  "fp": 317,
+                  "fn": 0,
+                  "accuracy": 0.6377142857142857,
+                  "balanced_accuracy": 0.5
+                },
+                "always_up": {
+                  "tp": 558,
+                  "tn": 0,
+                  "fp": 317,
+                  "fn": 0,
+                  "accuracy": 0.6377142857142857,
+                  "balanced_accuracy": 0.5
+                }
+              },
+              "direction": {
+                "baseline_error": 0.23546556666737228,
+                "forecast_error": 0.23396389570925924,
+                "skill": 0.006377454586531384
+              },
+              "signed": {
+                "baseline_error": 1.260580312843373,
+                "forecast_error": 1.262027193370889,
+                "skill": -0.0011477892465672213,
+                "observed_median": 0.4482973606707352,
+                "median_forecast": 0.3074851245236654,
+                "median_baseline": 0.32815790765774455
+              },
+              "absolute": {
+                "baseline_error": 0.9051004773712308,
+                "forecast_error": 0.8675492084572691,
+                "skill": 0.04148850857202657,
+                "observed_median": 0.9528509604163959,
+                "median_forecast": 1.0662952039617202,
+                "median_baseline": 1.2838238198336405
+              }
+            },
+            "B": {
+              "n": 127,
+              "up": 80,
+              "non_up": 47,
+              "observed_up_rate": 0.6299212598425197,
+              "mean_probability": 0.5336463223787167,
+              "baseline_probability": 0.5711500974658872,
+              "probability_difference": -0.0375037750871702,
+              "classification": {
+                "indicator": {
+                  "tp": 80,
+                  "tn": 0,
+                  "fp": 47,
+                  "fn": 0,
+                  "accuracy": 0.6299212598425197,
+                  "balanced_accuracy": 0.5
+                },
+                "baseline": {
+                  "tp": 80,
+                  "tn": 0,
+                  "fp": 47,
+                  "fn": 0,
+                  "accuracy": 0.6299212598425197,
+                  "balanced_accuracy": 0.5
+                },
+                "always_up": {
+                  "tp": 80,
+                  "tn": 0,
+                  "fp": 47,
+                  "fn": 0,
+                  "accuracy": 0.6299212598425197,
+                  "balanced_accuracy": 0.5
+                }
+              },
+              "direction": {
+                "baseline_error": 0.2365745157680329,
+                "forecast_error": 0.2423893298245917,
+                "skill": -0.0245792072644897
+              },
+              "signed": {
+                "baseline_error": 3.1696803336696693,
+                "forecast_error": 3.1563437760082693,
+                "skill": 0.004207540274561272,
+                "observed_median": 1.1495535714384442,
+                "median_forecast": 0.4088123278005007,
+                "median_baseline": 0.32815790765774455
+              },
+              "absolute": {
+                "baseline_error": 2.332477884853519,
+                "forecast_error": 2.0556905495684545,
+                "skill": 0.11866664935279625,
+                "observed_median": 2.2750737462956305,
+                "median_forecast": 2.3019075567926484,
+                "median_baseline": 1.2838238198336405
+              }
+            }
+          },
+          "supported": true,
+          "training_end": "2016-12-30",
+          "training_A": 1926,
+          "training_B": 639
+        },
+        "2021": {
+          "n": 748,
+          "up": 428,
+          "non_up": 320,
+          "observed_up_rate": 0.5721925133689839,
+          "mean_probability": 0.585782676238567,
+          "baseline_probability": 0.58986562150056,
+          "probability_difference": -0.004082945261993017,
+          "classification": {
+            "indicator": {
+              "tp": 428,
+              "tn": 0,
+              "fp": 320,
+              "fn": 0,
+              "accuracy": 0.5721925133689839,
+              "balanced_accuracy": 0.5
+            },
+            "baseline": {
+              "tp": 428,
+              "tn": 0,
+              "fp": 320,
+              "fn": 0,
+              "accuracy": 0.5721925133689839,
+              "balanced_accuracy": 0.5
+            },
+            "always_up": {
+              "tp": 428,
+              "tn": 0,
+              "fp": 320,
+              "fn": 0,
+              "accuracy": 0.5721925133689839,
+              "balanced_accuracy": 0.5
+            }
+          },
+          "direction": {
+            "baseline_error": 0.24510057976449948,
+            "forecast_error": 0.24443810475037034,
+            "skill": 0.0027028700412119466
+          },
+          "signed": {
+            "baseline_error": 1.7210166271559424,
+            "forecast_error": 1.721538506902554,
+            "skill": -0.0003032392240591708,
+            "observed_median": 0.43810714978926857,
+            "median_forecast": 0.3530828151459553,
+            "median_baseline": 0.37472263476237
+          },
+          "absolute": {
+            "baseline_error": 1.0981175520094502,
+            "forecast_error": 1.0224276085005715,
+            "skill": 0.06892699544814063,
+            "observed_median": 1.4385376489386315,
+            "median_forecast": 1.0243199197688957,
+            "median_baseline": 1.21164426764363
+          },
+          "by_state": {
+            "A": {
+              "n": 528,
+              "up": 310,
+              "non_up": 218,
+              "observed_up_rate": 0.5871212121212122,
+              "mean_probability": 0.600855310049893,
+              "baseline_probability": 0.5898656215005598,
+              "probability_difference": 0.010989688549333243,
+              "classification": {
+                "indicator": {
+                  "tp": 310,
+                  "tn": 0,
+                  "fp": 218,
+                  "fn": 0,
+                  "accuracy": 0.5871212121212122,
+                  "balanced_accuracy": 0.5
+                },
+                "baseline": {
+                  "tp": 310,
+                  "tn": 0,
+                  "fp": 218,
+                  "fn": 0,
+                  "accuracy": 0.5871212121212122,
+                  "balanced_accuracy": 0.5
+                },
+                "always_up": {
+                  "tp": 310,
+                  "tn": 0,
+                  "fp": 218,
+                  "fn": 0,
+                  "accuracy": 0.5871212121212122,
+                  "balanced_accuracy": 0.5
+                }
+              },
+              "direction": {
+                "baseline_error": 0.2424174261813722,
+                "forecast_error": 0.24259851984444533,
+                "skill": -0.0007470323644871435
+              },
+              "signed": {
+                "baseline_error": 1.3736508138444785,
+                "forecast_error": 1.3744630287520538,
+                "skill": -0.0005912819323437013,
+                "observed_median": 0.43263416581682534,
+                "median_forecast": 0.3530828151459553,
+                "median_baseline": 0.37472263476237
+              },
+              "absolute": {
+                "baseline_error": 0.8367697713436313,
+                "forecast_error": 0.8420853297693714,
+                "skill": -0.006352474250121087,
+                "observed_median": 1.1635609114341472,
+                "median_forecast": 1.0243199197688957,
+                "median_baseline": 1.21164426764363
+              }
+            },
+            "B": {
+              "n": 220,
+              "up": 118,
+              "non_up": 102,
+              "observed_up_rate": 0.5363636363636364,
+              "mean_probability": 0.549608355091384,
+              "baseline_probability": 0.58986562150056,
+              "probability_difference": -0.04025726640917604,
+              "classification": {
+                "indicator": {
+                  "tp": 118,
+                  "tn": 0,
+                  "fp": 102,
+                  "fn": 0,
+                  "accuracy": 0.5363636363636364,
+                  "balanced_accuracy": 0.5
+                },
+                "baseline": {
+                  "tp": 118,
+                  "tn": 0,
+                  "fp": 102,
+                  "fn": 0,
+                  "accuracy": 0.5363636363636364,
+                  "balanced_accuracy": 0.5
+                },
+                "always_up": {
+                  "tp": 118,
+                  "tn": 0,
+                  "fp": 102,
+                  "fn": 0,
+                  "accuracy": 0.5363636363636364,
+                  "balanced_accuracy": 0.5
+                }
+              },
+              "direction": {
+                "baseline_error": 0.25154014836400485,
+                "forecast_error": 0.24885310852459036,
+                "skill": 0.010682349743731834
+              },
+              "signed": {
+                "baseline_error": 2.5546945791034554,
+                "forecast_error": 2.554519654463754,
+                "skill": 6.847184048242028e-05,
+                "observed_median": 0.44100218407056024,
+                "median_forecast": 0.4808096426138664,
+                "median_baseline": 0.37472263476237
+              },
+              "absolute": {
+                "baseline_error": 1.725352225607416,
+                "forecast_error": 1.4552490774554512,
+                "skill": 0.15654956949841015,
+                "observed_median": 2.389066030376857,
+                "median_forecast": 2.30011383006572,
+                "median_baseline": 1.21164426764363
+              }
+            }
+          },
+          "supported": true,
+          "training_end": "2020-12-31",
+          "training_A": 2806,
+          "training_B": 766
+        },
+        "2024": {
+          "n": 735,
+          "up": 444,
+          "non_up": 291,
+          "observed_up_rate": 0.6040816326530613,
+          "mean_probability": 0.5943641791485417,
+          "baseline_probability": 0.5868208092485548,
+          "probability_difference": 0.00754336989998687,
+          "classification": {
+            "indicator": {
+              "tp": 444,
+              "tn": 0,
+              "fp": 291,
+              "fn": 0,
+              "accuracy": 0.6040816326530613,
+              "balanced_accuracy": 0.5
+            },
+            "baseline": {
+              "tp": 444,
+              "tn": 0,
+              "fp": 291,
+              "fn": 0,
+              "accuracy": 0.6040816326530613,
+              "balanced_accuracy": 0.5
+            },
+            "always_up": {
+              "tp": 444,
+              "tn": 0,
+              "fp": 291,
+              "fn": 0,
+              "accuracy": 0.6040816326530613,
+              "balanced_accuracy": 0.5
+            }
+          },
+          "direction": {
+            "baseline_error": 0.23946494976887475,
+            "forecast_error": 0.2407630245870312,
+            "skill": -0.0054207299206390225
+          },
+          "signed": {
+            "baseline_error": 1.39856009280934,
+            "forecast_error": 1.3952880180650804,
+            "skill": 0.002339602539127794,
+            "observed_median": 0.4056588388663185,
+            "median_forecast": 0.36409822185516916,
+            "median_baseline": 0.38522967041267897
+          },
+          "absolute": {
+            "baseline_error": 0.8989181249586979,
+            "forecast_error": 0.8565944043726207,
+            "skill": 0.047082953843011977,
+            "observed_median": 1.1129088990452507,
+            "median_forecast": 1.0463829359220744,
+            "median_baseline": 1.2338601678556715
+          },
+          "by_state": {
+            "A": {
+              "n": 674,
+              "up": 398,
+              "non_up": 276,
+              "observed_up_rate": 0.5905044510385756,
+              "mean_probability": 0.598682240191674,
+              "baseline_probability": 0.5868208092485548,
+              "probability_difference": 0.0118614309431192,
+              "classification": {
+                "indicator": {
+                  "tp": 398,
+                  "tn": 0,
+                  "fp": 276,
+                  "fn": 0,
+                  "accuracy": 0.5905044510385756,
+                  "balanced_accuracy": 0.5
+                },
+                "baseline": {
+                  "tp": 398,
+                  "tn": 0,
+                  "fp": 276,
+                  "fn": 0,
+                  "accuracy": 0.5905044510385756,
+                  "balanced_accuracy": 0.5
+                },
+                "always_up": {
+                  "tp": 398,
+                  "tn": 0,
+                  "fp": 276,
+                  "fn": 0,
+                  "accuracy": 0.5905044510385756,
+                  "balanced_accuracy": 0.5
+                }
+              },
+              "direction": {
+                "baseline_error": 0.24182251355904322,
+                "forecast_error": 0.24187582057763862,
+                "skill": -0.00022043860933740334
+              },
+              "signed": {
+                "baseline_error": 1.26588515058662,
+                "forecast_error": 1.2653853850532377,
+                "skill": 0.00039479532021580166,
+                "observed_median": 0.3310280180251035,
+                "median_forecast": 0.36409822185516916,
+                "median_baseline": 0.38522967041267897
+              },
+              "absolute": {
+                "baseline_error": 0.7878529097257388,
+                "forecast_error": 0.7730531228485993,
+                "skill": 0.01878496188113532,
+                "observed_median": 1.0513248580420909,
+                "median_forecast": 1.0463829359220744,
+                "median_baseline": 1.2338601678556715
+              }
+            },
+            "B": {
+              "n": 61,
+              "up": 46,
+              "non_up": 15,
+              "observed_up_rate": 0.7540983606557377,
+              "mean_probability": 0.5466531440162272,
+              "baseline_probability": 0.5868208092485551,
+              "probability_difference": -0.04016766523232773,
+              "classification": {
+                "indicator": {
+                  "tp": 46,
+                  "tn": 0,
+                  "fp": 15,
+                  "fn": 0,
+                  "accuracy": 0.7540983606557377,
+                  "balanced_accuracy": 0.5
+                },
+                "baseline": {
+                  "tp": 46,
+                  "tn": 0,
+                  "fp": 15,
+                  "fn": 0,
+                  "accuracy": 0.7540983606557377,
+                  "balanced_accuracy": 0.5
+                },
+                "always_up": {
+                  "tp": 46,
+                  "tn": 0,
+                  "fp": 15,
+                  "fn": 0,
+                  "accuracy": 0.7540983606557377,
+                  "balanced_accuracy": 0.5
+                }
+              },
+              "direction": {
+                "baseline_error": 0.2134158023168493,
+                "forecast_error": 0.2284675410186801,
+                "skill": -0.07052776101126823
+              },
+              "signed": {
+                "baseline_error": 2.8645094544177563,
+                "forecast_error": 2.8306056352778994,
+                "skill": 0.011835820296410282,
+                "observed_median": 1.8350646130107728,
+                "median_forecast": 0.47514849508795143,
+                "median_baseline": 0.38522967041267897
+              },
+              "absolute": {
+                "baseline_error": 2.1260977162212313,
+                "forecast_error": 1.779657088752793,
+                "skill": 0.16294670975150494,
+                "observed_median": 2.652417659416617,
+                "median_forecast": 2.3111346052754946,
+                "median_baseline": 1.2338601678556715
+              }
+            }
+          },
+          "supported": true,
+          "training_end": "2023-12-29",
+          "training_A": 3339,
+          "training_B": 986
+        }
+      },
+      "pooled": {
+        "n": 3488,
+        "up": 2112,
+        "non_up": 1376,
+        "observed_up_rate": 0.6055045871559633,
+        "mean_probability": 0.5792421275370018,
+        "baseline_probability": 0.5726886716691969,
+        "probability_difference": 0.006553455867804999,
+        "classification": {
+          "indicator": {
+            "tp": 2112,
+            "tn": 0,
+            "fp": 1376,
+            "fn": 0,
+            "accuracy": 0.6055045871559633,
+            "balanced_accuracy": 0.5
+          },
+          "baseline": {
+            "tp": 2112,
+            "tn": 0,
+            "fp": 1376,
+            "fn": 0,
+            "accuracy": 0.6055045871559633,
+            "balanced_accuracy": 0.5
+          },
+          "always_up": {
+            "tp": 2112,
+            "tn": 0,
+            "fp": 1376,
+            "fn": 0,
+            "accuracy": 0.6055045871559633,
+            "balanced_accuracy": 0.5
+          }
+        },
+        "direction": {
+          "baseline_error": 0.24040172524126271,
+          "forecast_error": 0.24029051000029952,
+          "skill": 0.0004626224743253804
+        },
+        "signed": {
+          "baseline_error": 1.446748722957948,
+          "forecast_error": 1.4464544467350606,
+          "skill": 0.00020340520659722916,
+          "observed_median": 0.41153511504444795,
+          "median_forecast": 0.3417801146941457,
+          "median_baseline": 0.32815790765774455
+        },
+        "absolute": {
+          "baseline_error": 0.9944649146975315,
+          "forecast_error": 0.9292140613907607,
+          "skill": 0.06561403257410747,
+          "observed_median": 1.1003262997552221,
+          "median_forecast": 1.0662952039617202,
+          "median_baseline": 1.2838238198336405
+        },
+        "by_state": {
+          "A": {
+            "n": 2973,
+            "up": 1799,
+            "non_up": 1174,
+            "observed_up_rate": 0.605112680793811,
+            "mean_probability": 0.586497481024076,
+            "baseline_probability": 0.5719717884873543,
+            "probability_difference": 0.014525692536721655,
+            "classification": {
+              "indicator": {
+                "tp": 1799,
+                "tn": 0,
+                "fp": 1174,
+                "fn": 0,
+                "accuracy": 0.605112680793811,
+                "balanced_accuracy": 0.5
+              },
+              "baseline": {
+                "tp": 1799,
+                "tn": 0,
+                "fp": 1174,
+                "fn": 0,
+                "accuracy": 0.605112680793811,
+                "balanced_accuracy": 0.5
+              },
+              "always_up": {
+                "tp": 1799,
+                "tn": 0,
+                "fp": 1174,
+                "fn": 0,
+                "accuracy": 0.605112680793811,
+                "balanced_accuracy": 0.5
+              }
+            },
+            "direction": {
+              "baseline_error": 0.240387806901326,
+              "forecast_error": 0.23957338177689874,
+              "skill": 0.0033879635366096394
+            },
+            "signed": {
+              "baseline_error": 1.242402356314036,
+              "forecast_error": 1.2430137050004169,
+              "skill": -0.0004920698059480699,
+              "observed_median": 0.3630767751188424,
+              "median_forecast": 0.3417801146941457,
+              "median_baseline": 0.32815790765774455
+            },
+            "absolute": {
+              "baseline_error": 0.8520602192235442,
+              "forecast_error": 0.8130973909361944,
+              "skill": 0.04572778708394043,
+              "observed_median": 0.9835035507129719,
+              "median_forecast": 1.0662952039617202,
+              "median_baseline": 1.2838238198336405
+            }
+          },
+          "B": {
+            "n": 515,
+            "up": 313,
+            "non_up": 202,
+            "observed_up_rate": 0.6077669902912621,
+            "mean_probability": 0.5373583102223002,
+            "baseline_probability": 0.5768271060373868,
+            "probability_difference": -0.0394687958150867,
+            "classification": {
+              "indicator": {
+                "tp": 313,
+                "tn": 0,
+                "fp": 202,
+                "fn": 0,
+                "accuracy": 0.6077669902912621,
+                "balanced_accuracy": 0.5
+              },
+              "baseline": {
+                "tp": 313,
+                "tn": 0,
+                "fp": 202,
+                "fn": 0,
+                "accuracy": 0.6077669902912621,
+                "balanced_accuracy": 0.5
+              },
+              "always_up": {
+                "tp": 313,
+                "tn": 0,
+                "fp": 202,
+                "fn": 0,
+                "accuracy": 0.6077669902912621,
+                "balanced_accuracy": 0.5
+              }
+            },
+            "direction": {
+              "baseline_error": 0.24048207325025647,
+              "forecast_error": 0.2444303589482033,
+              "skill": -0.016418212154375667
+            },
+            "signed": {
+              "baseline_error": 2.626402602632417,
+              "forecast_error": 2.620880320865343,
+              "skill": 0.002102602914549001,
+              "observed_median": 0.8314924569145843,
+              "median_forecast": 0.47514849508795143,
+              "median_baseline": 0.37472263476237
+            },
+            "absolute": {
+              "baseline_error": 1.8165409528415388,
+              "forecast_error": 1.5995341803449852,
+              "skill": 0.11946153603479137,
+              "observed_median": 2.285920931970309,
+              "median_forecast": 2.3019075567926484,
+              "median_baseline": 1.2338601678556715
+            }
+          }
+        }
+      },
+      "disjoint": {
+        "n": 699,
+        "up": 419,
+        "non_up": 280,
+        "observed_up_rate": 0.5994277539341917,
+        "mean_probability": 0.5793451033833164,
+        "baseline_probability": 0.5726848033699737,
+        "probability_difference": 0.0066603000133426205,
+        "classification": {
+          "indicator": {
+            "tp": 419,
+            "tn": 0,
+            "fp": 280,
+            "fn": 0,
+            "accuracy": 0.5994277539341917,
+            "balanced_accuracy": 0.5
+          },
+          "baseline": {
+            "tp": 419,
+            "tn": 0,
+            "fp": 280,
+            "fn": 0,
+            "accuracy": 0.5994277539341917,
+            "balanced_accuracy": 0.5
+          },
+          "always_up": {
+            "tp": 419,
+            "tn": 0,
+            "fp": 280,
+            "fn": 0,
+            "accuracy": 0.5994277539341917,
+            "balanced_accuracy": 0.5
+          }
+        },
+        "direction": {
+          "baseline_error": 0.24204789481792693,
+          "forecast_error": 0.24129755434199518,
+          "skill": 0.003099966956937039
+        },
+        "signed": {
+          "baseline_error": 1.454089063468142,
+          "forecast_error": 1.4548623542933807,
+          "skill": -0.0005318043059854283,
+          "observed_median": 0.42197162602835014,
+          "median_forecast": 0.3417801146941457,
+          "median_baseline": 0.32815790765774455
+        },
+        "absolute": {
+          "baseline_error": 1.016848895976829,
+          "forecast_error": 0.934493700294036,
+          "skill": 0.0809905935961891,
+          "observed_median": 1.0558474886964264,
+          "median_forecast": 1.0662952039617202,
+          "median_baseline": 1.2838238198336405
+        },
+        "by_state": {
+          "A": {
+            "n": 597,
+            "up": 361,
+            "non_up": 236,
+            "observed_up_rate": 0.6046901172529313,
+            "mean_probability": 0.5864376743524099,
+            "baseline_probability": 0.5718943514831609,
+            "probability_difference": 0.014543322869249246,
+            "classification": {
+              "indicator": {
+                "tp": 361,
+                "tn": 0,
+                "fp": 236,
+                "fn": 0,
+                "accuracy": 0.6046901172529313,
+                "balanced_accuracy": 0.5
+              },
+              "baseline": {
+                "tp": 361,
+                "tn": 0,
+                "fp": 236,
+                "fn": 0,
+                "accuracy": 0.6046901172529313,
+                "balanced_accuracy": 0.5
+              },
+              "always_up": {
+                "tp": 361,
+                "tn": 0,
+                "fp": 236,
+                "fn": 0,
+                "accuracy": 0.6046901172529313,
+                "balanced_accuracy": 0.5
+              }
+            },
+            "direction": {
+              "baseline_error": 0.2411699129815547,
+              "forecast_error": 0.2401544170373797,
+              "skill": 0.004210707428719318
+            },
+            "signed": {
+              "baseline_error": 1.2221256617982688,
+              "forecast_error": 1.2231744007510537,
+              "skill": -0.0008581269386338519,
+              "observed_median": 0.40701389053958703,
+              "median_forecast": 0.3417801146941457,
+              "median_baseline": 0.32815790765774455
+            },
+            "absolute": {
+              "baseline_error": 0.8596628776580437,
+              "forecast_error": 0.815117207553343,
+              "skill": 0.051817603461086104,
+              "observed_median": 0.9336349198673988,
+              "median_forecast": 1.0662952039617202,
+              "median_baseline": 1.2838238198336405
+            }
+          },
+          "B": {
+            "n": 102,
+            "up": 58,
+            "non_up": 44,
+            "observed_up_rate": 0.5686274509803921,
+            "mean_probability": 0.537832702711268,
+            "baseline_probability": 0.5773112717663205,
+            "probability_difference": -0.03947856905505204,
+            "classification": {
+              "indicator": {
+                "tp": 58,
+                "tn": 0,
+                "fp": 44,
+                "fn": 0,
+                "accuracy": 0.5686274509803921,
+                "balanced_accuracy": 0.5
+              },
+              "baseline": {
+                "tp": 58,
+                "tn": 0,
+                "fp": 44,
+                "fn": 0,
+                "accuracy": 0.5686274509803921,
+                "balanced_accuracy": 0.5
+              },
+              "always_up": {
+                "tp": 58,
+                "tn": 0,
+                "fp": 44,
+                "fn": 0,
+                "accuracy": 0.5686274509803921,
+                "balanced_accuracy": 0.5
+              }
+            },
+            "direction": {
+              "baseline_error": 0.24718667086022314,
+              "forecast_error": 0.24798826974253887,
+              "skill": -0.003242888783307585
+            },
+            "signed": {
+              "baseline_error": 2.8117572085359304,
+              "forecast_error": 2.8109183176734707,
+              "skill": 0.00029835110226195116,
+              "observed_median": 0.6427780496025659,
+              "median_forecast": 0.47514849508795143,
+              "median_baseline": 0.37472263476237
+            },
+            "absolute": {
+              "baseline_error": 1.9368494149603084,
+              "forecast_error": 1.6331972901586798,
+              "skill": 0.15677632058342095,
+              "observed_median": 2.5661291736119143,
+              "median_forecast": 2.3019075567926484,
+              "median_baseline": 1.2338601678556715
+            }
+          }
+        }
+      },
+      "bootstrap": {
+        "direction": {
+          "invalid": 0,
+          "length": 63,
+          "ci95": [
+            -0.003967648141861013,
+            0.00494982523210706
+          ]
+        },
+        "signed": {
+          "invalid": 0,
+          "length": 63,
+          "ci95": [
+            -0.0010291642381387133,
+            0.001442470445317864
+          ]
+        },
+        "absolute": {
+          "invalid": 0,
+          "length": 63,
+          "ci95": [
+            0.04356656968698504,
+            0.08751223939693314
+          ]
+        }
+      }
+    },
+    "20": {
+      "blocks": {
+        "2013": {
+          "n": 988,
+          "up": 656,
+          "non_up": 332,
+          "observed_up_rate": 0.6639676113360324,
+          "mean_probability": 0.6390843889798252,
+          "baseline_probability": 0.6076523994811932,
+          "probability_difference": 0.03143198949863202,
+          "classification": {
+            "indicator": {
+              "tp": 656,
+              "tn": 0,
+              "fp": 332,
+              "fn": 0,
+              "accuracy": 0.6639676113360324,
+              "balanced_accuracy": 0.5
+            },
+            "baseline": {
+              "tp": 656,
+              "tn": 0,
+              "fp": 332,
+              "fn": 0,
+              "accuracy": 0.6639676113360324,
+              "balanced_accuracy": 0.5
+            },
+            "always_up": {
+              "tp": 656,
+              "tn": 0,
+              "fp": 332,
+              "fn": 0,
+              "accuracy": 0.6639676113360324,
+              "balanced_accuracy": 0.5
+            }
+          },
+          "direction": {
+            "baseline_error": 0.22628602551901122,
+            "forecast_error": 0.22757506583415515,
+            "skill": -0.005696508709220449
+          },
+          "signed": {
+            "baseline_error": 2.2861867969642695,
+            "forecast_error": 2.3615661647944677,
+            "skill": -0.03297165740362562,
+            "observed_median": 1.153170952479099,
+            "median_forecast": 1.5623241851725034,
+            "median_baseline": 1.336713986637783
+          },
+          "absolute": {
+            "baseline_error": 1.7809336693726556,
+            "forecast_error": 1.6273337032711326,
+            "skill": 0.08624687642388695,
+            "observed_median": 1.9986749164251916,
+            "median_forecast": 2.854326032852117,
+            "median_baseline": 3.1993624407392285
+          },
+          "by_state": {
+            "A": {
+              "n": 881,
+              "up": 577,
+              "non_up": 304,
+              "observed_up_rate": 0.6549375709421112,
+              "mean_probability": 0.6534653465346534,
+              "baseline_probability": 0.6076523994811931,
+              "probability_difference": 0.045812947053460285,
+              "classification": {
+                "indicator": {
+                  "tp": 577,
+                  "tn": 0,
+                  "fp": 304,
+                  "fn": 0,
+                  "accuracy": 0.6549375709421112,
+                  "balanced_accuracy": 0.5
+                },
+                "baseline": {
+                  "tp": 577,
+                  "tn": 0,
+                  "fp": 304,
+                  "fn": 0,
+                  "accuracy": 0.6549375709421112,
+                  "balanced_accuracy": 0.5
+                },
+                "always_up": {
+                  "tp": 577,
+                  "tn": 0,
+                  "fp": 304,
+                  "fn": 0,
+                  "accuracy": 0.6549375709421112,
+                  "balanced_accuracy": 0.5
+                }
+              },
+              "direction": {
+                "baseline_error": 0.22823023655064664,
+                "forecast_error": 0.22599651655526415,
+                "skill": 0.009787134382988727
+              },
+              "signed": {
+                "baseline_error": 2.0905745711521195,
+                "forecast_error": 2.126469615732712,
+                "skill": -0.017169942213929534,
+                "observed_median": 1.0099143384962872,
+                "median_forecast": 1.5623241851725034,
+                "median_baseline": 1.336713986637783
+              },
+              "absolute": {
+                "baseline_error": 1.7173768507321192,
+                "forecast_error": 1.5622551819536807,
+                "skill": 0.09032476984437632,
+                "observed_median": 1.7891027378929225,
+                "median_forecast": 2.854326032852117,
+                "median_baseline": 3.1993624407392285
+              }
+            },
+            "B": {
+              "n": 107,
+              "up": 79,
+              "non_up": 28,
+              "observed_up_rate": 0.7383177570093458,
+              "mean_probability": 0.5206766917293234,
+              "baseline_probability": 0.6076523994811931,
+              "probability_difference": -0.08697570775186991,
+              "classification": {
+                "indicator": {
+                  "tp": 79,
+                  "tn": 0,
+                  "fp": 28,
+                  "fn": 0,
+                  "accuracy": 0.7383177570093458,
+                  "balanced_accuracy": 0.5
+                },
+                "baseline": {
+                  "tp": 79,
+                  "tn": 0,
+                  "fp": 28,
+                  "fn": 0,
+                  "accuracy": 0.7383177570093458,
+                  "balanced_accuracy": 0.5
+                },
+                "always_up": {
+                  "tp": 79,
+                  "tn": 0,
+                  "fp": 28,
+                  "fn": 0,
+                  "accuracy": 0.7383177570093458,
+                  "balanced_accuracy": 0.5
+                }
+              },
+              "direction": {
+                "baseline_error": 0.2102780823519943,
+                "forecast_error": 0.24057227999025743,
+                "skill": -0.14406730981858717
+              },
+              "signed": {
+                "baseline_error": 3.896788394539073,
+                "forecast_error": 4.2972676575365885,
+                "skill": -0.10277162176902999,
+                "observed_median": 3.2037892143079727,
+                "median_forecast": 0.30293032840760237,
+                "median_baseline": 1.336713986637783
+              },
+              "absolute": {
+                "baseline_error": 2.3042379424783794,
+                "forecast_error": 2.1631671358008058,
+                "skill": 0.06122232607880829,
+                "observed_median": 3.9977985428194085,
+                "median_forecast": 4.19926957706917,
+                "median_baseline": 3.1993624407392285
+              }
+            }
+          },
+          "supported": true,
+          "training_end": "2012-12-31",
+          "training_A": 1010,
+          "training_B": 532
+        },
+        "2017": {
+          "n": 987,
+          "up": 720,
+          "non_up": 267,
+          "observed_up_rate": 0.729483282674772,
+          "mean_probability": 0.6448198501919001,
+          "baseline_probability": 0.6325490196078433,
+          "probability_difference": 0.012270830584056952,
+          "classification": {
+            "indicator": {
+              "tp": 720,
+              "tn": 0,
+              "fp": 267,
+              "fn": 0,
+              "accuracy": 0.729483282674772,
+              "balanced_accuracy": 0.5
+            },
+            "baseline": {
+              "tp": 720,
+              "tn": 0,
+              "fp": 267,
+              "fn": 0,
+              "accuracy": 0.729483282674772,
+              "balanced_accuracy": 0.5
+            },
+            "always_up": {
+              "tp": 720,
+              "tn": 0,
+              "fp": 267,
+              "fn": 0,
+              "accuracy": 0.729483282674772,
+              "balanced_accuracy": 0.5
+            }
+          },
+          "direction": {
+            "baseline_error": 0.2067336743291392,
+            "forecast_error": 0.2061215436846032,
+            "skill": 0.00296096243885946
+          },
+          "signed": {
+            "baseline_error": 3.1013936353084017,
+            "forecast_error": 3.1038265640683473,
+            "skill": -0.000784463065973684,
+            "observed_median": 1.8068543528927616,
+            "median_forecast": 1.2934877784891885,
+            "median_baseline": 1.2713803766909781
+          },
+          "absolute": {
+            "baseline_error": 2.1424381183475227,
+            "forecast_error": 2.031241862412388,
+            "skill": 0.05190173521599839,
+            "observed_median": 2.6955950032911957,
+            "median_forecast": 2.3927075514346807,
+            "median_baseline": 2.685866537666004
+          },
+          "by_state": {
+            "A": {
+              "n": 860,
+              "up": 625,
+              "non_up": 235,
+              "observed_up_rate": 0.7267441860465116,
+              "mean_probability": 0.6577708006279435,
+              "baseline_probability": 0.6325490196078432,
+              "probability_difference": 0.02522178102010031,
+              "classification": {
+                "indicator": {
+                  "tp": 625,
+                  "tn": 0,
+                  "fp": 235,
+                  "fn": 0,
+                  "accuracy": 0.7267441860465116,
+                  "balanced_accuracy": 0.5
+                },
+                "baseline": {
+                  "tp": 625,
+                  "tn": 0,
+                  "fp": 235,
+                  "fn": 0,
+                  "accuracy": 0.7267441860465116,
+                  "balanced_accuracy": 0.5
+                },
+                "always_up": {
+                  "tp": 625,
+                  "tn": 0,
+                  "fp": 235,
+                  "fn": 0,
+                  "accuracy": 0.7267441860465116,
+                  "balanced_accuracy": 0.5
+                }
+              },
+              "direction": {
+                "baseline_error": 0.20745980347451334,
+                "forecast_error": 0.20334440199020326,
+                "skill": 0.019837102973134124
+              },
+              "signed": {
+                "baseline_error": 2.653898378610872,
+                "forecast_error": 2.650217360300464,
+                "skill": 0.001387023082750627,
+                "observed_median": 1.6471155111167368,
+                "median_forecast": 1.2934877784891885,
+                "median_baseline": 1.2713803766909781
+              },
+              "absolute": {
+                "baseline_error": 1.8006586231293022,
+                "forecast_error": 1.7896332815582185,
+                "skill": 0.006122949363896124,
+                "observed_median": 2.4350134615636785,
+                "median_forecast": 2.3927075514346807,
+                "median_baseline": 2.685866537666004
+              }
+            },
+            "B": {
+              "n": 127,
+              "up": 95,
+              "non_up": 32,
+              "observed_up_rate": 0.7480314960629921,
+              "mean_probability": 0.5571205007824728,
+              "baseline_probability": 0.6325490196078428,
+              "probability_difference": -0.07542851882537051,
+              "classification": {
+                "indicator": {
+                  "tp": 95,
+                  "tn": 0,
+                  "fp": 32,
+                  "fn": 0,
+                  "accuracy": 0.7480314960629921,
+                  "balanced_accuracy": 0.5
+                },
+                "baseline": {
+                  "tp": 95,
+                  "tn": 0,
+                  "fp": 32,
+                  "fn": 0,
+                  "accuracy": 0.7480314960629921,
+                  "balanced_accuracy": 0.5
+                },
+                "always_up": {
+                  "tp": 95,
+                  "tn": 0,
+                  "fp": 32,
+                  "fn": 0,
+                  "accuracy": 0.7480314960629921,
+                  "balanced_accuracy": 0.5
+                }
+              },
+              "direction": {
+                "baseline_error": 0.201816579328968,
+                "forecast_error": 0.22492738507975255,
+                "skill": -0.11451391073829043
+              },
+              "signed": {
+                "baseline_error": 6.131676475937348,
+                "forecast_error": 6.175510936039841,
+                "skill": -0.007148854032745122,
+                "observed_median": 5.040430306692811,
+                "median_forecast": 1.1701626233634022,
+                "median_baseline": 1.2713803766909781
+              },
+              "absolute": {
+                "baseline_error": 4.456850448171692,
+                "forecast_error": 3.6673314650469213,
+                "skill": 0.17714729096388027,
+                "observed_median": 5.681544995598187,
+                "median_forecast": 4.175168798901241,
+                "median_baseline": 2.685866537666004
+              }
+            }
+          },
+          "supported": true,
+          "training_end": "2016-12-30",
+          "training_A": 1911,
+          "training_B": 639
+        },
+        "2021": {
+          "n": 733,
+          "up": 451,
+          "non_up": 282,
+          "observed_up_rate": 0.6152796725784447,
+          "mean_probability": 0.6534017707824569,
+          "baseline_probability": 0.6612313747540064,
+          "probability_difference": -0.007829603971549252,
+          "classification": {
+            "indicator": {
+              "tp": 451,
+              "tn": 0,
+              "fp": 282,
+              "fn": 0,
+              "accuracy": 0.6152796725784447,
+              "balanced_accuracy": 0.5
+            },
+            "baseline": {
+              "tp": 451,
+              "tn": 0,
+              "fp": 282,
+              "fn": 0,
+              "accuracy": 0.6152796725784447,
+              "balanced_accuracy": 0.5
+            },
+            "always_up": {
+              "tp": 451,
+              "tn": 0,
+              "fp": 282,
+              "fn": 0,
+              "accuracy": 0.6152796725784447,
+              "balanced_accuracy": 0.5
+            }
+          },
+          "direction": {
+            "baseline_error": 0.23882215602303808,
+            "forecast_error": 0.23684048604232283,
+            "skill": 0.008297680641171645
+          },
+          "signed": {
+            "baseline_error": 3.531286516282681,
+            "forecast_error": 3.5321167262320907,
+            "skill": -0.00023510127133019587,
+            "observed_median": 1.3882950692782448,
+            "median_forecast": 1.4183629276476317,
+            "median_baseline": 1.4520598559172315
+          },
+          "absolute": {
+            "baseline_error": 2.112256064366206,
+            "forecast_error": 1.9047123443160157,
+            "skill": 0.09825689392089165,
+            "observed_median": 3.2570711710879663,
+            "median_forecast": 2.397596271783442,
+            "median_baseline": 2.6780805780350914
+          },
+          "by_state": {
+            "A": {
+              "n": 513,
+              "up": 328,
+              "non_up": 185,
+              "observed_up_rate": 0.6393762183235867,
+              "mean_probability": 0.6811178788964529,
+              "baseline_probability": 0.6612313747540063,
+              "probability_difference": 0.019886504142446748,
+              "classification": {
+                "indicator": {
+                  "tp": 328,
+                  "tn": 0,
+                  "fp": 185,
+                  "fn": 0,
+                  "accuracy": 0.6393762183235867,
+                  "balanced_accuracy": 0.5
+                },
+                "baseline": {
+                  "tp": 328,
+                  "tn": 0,
+                  "fp": 185,
+                  "fn": 0,
+                  "accuracy": 0.6393762183235867,
+                  "balanced_accuracy": 0.5
+                },
+                "always_up": {
+                  "tp": 328,
+                  "tn": 0,
+                  "fp": 185,
+                  "fn": 0,
+                  "accuracy": 0.6393762183235867,
+                  "balanced_accuracy": 0.5
+                }
+              },
+              "direction": {
+                "baseline_error": 0.23105191762841396,
+                "forecast_error": 0.23231663599319627,
+                "skill": -0.005473741043847458
+              },
+              "signed": {
+                "baseline_error": 2.795430433938456,
+                "forecast_error": 2.7952333758784,
+                "skill": 7.049292218597181e-05,
+                "observed_median": 1.3882950692782448,
+                "median_forecast": 1.4183629276476317,
+                "median_baseline": 1.4520598559172315
+              },
+              "absolute": {
+                "baseline_error": 1.6478332298671055,
+                "forecast_error": 1.6675639087565262,
+                "skill": -0.011973711011406207,
+                "observed_median": 2.6636777213765783,
+                "median_forecast": 2.397596271783442,
+                "median_baseline": 2.6780805780350914
+              }
+            },
+            "B": {
+              "n": 220,
+              "up": 123,
+              "non_up": 97,
+              "observed_up_rate": 0.5590909090909091,
+              "mean_probability": 0.5887728459530025,
+              "baseline_probability": 0.6612313747540063,
+              "probability_difference": -0.07245852880100358,
+              "classification": {
+                "indicator": {
+                  "tp": 123,
+                  "tn": 0,
+                  "fp": 97,
+                  "fn": 0,
+                  "accuracy": 0.5590909090909091,
+                  "balanced_accuracy": 0.5
+                },
+                "baseline": {
+                  "tp": 123,
+                  "tn": 0,
+                  "fp": 97,
+                  "fn": 0,
+                  "accuracy": 0.5590909090909091,
+                  "balanced_accuracy": 0.5
+                },
+                "always_up": {
+                  "tp": 123,
+                  "tn": 0,
+                  "fp": 97,
+                  "fn": 0,
+                  "accuracy": 0.5590909090909091,
+                  "balanced_accuracy": 0.5
+                }
+              },
+              "direction": {
+                "baseline_error": 0.2569409391886842,
+                "forecast_error": 0.2473892818386953,
+                "skill": 0.037174524932263364
+              },
+              "signed": {
+                "baseline_error": 5.247169108294443,
+                "forecast_error": 5.250394720465925,
+                "skill": -0.0006147337935771269,
+                "observed_median": 1.4197896705994917,
+                "median_forecast": 1.7705904511217008,
+                "median_baseline": 1.4520598559172315
+              },
+              "absolute": {
+                "baseline_error": 3.195205673902746,
+                "forecast_error": 2.45769937814337,
+                "skill": 0.23081653296470206,
+                "observed_median": 5.2011480760763895,
+                "median_forecast": 4.476845185226042,
+                "median_baseline": 2.6780805780350914
+              }
+            }
+          },
+          "supported": true,
+          "training_end": "2020-12-31",
+          "training_A": 2791,
+          "training_B": 766
+        },
+        "2024": {
+          "n": 720,
+          "up": 499,
+          "non_up": 221,
+          "observed_up_rate": 0.6930555555555555,
+          "mean_probability": 0.6692328580878387,
+          "baseline_probability": 0.6547563805104407,
+          "probability_difference": 0.014476477577397846,
+          "classification": {
+            "indicator": {
+              "tp": 499,
+              "tn": 0,
+              "fp": 221,
+              "fn": 0,
+              "accuracy": 0.6930555555555555,
+              "balanced_accuracy": 0.5
+            },
+            "baseline": {
+              "tp": 499,
+              "tn": 0,
+              "fp": 221,
+              "fn": 0,
+              "accuracy": 0.6930555555555555,
+              "balanced_accuracy": 0.5
+            },
+            "always_up": {
+              "tp": 499,
+              "tn": 0,
+              "fp": 221,
+              "fn": 0,
+              "accuracy": 0.6930555555555555,
+              "balanced_accuracy": 0.5
+            }
+          },
+          "direction": {
+            "baseline_error": 0.21419637927827215,
+            "forecast_error": 0.2145853318647353,
+            "skill": -0.0018158690999994231
+          },
+          "signed": {
+            "baseline_error": 2.7137023084715923,
+            "forecast_error": 2.705722118665727,
+            "skill": 0.002940701999977202,
+            "observed_median": 1.5824129172706702,
+            "median_forecast": 1.422548402735302,
+            "median_baseline": 1.4555803398424771
+          },
+          "absolute": {
+            "baseline_error": 1.7507868799858777,
+            "forecast_error": 1.6252243374216069,
+            "skill": 0.07171777673207358,
+            "observed_median": 2.599952907286751,
+            "median_forecast": 2.437711881246357,
+            "median_baseline": 2.781618359343574
+          },
+          "by_state": {
+            "A": {
+              "n": 666,
+              "up": 459,
+              "non_up": 207,
+              "observed_up_rate": 0.6891891891891891,
+              "mean_probability": 0.6762936221419976,
+              "baseline_probability": 0.6547563805104408,
+              "probability_difference": 0.02153724163155679,
+              "classification": {
+                "indicator": {
+                  "tp": 459,
+                  "tn": 0,
+                  "fp": 207,
+                  "fn": 0,
+                  "accuracy": 0.6891891891891891,
+                  "balanced_accuracy": 0.5
+                },
+                "baseline": {
+                  "tp": 459,
+                  "tn": 0,
+                  "fp": 207,
+                  "fn": 0,
+                  "accuracy": 0.6891891891891891,
+                  "balanced_accuracy": 0.5
+                },
+                "always_up": {
+                  "tp": 459,
+                  "tn": 0,
+                  "fp": 207,
+                  "fn": 0,
+                  "accuracy": 0.6891891891891891,
+                  "balanced_accuracy": 0.5
+                }
+              },
+              "direction": {
+                "baseline_error": 0.21539306900744448,
+                "forecast_error": 0.21437374634340578,
+                "skill": 0.004732383770452153
+              },
+              "signed": {
+                "baseline_error": 2.3893084156813535,
+                "forecast_error": 2.389795924018571,
+                "skill": -0.00020403742523056323,
+                "observed_median": 1.4652084108586538,
+                "median_forecast": 1.422548402735302,
+                "median_baseline": 1.4555803398424771
+              },
+              "absolute": {
+                "baseline_error": 1.4929318036401034,
+                "forecast_error": 1.4673915358493956,
+                "skill": 0.01710745777431688,
+                "observed_median": 2.425476753387623,
+                "median_forecast": 2.437711881246357,
+                "median_baseline": 2.781618359343574
+              }
+            },
+            "B": {
+              "n": 54,
+              "up": 40,
+              "non_up": 14,
+              "observed_up_rate": 0.7407407407407407,
+              "mean_probability": 0.5821501014198782,
+              "baseline_probability": 0.6547563805104409,
+              "probability_difference": -0.07260627909056251,
+              "classification": {
+                "indicator": {
+                  "tp": 40,
+                  "tn": 0,
+                  "fp": 14,
+                  "fn": 0,
+                  "accuracy": 0.7407407407407407,
+                  "balanced_accuracy": 0.5
+                },
+                "baseline": {
+                  "tp": 40,
+                  "tn": 0,
+                  "fp": 14,
+                  "fn": 0,
+                  "accuracy": 0.7407407407407407,
+                  "balanced_accuracy": 0.5
+                },
+                "always_up": {
+                  "tp": 40,
+                  "tn": 0,
+                  "fp": 14,
+                  "fn": 0,
+                  "accuracy": 0.7407407407407407,
+                  "balanced_accuracy": 0.5
+                }
+              },
+              "direction": {
+                "baseline_error": 0.19943720595181347,
+                "forecast_error": 0.21719488662779926,
+                "skill": -0.0890389563533911
+              },
+              "signed": {
+                "baseline_error": 6.71456031955121,
+                "forecast_error": 6.602145185980658,
+                "skill": 0.01674199474286142,
+                "observed_median": 6.922201088342527,
+                "median_forecast": 1.7085143903762257,
+                "median_baseline": 1.4555803398424771
+              },
+              "absolute": {
+                "baseline_error": 4.930999488250426,
+                "forecast_error": 3.5718288901455453,
+                "skill": 0.27563795156408133,
+                "observed_median": 7.245826245924725,
+                "median_forecast": 4.721689908660521,
+                "median_baseline": 2.781618359343574
+              }
+            }
+          },
+          "supported": true,
+          "training_end": "2023-12-29",
+          "training_A": 3324,
+          "training_B": 986
+        }
+      },
+      "pooled": {
+        "n": 3428,
+        "up": 2326,
+        "non_up": 1102,
+        "observed_up_rate": 0.6785297549591599,
+        "mean_probability": 0.6501294411488499,
+        "baseline_probability": 0.6361708415118331,
+        "probability_difference": 0.013958599637016771,
+        "classification": {
+          "indicator": {
+            "tp": 2326,
+            "tn": 0,
+            "fp": 1102,
+            "fn": 0,
+            "accuracy": 0.6785297549591599,
+            "balanced_accuracy": 0.5
+          },
+          "baseline": {
+            "tp": 2326,
+            "tn": 0,
+            "fp": 1102,
+            "fn": 0,
+            "accuracy": 0.6785297549591599,
+            "balanced_accuracy": 0.5
+          },
+          "always_up": {
+            "tp": 2326,
+            "tn": 0,
+            "fp": 1102,
+            "fn": 0,
+            "accuracy": 0.6785297549591599,
+            "balanced_accuracy": 0.5
+          }
+        },
+        "direction": {
+          "baseline_error": 0.22079777223479763,
+          "forecast_error": 0.22065100463024526,
+          "skill": 0.0006647150606043928
+        },
+        "signed": {
+          "baseline_error": 2.8769331248497214,
+          "forecast_error": 2.8978604653791837,
+          "skill": -0.007274183869169892,
+          "observed_median": 1.4958728197165816,
+          "median_forecast": 1.422548402735302,
+          "median_baseline": 1.336713986637783
+        },
+        "absolute": {
+          "baseline_error": 1.949533003768801,
+          "forecast_error": 1.8024962334772763,
+          "skill": 0.07542153428912257,
+          "observed_median": 2.5757622739426944,
+          "median_forecast": 2.437711881246357,
+          "median_baseline": 2.685866537666004
+        },
+        "by_state": {
+          "A": {
+            "n": 2920,
+            "up": 1989,
+            "non_up": 931,
+            "observed_up_rate": 0.6811643835616439,
+            "mean_probability": 0.6647982476224356,
+            "baseline_probability": 0.6351415635186423,
+            "probability_difference": 0.029656684103793417,
+            "classification": {
+              "indicator": {
+                "tp": 1989,
+                "tn": 0,
+                "fp": 931,
+                "fn": 0,
+                "accuracy": 0.6811643835616439,
+                "balanced_accuracy": 0.5
+              },
+              "baseline": {
+                "tp": 1989,
+                "tn": 0,
+                "fp": 931,
+                "fn": 0,
+                "accuracy": 0.6811643835616439,
+                "balanced_accuracy": 0.5
+              },
+              "always_up": {
+                "tp": 1989,
+                "tn": 0,
+                "fp": 931,
+                "fn": 0,
+                "accuracy": 0.6811643835616439,
+                "balanced_accuracy": 0.5
+              }
+            },
+            "direction": {
+              "baseline_error": 0.21968071475737522,
+              "forecast_error": 0.21778440620752756,
+              "skill": 0.008632112072022413
+            },
+            "signed": {
+              "baseline_error": 2.448453431590608,
+              "forecast_error": 2.4582758453907214,
+              "skill": -0.0040116808730694675,
+              "observed_median": 1.382761991815784,
+              "median_forecast": 1.422548402735302,
+              "median_baseline": 1.336713986637783
+            },
+            "absolute": {
+              "baseline_error": 1.6784953594288807,
+              "forecast_error": 1.6260871525715948,
+              "skill": 0.03122332544018369,
+              "observed_median": 2.2979974867645137,
+              "median_forecast": 2.437711881246357,
+              "median_baseline": 2.781618359343574
+            }
+          },
+          "B": {
+            "n": 508,
+            "up": 337,
+            "non_up": 171,
+            "observed_up_rate": 0.6633858267716536,
+            "mean_probability": 0.5658126795290268,
+            "baseline_probability": 0.6420871638348995,
+            "probability_difference": -0.07627448430587264,
+            "classification": {
+              "indicator": {
+                "tp": 337,
+                "tn": 0,
+                "fp": 171,
+                "fn": 0,
+                "accuracy": 0.6633858267716536,
+                "balanced_accuracy": 0.5
+              },
+              "baseline": {
+                "tp": 337,
+                "tn": 0,
+                "fp": 171,
+                "fn": 0,
+                "accuracy": 0.6633858267716536,
+                "balanced_accuracy": 0.5
+              },
+              "always_up": {
+                "tp": 337,
+                "tn": 0,
+                "fp": 171,
+                "fn": 0,
+                "accuracy": 0.6633858267716536,
+                "balanced_accuracy": 0.5
+              }
+            },
+            "direction": {
+              "baseline_error": 0.2272186537979346,
+              "forecast_error": 0.23712830265059096,
+              "skill": -0.04361283145999528
+            },
+            "signed": {
+              "baseline_error": 5.33984789712651,
+              "forecast_error": 5.424606706257743,
+              "skill": -0.015872888285234366,
+              "observed_median": 3.4795545131955152,
+              "median_forecast": 1.7085143903762257,
+              "median_baseline": 1.4520598559172315
+            },
+            "absolute": {
+              "baseline_error": 3.5074659200533826,
+              "forecast_error": 2.816501186714658,
+              "skill": 0.19699827427780348,
+              "observed_median": 5.327472260999844,
+              "median_forecast": 4.476845185226042,
+              "median_baseline": 2.685866537666004
+            }
+          }
+        }
+      },
+      "disjoint": {
+        "n": 173,
+        "up": 117,
+        "non_up": 56,
+        "observed_up_rate": 0.6763005780346821,
+        "mean_probability": 0.6500076488082271,
+        "baseline_probability": 0.6361090261198031,
+        "probability_difference": 0.013898622688424084,
+        "classification": {
+          "indicator": {
+            "tp": 117,
+            "tn": 0,
+            "fp": 56,
+            "fn": 0,
+            "accuracy": 0.6763005780346821,
+            "balanced_accuracy": 0.5
+          },
+          "baseline": {
+            "tp": 117,
+            "tn": 0,
+            "fp": 56,
+            "fn": 0,
+            "accuracy": 0.6763005780346821,
+            "balanced_accuracy": 0.5
+          },
+          "always_up": {
+            "tp": 117,
+            "tn": 0,
+            "fp": 56,
+            "fn": 0,
+            "accuracy": 0.6763005780346821,
+            "balanced_accuracy": 0.5
+          }
+        },
+        "direction": {
+          "baseline_error": 0.2214289550211996,
+          "forecast_error": 0.22130189774473755,
+          "skill": 0.0005738060609548068
+        },
+        "signed": {
+          "baseline_error": 2.7671813920106967,
+          "forecast_error": 2.796627972231293,
+          "skill": -0.0106413624728805,
+          "observed_median": 1.5888506514647238,
+          "median_forecast": 1.422548402735302,
+          "median_baseline": 1.336713986637783
+        },
+        "absolute": {
+          "baseline_error": 1.751731324895897,
+          "forecast_error": 1.5540768810315078,
+          "skill": 0.11283376683130075,
+          "observed_median": 2.646514890632101,
+          "median_forecast": 2.437711881246357,
+          "median_baseline": 2.685866537666004
+        },
+        "by_state": {
+          "A": {
+            "n": 147,
+            "up": 100,
+            "non_up": 47,
+            "observed_up_rate": 0.6802721088435374,
+            "mean_probability": 0.6645815804407222,
+            "baseline_probability": 0.6347908827557381,
+            "probability_difference": 0.029790697684984144,
+            "classification": {
+              "indicator": {
+                "tp": 100,
+                "tn": 0,
+                "fp": 47,
+                "fn": 0,
+                "accuracy": 0.6802721088435374,
+                "balanced_accuracy": 0.5
+              },
+              "baseline": {
+                "tp": 100,
+                "tn": 0,
+                "fp": 47,
+                "fn": 0,
+                "accuracy": 0.6802721088435374,
+                "balanced_accuracy": 0.5
+              },
+              "always_up": {
+                "tp": 100,
+                "tn": 0,
+                "fp": 47,
+                "fn": 0,
+                "accuracy": 0.6802721088435374,
+                "balanced_accuracy": 0.5
+              }
+            },
+            "direction": {
+              "baseline_error": 0.21950995196259696,
+              "forecast_error": 0.2178324014719871,
+              "skill": 0.007642252552156226
+            },
+            "signed": {
+              "baseline_error": 2.370136980776168,
+              "forecast_error": 2.379478924397696,
+              "skill": -0.003941520552313671,
+              "observed_median": 1.5544504332730247,
+              "median_forecast": 1.422548402735302,
+              "median_baseline": 1.336713986637783
+            },
+            "absolute": {
+              "baseline_error": 1.538332737992683,
+              "forecast_error": 1.4945099257913566,
+              "skill": 0.028487212889006908,
+              "observed_median": 2.399911523981446,
+              "median_forecast": 2.437711881246357,
+              "median_baseline": 2.781618359343574
+            }
+          },
+          "B": {
+            "n": 26,
+            "up": 17,
+            "non_up": 9,
+            "observed_up_rate": 0.6538461538461539,
+            "mean_probability": 0.5676088815014277,
+            "baseline_probability": 0.6435616059089393,
+            "probability_difference": -0.07595272440751165,
+            "classification": {
+              "indicator": {
+                "tp": 17,
+                "tn": 0,
+                "fp": 9,
+                "fn": 0,
+                "accuracy": 0.6538461538461539,
+                "balanced_accuracy": 0.5
+              },
+              "baseline": {
+                "tp": 17,
+                "tn": 0,
+                "fp": 9,
+                "fn": 0,
+                "accuracy": 0.6538461538461539,
+                "balanced_accuracy": 0.5
+              },
+              "always_up": {
+                "tp": 17,
+                "tn": 0,
+                "fp": 9,
+                "fn": 0,
+                "accuracy": 0.6538461538461539,
+                "balanced_accuracy": 0.5
+              }
+            },
+            "direction": {
+              "baseline_error": 0.23227870308329923,
+              "forecast_error": 0.24091789590221102,
+              "skill": -0.03719321962897992
+            },
+            "signed": {
+              "baseline_error": 5.012009409375149,
+              "forecast_error": 5.155124511905859,
+              "skill": -0.028554436123565008,
+              "observed_median": 3.5059085908515586,
+              "median_forecast": 1.7085143903762257,
+              "median_baseline": 1.4520598559172315
+            },
+            "absolute": {
+              "baseline_error": 2.958254104694838,
+              "forecast_error": 1.8908592818123608,
+              "skill": 0.36081918087715636,
+              "observed_median": 5.166168439257401,
+              "median_forecast": 4.476845185226042,
+              "median_baseline": 2.685866537666004
+            }
+          }
+        }
+      },
+      "bootstrap": {
+        "direction": {
+          "invalid": 0,
+          "length": 63,
+          "ci95": [
+            -0.016330284126948175,
+            0.0185284644480463
+          ]
+        },
+        "signed": {
+          "invalid": 0,
+          "length": 63,
+          "ci95": [
+            -0.01522306880620899,
+            0.00014368366591172927
+          ]
+        },
+        "absolute": {
+          "invalid": 0,
+          "length": 63,
+          "ci95": [
+            0.049271440769574376,
+            0.10189531937146705
+          ]
+        }
+      }
+    },
+    "63": {
+      "blocks": {
+        "2013": {
+          "n": 945,
+          "up": 759,
+          "non_up": 186,
+          "observed_up_rate": 0.8031746031746032,
+          "mean_probability": 0.6295749841954505,
+          "baseline_probability": 0.6070713809206137,
+          "probability_difference": 0.022503603274836952,
+          "classification": {
+            "indicator": {
+              "tp": 759,
+              "tn": 0,
+              "fp": 186,
+              "fn": 0,
+              "accuracy": 0.8031746031746032,
+              "balanced_accuracy": 0.5
+            },
+            "baseline": {
+              "tp": 759,
+              "tn": 0,
+              "fp": 186,
+              "fn": 0,
+              "accuracy": 0.8031746031746032,
+              "balanced_accuracy": 0.5
+            },
+            "always_up": {
+              "tp": 759,
+              "tn": 0,
+              "fp": 186,
+              "fn": 0,
+              "accuracy": 0.8031746031746032,
+              "balanced_accuracy": 0.5
+            }
+          },
+          "direction": {
+            "baseline_error": 0.19654163376831943,
+            "forecast_error": 0.19011271026738888,
+            "skill": 0.032710237407046705
+          },
+          "signed": {
+            "baseline_error": 3.3377246933302285,
+            "forecast_error": 3.350049866551714,
+            "skill": -0.0036926871908025127,
+            "observed_median": 3.496960434086005,
+            "median_forecast": 2.63388608082894,
+            "median_baseline": 2.567190979153544
+          },
+          "absolute": {
+            "baseline_error": 2.91703418039249,
+            "forecast_error": 2.4159269603849625,
+            "skill": 0.17178654380392044,
+            "observed_median": 4.181659889310363,
+            "median_forecast": 5.1327436739963535,
+            "median_baseline": 6.443070495297953
+          },
+          "by_state": {
+            "A": {
+              "n": 838,
+              "up": 668,
+              "non_up": 170,
+              "observed_up_rate": 0.7971360381861575,
+              "mean_probability": 0.64020618556701,
+              "baseline_probability": 0.6070713809206136,
+              "probability_difference": 0.03313480464639651,
+              "classification": {
+                "indicator": {
+                  "tp": 668,
+                  "tn": 0,
+                  "fp": 170,
+                  "fn": 0,
+                  "accuracy": 0.7971360381861575,
+                  "balanced_accuracy": 0.5
+                },
+                "baseline": {
+                  "tp": 668,
+                  "tn": 0,
+                  "fp": 170,
+                  "fn": 0,
+                  "accuracy": 0.7971360381861575,
+                  "balanced_accuracy": 0.5
+                },
+                "always_up": {
+                  "tp": 668,
+                  "tn": 0,
+                  "fp": 170,
+                  "fn": 0,
+                  "accuracy": 0.7971360381861575,
+                  "balanced_accuracy": 0.5
+                }
+              },
+              "direction": {
+                "baseline_error": 0.19783474875250295,
+                "forecast_error": 0.18633715345410162,
+                "skill": 0.058117167842870465
+              },
+              "signed": {
+                "baseline_error": 3.105626487430232,
+                "forecast_error": 3.0940353830486886,
+                "skill": 0.003732291834983248,
+                "observed_median": 3.2547051491911283,
+                "median_forecast": 2.63388608082894,
+                "median_baseline": 2.567190979153544
+              },
+              "absolute": {
+                "baseline_error": 2.9774452428016365,
+                "forecast_error": 2.352242370295539,
+                "skill": 0.20997963741486336,
+                "observed_median": 3.910838800068084,
+                "median_forecast": 5.1327436739963535,
+                "median_baseline": 6.443070495297953
+              }
+            },
+            "B": {
+              "n": 107,
+              "up": 91,
+              "non_up": 16,
+              "observed_up_rate": 0.8504672897196262,
+              "mean_probability": 0.5463137996219282,
+              "baseline_probability": 0.6070713809206136,
+              "probability_difference": -0.060757581298685574,
+              "classification": {
+                "indicator": {
+                  "tp": 91,
+                  "tn": 0,
+                  "fp": 16,
+                  "fn": 0,
+                  "accuracy": 0.8504672897196262,
+                  "balanced_accuracy": 0.5
+                },
+                "baseline": {
+                  "tp": 91,
+                  "tn": 0,
+                  "fp": 16,
+                  "fn": 0,
+                  "accuracy": 0.8504672897196262,
+                  "balanced_accuracy": 0.5
+                },
+                "always_up": {
+                  "tp": 91,
+                  "tn": 0,
+                  "fp": 16,
+                  "fn": 0,
+                  "accuracy": 0.8504672897196262,
+                  "balanced_accuracy": 0.5
+                }
+              },
+              "direction": {
+                "baseline_error": 0.18641424725667677,
+                "forecast_error": 0.2196820243751901,
+                "skill": -0.17846155864206237
+              },
+              "signed": {
+                "baseline_error": 5.155465782528326,
+                "forecast_error": 5.3550978775380305,
+                "skill": -0.03872241683501221,
+                "observed_median": 6.725062899036716,
+                "median_forecast": 2.217016648562753,
+                "median_baseline": 2.567190979153544
+              },
+              "absolute": {
+                "baseline_error": 2.44390828974889,
+                "forecast_error": 2.914690385571291,
+                "skill": -0.1926349273404091,
+                "observed_median": 6.8139700678029325,
+                "median_forecast": 8.672834715898947,
+                "median_baseline": 6.443070495297953
+              }
+            }
+          },
+          "supported": true,
+          "training_end": "2012-12-31",
+          "training_A": 970,
+          "training_B": 529
+        },
+        "2017": {
+          "n": 944,
+          "up": 748,
+          "non_up": 196,
+          "observed_up_rate": 0.7923728813559322,
+          "mean_probability": 0.7051801842481188,
+          "baseline_probability": 0.6904666932588751,
+          "probability_difference": 0.014713490989243773,
+          "classification": {
+            "indicator": {
+              "tp": 748,
+              "tn": 0,
+              "fp": 196,
+              "fn": 0,
+              "accuracy": 0.7923728813559322,
+              "balanced_accuracy": 0.5
+            },
+            "baseline": {
+              "tp": 748,
+              "tn": 0,
+              "fp": 196,
+              "fn": 0,
+              "accuracy": 0.7923728813559322,
+              "balanced_accuracy": 0.5
+            },
+            "always_up": {
+              "tp": 748,
+              "tn": 0,
+              "fp": 196,
+              "fn": 0,
+              "accuracy": 0.7923728813559322,
+              "balanced_accuracy": 0.5
+            }
+          },
+          "direction": {
+            "baseline_error": 0.17490296942010275,
+            "forecast_error": 0.17913659369530247,
+            "skill": -0.024205559741132143
+          },
+          "signed": {
+            "baseline_error": 5.400170706765324,
+            "forecast_error": 5.358256049149615,
+            "skill": 0.0077617282659598885,
+            "observed_median": 4.209792636715736,
+            "median_forecast": 3.1807967923158986,
+            "median_baseline": 3.2295247236917124
+          },
+          "absolute": {
+            "baseline_error": 3.7997752294864666,
+            "forecast_error": 3.5865829568203984,
+            "skill": 0.05610654835888296,
+            "observed_median": 5.242463568123812,
+            "median_forecast": 4.57606795112378,
+            "median_baseline": 5.372576908300686
+          },
+          "by_state": {
+            "A": {
+              "n": 817,
+              "up": 627,
+              "non_up": 190,
+              "observed_up_rate": 0.7674418604651163,
+              "mean_probability": 0.7216274089935758,
+              "baseline_probability": 0.690466693258875,
+              "probability_difference": 0.03116071573470092,
+              "classification": {
+                "indicator": {
+                  "tp": 627,
+                  "tn": 0,
+                  "fp": 190,
+                  "fn": 0,
+                  "accuracy": 0.7674418604651163,
+                  "balanced_accuracy": 0.5
+                },
+                "baseline": {
+                  "tp": 627,
+                  "tn": 0,
+                  "fp": 190,
+                  "fn": 0,
+                  "accuracy": 0.7674418604651163,
+                  "balanced_accuracy": 0.5
+                },
+                "always_up": {
+                  "tp": 627,
+                  "tn": 0,
+                  "fp": 190,
+                  "fn": 0,
+                  "accuracy": 0.7674418604651163,
+                  "balanced_accuracy": 0.5
+                }
+              },
+              "direction": {
+                "baseline_error": 0.18440002763738605,
+                "forecast_error": 0.1805738152345954,
+                "skill": 0.02074952185102008
+              },
+              "signed": {
+                "baseline_error": 4.688689730803916,
+                "forecast_error": 4.697375809845761,
+                "skill": -0.0018525599987515573,
+                "observed_median": 3.847043076409573,
+                "median_forecast": 3.1807967923158986,
+                "median_baseline": 3.2295247236917124
+              },
+              "absolute": {
+                "baseline_error": 3.0836712669570283,
+                "forecast_error": 3.05520254584127,
+                "skill": 0.009232086902651981,
+                "observed_median": 4.803989439766254,
+                "median_forecast": 4.57606795112378,
+                "median_baseline": 5.372576908300686
+              }
+            },
+            "B": {
+              "n": 127,
+              "up": 121,
+              "non_up": 6,
+              "observed_up_rate": 0.952755905511811,
+              "mean_probability": 0.5993740219092326,
+              "baseline_probability": 0.6904666932588748,
+              "probability_difference": -0.09109267134964194,
+              "classification": {
+                "indicator": {
+                  "tp": 121,
+                  "tn": 0,
+                  "fp": 6,
+                  "fn": 0,
+                  "accuracy": 0.952755905511811,
+                  "balanced_accuracy": 0.5
+                },
+                "baseline": {
+                  "tp": 121,
+                  "tn": 0,
+                  "fp": 6,
+                  "fn": 0,
+                  "accuracy": 0.952755905511811,
+                  "balanced_accuracy": 0.5
+                },
+                "always_up": {
+                  "tp": 121,
+                  "tn": 0,
+                  "fp": 6,
+                  "fn": 0,
+                  "accuracy": 0.952755905511811,
+                  "balanced_accuracy": 0.5
+                }
+              },
+              "direction": {
+                "baseline_error": 0.1138077208884457,
+                "forecast_error": 0.16989084568268592,
+                "skill": -0.4927884009663359
+              },
+              "signed": {
+                "baseline_error": 9.977178245036745,
+                "forecast_error": 9.609745462624012,
+                "skill": 0.036827324659205796,
+                "observed_median": 12.9343755043686,
+                "median_forecast": 3.7466352769043976,
+                "median_baseline": 3.2295247236917124
+              },
+              "absolute": {
+                "baseline_error": 8.406522767963251,
+                "forecast_error": 7.00499079752865,
+                "skill": 0.1667195830094882,
+                "observed_median": 12.9343755043686,
+                "median_forecast": 8.320865449515246,
+                "median_baseline": 5.372576908300686
+              }
+            }
+          },
+          "supported": true,
+          "training_end": "2016-12-30",
+          "training_A": 1868,
+          "training_B": 639
+        },
+        "2021": {
+          "n": 690,
+          "up": 440,
+          "non_up": 250,
+          "observed_up_rate": 0.6376811594202898,
+          "mean_probability": 0.7155601773339638,
+          "baseline_probability": 0.7233921457029027,
+          "probability_difference": -0.007831968368938978,
+          "classification": {
+            "indicator": {
+              "tp": 440,
+              "tn": 0,
+              "fp": 250,
+              "fn": 0,
+              "accuracy": 0.6376811594202898,
+              "balanced_accuracy": 0.5
+            },
+            "baseline": {
+              "tp": 440,
+              "tn": 0,
+              "fp": 250,
+              "fn": 0,
+              "accuracy": 0.6376811594202898,
+              "balanced_accuracy": 0.5
+            },
+            "always_up": {
+              "tp": 440,
+              "tn": 0,
+              "fp": 250,
+              "fn": 0,
+              "accuracy": 0.6376811594202898,
+              "balanced_accuracy": 0.5
+            }
+          },
+          "direction": {
+            "baseline_error": 0.23839027151022296,
+            "forecast_error": 0.2308255879066807,
+            "skill": 0.03173235029944521
+          },
+          "signed": {
+            "baseline_error": 5.374133607628652,
+            "forecast_error": 5.620235319617763,
+            "skill": -0.04579374648218004,
+            "observed_median": 3.741724868677865,
+            "median_forecast": 3.6007385150075066,
+            "median_baseline": 3.766994289666592
+          },
+          "absolute": {
+            "baseline_error": 2.772633774517958,
+            "forecast_error": 3.2994192902562354,
+            "skill": -0.18999462553609803,
+            "observed_median": 5.66626187484961,
+            "median_forecast": 4.727612448393814,
+            "median_baseline": 5.403850733645932
+          },
+          "by_state": {
+            "A": {
+              "n": 475,
+              "up": 335,
+              "non_up": 140,
+              "observed_up_rate": 0.7052631578947368,
+              "mean_probability": 0.7416302765647742,
+              "baseline_probability": 0.7233921457029027,
+              "probability_difference": 0.018238130861871763,
+              "classification": {
+                "indicator": {
+                  "tp": 335,
+                  "tn": 0,
+                  "fp": 140,
+                  "fn": 0,
+                  "accuracy": 0.7052631578947368,
+                  "balanced_accuracy": 0.5
+                },
+                "baseline": {
+                  "tp": 335,
+                  "tn": 0,
+                  "fp": 140,
+                  "fn": 0,
+                  "accuracy": 0.7052631578947368,
+                  "balanced_accuracy": 0.5
+                },
+                "always_up": {
+                  "tp": 335,
+                  "tn": 0,
+                  "fp": 140,
+                  "fn": 0,
+                  "accuracy": 0.7052631578947368,
+                  "balanced_accuracy": 0.5
+                }
+              },
+              "direction": {
+                "baseline_error": 0.2081956962100289,
+                "forecast_error": 0.20918960333144096,
+                "skill": -0.004773908104274138
+              },
+              "signed": {
+                "baseline_error": 5.121655291701886,
+                "forecast_error": 5.145885703054691,
+                "skill": -0.004730972697842839,
+                "observed_median": 4.538224536651958,
+                "median_forecast": 3.6007385150075066,
+                "median_baseline": 3.766994289666592
+              },
+              "absolute": {
+                "baseline_error": 2.827862045454644,
+                "forecast_error": 2.9512218946283486,
+                "skill": -0.04362300819164311,
+                "observed_median": 5.864796233076164,
+                "median_forecast": 4.727612448393814,
+                "median_baseline": 5.403850733645932
+              }
+            },
+            "B": {
+              "n": 215,
+              "up": 105,
+              "non_up": 110,
+              "observed_up_rate": 0.4883720930232558,
+              "mean_probability": 0.6579634464751959,
+              "baseline_probability": 0.7233921457029026,
+              "probability_difference": -0.06542869922770689,
+              "classification": {
+                "indicator": {
+                  "tp": 105,
+                  "tn": 0,
+                  "fp": 110,
+                  "fn": 0,
+                  "accuracy": 0.4883720930232558,
+                  "balanced_accuracy": 0.5
+                },
+                "baseline": {
+                  "tp": 105,
+                  "tn": 0,
+                  "fp": 110,
+                  "fn": 0,
+                  "accuracy": 0.4883720930232558,
+                  "balanced_accuracy": 0.5
+                },
+                "always_up": {
+                  "tp": 105,
+                  "tn": 0,
+                  "fp": 110,
+                  "fn": 0,
+                  "accuracy": 0.4883720930232558,
+                  "balanced_accuracy": 0.5
+                }
+              },
+              "direction": {
+                "baseline_error": 0.30509921694088415,
+                "forecast_error": 0.278626018945001,
+                "skill": 0.08676914435022165
+              },
+              "signed": {
+                "baseline_error": 5.931934538164526,
+                "forecast_error": 6.668217030629201,
+                "skill": -0.12412181687569612,
+                "observed_median": -0.20228833497711873,
+                "median_forecast": 5.546781724899052,
+                "median_baseline": 3.766994289666592
+              },
+              "absolute": {
+                "baseline_error": 2.6506178270996994,
+                "forecast_error": 4.0686926061783115,
+                "skill": -0.5349978275179212,
+                "observed_median": 5.019276428658959,
+                "median_forecast": 8.604167899536552,
+                "median_baseline": 5.403850733645932
+              }
+            }
+          },
+          "supported": true,
+          "training_end": "2020-12-31",
+          "training_A": 2748,
+          "training_B": 766
+        },
+        "2024": {
+          "n": 677,
+          "up": 556,
+          "non_up": 121,
+          "observed_up_rate": 0.8212703101920237,
+          "mean_probability": 0.7317127884973164,
+          "baseline_probability": 0.7136161237403328,
+          "probability_difference": 0.018096664756983617,
+          "classification": {
+            "indicator": {
+              "tp": 556,
+              "tn": 0,
+              "fp": 121,
+              "fn": 0,
+              "accuracy": 0.8212703101920237,
+              "balanced_accuracy": 0.5
+            },
+            "baseline": {
+              "tp": 556,
+              "tn": 0,
+              "fp": 121,
+              "fn": 0,
+              "accuracy": 0.8212703101920237,
+              "balanced_accuracy": 0.5
+            },
+            "always_up": {
+              "tp": 556,
+              "tn": 0,
+              "fp": 121,
+              "fn": 0,
+              "accuracy": 0.8212703101920237,
+              "balanced_accuracy": 0.5
+            }
+          },
+          "direction": {
+            "baseline_error": 0.15837481164969633,
+            "forecast_error": 0.15930893920505368,
+            "skill": -0.0058982078376421665
+          },
+          "signed": {
+            "baseline_error": 4.235053928087784,
+            "forecast_error": 4.226697261334345,
+            "skill": 0.0019732137761023782,
+            "observed_median": 4.589858014457349,
+            "median_forecast": 3.803355795365393,
+            "median_baseline": 3.838224078069663
+          },
+          "absolute": {
+            "baseline_error": 2.893899813337479,
+            "forecast_error": 2.678514545655209,
+            "skill": 0.07442734081172986,
+            "observed_median": 5.095051407991525,
+            "median_forecast": 4.98654255518457,
+            "median_baseline": 5.5244501774905475
+          },
+          "by_state": {
+            "A": {
+              "n": 623,
+              "up": 502,
+              "non_up": 121,
+              "observed_up_rate": 0.8057784911717496,
+              "mean_probability": 0.7413268411442483,
+              "baseline_probability": 0.7136161237403328,
+              "probability_difference": 0.02771071740391551,
+              "classification": {
+                "indicator": {
+                  "tp": 502,
+                  "tn": 0,
+                  "fp": 121,
+                  "fn": 0,
+                  "accuracy": 0.8057784911717496,
+                  "balanced_accuracy": 0.5
+                },
+                "baseline": {
+                  "tp": 502,
+                  "tn": 0,
+                  "fp": 121,
+                  "fn": 0,
+                  "accuracy": 0.8057784911717496,
+                  "balanced_accuracy": 0.5
+                },
+                "always_up": {
+                  "tp": 502,
+                  "tn": 0,
+                  "fp": 121,
+                  "fn": 0,
+                  "accuracy": 0.8057784911717496,
+                  "balanced_accuracy": 0.5
+                }
+              },
+              "direction": {
+                "baseline_error": 0.16499341630729172,
+                "forecast_error": 0.16065352952799575,
+                "skill": 0.02630339365307255
+              },
+              "signed": {
+                "baseline_error": 3.7385946616433783,
+                "forecast_error": 3.742754762239249,
+                "skill": -0.001112744486197359,
+                "observed_median": 4.220596807752819,
+                "median_forecast": 3.803355795365393,
+                "median_baseline": 3.838224078069663
+              },
+              "absolute": {
+                "baseline_error": 2.4271226718414836,
+                "forecast_error": 2.3639574539414037,
+                "skill": 0.026024732343732704,
+                "observed_median": 4.848489790966537,
+                "median_forecast": 4.98654255518457,
+                "median_baseline": 5.5244501774905475
+              }
+            },
+            "B": {
+              "n": 54,
+              "up": 54,
+              "non_up": 0,
+              "observed_up_rate": 1.0,
+              "mean_probability": 0.620795107033639,
+              "baseline_probability": 0.7136161237403326,
+              "probability_difference": -0.09282101670669363,
+              "classification": {
+                "indicator": {
+                  "tp": 54,
+                  "tn": 0,
+                  "fp": 0,
+                  "fn": 0,
+                  "accuracy": 1.0,
+                  "balanced_accuracy": null
+                },
+                "baseline": {
+                  "tp": 54,
+                  "tn": 0,
+                  "fp": 0,
+                  "fn": 0,
+                  "accuracy": 1.0,
+                  "balanced_accuracy": null
+                },
+                "always_up": {
+                  "tp": 54,
+                  "tn": 0,
+                  "fp": 0,
+                  "fn": 0,
+                  "accuracy": 1.0,
+                  "balanced_accuracy": null
+                }
+              },
+              "direction": {
+                "baseline_error": 0.08201572458151238,
+                "forecast_error": 0.1437963508496292,
+                "skill": -0.7532778206051858
+              },
+              "signed": {
+                "baseline_error": 9.962722872437142,
+                "forecast_error": 9.809959797190732,
+                "skill": 0.015333466282500319,
+                "observed_median": 13.35321582438992,
+                "median_forecast": 3.9909871533160723,
+                "median_baseline": 3.838224078069663
+              },
+              "absolute": {
+                "baseline_error": 8.27912498281906,
+                "forecast_error": 6.307571363020032,
+                "skill": 0.23813550633556313,
+                "observed_median": 13.35321582438992,
+                "median_forecast": 7.836246687772586,
+                "median_baseline": 5.5244501774905475
+              }
+            }
+          },
+          "supported": true,
+          "training_end": "2023-12-29",
+          "training_A": 3286,
+          "training_B": 981
+        }
+      },
+      "pooled": {
+        "n": 3256,
+        "up": 2503,
+        "non_up": 753,
+        "observed_up_rate": 0.7687346437346437,
+        "mean_probability": 0.6909534810098412,
+        "baseline_probability": 0.6780533506491296,
+        "probability_difference": 0.012900130360711625,
+        "classification": {
+          "indicator": {
+            "tp": 2503,
+            "tn": 0,
+            "fp": 753,
+            "fn": 0,
+            "accuracy": 0.7687346437346437,
+            "balanced_accuracy": 0.5
+          },
+          "baseline": {
+            "tp": 2503,
+            "tn": 0,
+            "fp": 753,
+            "fn": 0,
+            "accuracy": 0.7687346437346437,
+            "balanced_accuracy": 0.5
+          },
+          "always_up": {
+            "tp": 2503,
+            "tn": 0,
+            "fp": 753,
+            "fn": 0,
+            "accuracy": 0.7687346437346437,
+            "balanced_accuracy": 0.5
+          }
+        },
+        "direction": {
+          "baseline_error": 0.1912006393957424,
+          "forecast_error": 0.18915333634781298,
+          "skill": 0.010707616116763852
+        },
+        "signed": {
+          "baseline_error": 4.553806720197399,
+          "forecast_error": 4.595647190033236,
+          "skill": -0.009188020574141254,
+          "observed_median": 4.018108668504617,
+          "median_forecast": 3.1807967923158986,
+          "median_baseline": 3.2295247236917124
+        },
+        "absolute": {
+          "baseline_error": 3.137553008339371,
+          "forecast_error": 2.997155696095708,
+          "skill": 0.04474739131753247,
+          "observed_median": 4.956133326968021,
+          "median_forecast": 4.98654255518457,
+          "median_baseline": 5.403850733645932
+        },
+        "by_state": {
+          "A": {
+            "n": 2753,
+            "up": 2132,
+            "non_up": 621,
+            "observed_up_rate": 0.7744278968398112,
+            "mean_probability": 0.7047524083015041,
+            "baseline_probability": 0.6760011695979228,
+            "probability_difference": 0.028751238703581317,
+            "classification": {
+              "indicator": {
+                "tp": 2132,
+                "tn": 0,
+                "fp": 621,
+                "fn": 0,
+                "accuracy": 0.7744278968398112,
+                "balanced_accuracy": 0.5
+              },
+              "baseline": {
+                "tp": 2132,
+                "tn": 0,
+                "fp": 621,
+                "fn": 0,
+                "accuracy": 0.7744278968398112,
+                "balanced_accuracy": 0.5
+              },
+              "always_up": {
+                "tp": 2132,
+                "tn": 0,
+                "fp": 621,
+                "fn": 0,
+                "accuracy": 0.7744278968398112,
+                "balanced_accuracy": 0.5
+              }
+            },
+            "direction": {
+              "baseline_error": 0.18820348568599649,
+              "forecast_error": 0.18275755616403103,
+              "skill": 0.028936390323033634
+            },
+            "signed": {
+              "baseline_error": 4.066511167561044,
+              "forecast_error": 4.070682750986131,
+              "skill": -0.0010258384283716726,
+              "observed_median": 3.8538656972231022,
+              "median_forecast": 3.1807967923158986,
+              "median_baseline": 3.2295247236917124
+            },
+            "absolute": {
+              "baseline_error": 2.858623477922217,
+              "forecast_error": 2.666856331280036,
+              "skill": 0.06708373737333417,
+              "observed_median": 4.712472834120418,
+              "median_forecast": 4.98654255518457,
+              "median_baseline": 5.5244501774905475
+            }
+          },
+          "B": {
+            "n": 503,
+            "up": 371,
+            "non_up": 132,
+            "observed_up_rate": 0.7375745526838966,
+            "mean_probability": 0.6154297298489115,
+            "baseline_probability": 0.6892852680128924,
+            "probability_difference": -0.07385553816398076,
+            "classification": {
+              "indicator": {
+                "tp": 371,
+                "tn": 0,
+                "fp": 132,
+                "fn": 0,
+                "accuracy": 0.7375745526838966,
+                "balanced_accuracy": 0.5
+              },
+              "baseline": {
+                "tp": 371,
+                "tn": 0,
+                "fp": 132,
+                "fn": 0,
+                "accuracy": 0.7375745526838966,
+                "balanced_accuracy": 0.5
+              },
+              "always_up": {
+                "tp": 371,
+                "tn": 0,
+                "fp": 132,
+                "fn": 0,
+                "accuracy": 0.7375745526838966,
+                "balanced_accuracy": 0.5
+              }
+            },
+            "direction": {
+              "baseline_error": 0.2076045442922242,
+              "forecast_error": 0.22415847123042076,
+              "skill": -0.07973778702500489
+            },
+            "signed": {
+              "baseline_error": 7.220853750829376,
+              "forecast_error": 7.468862101955063,
+              "skill": -0.034346125774559644,
+              "observed_median": 6.15502519191562,
+              "median_forecast": 3.9909871533160723,
+              "median_baseline": 3.766994289666592
+            },
+            "absolute": {
+              "baseline_error": 4.664179245393893,
+              "forecast_error": 4.804937309092813,
+              "skill": -0.030178527945281308,
+              "observed_median": 6.819486952360254,
+              "median_forecast": 8.604167899536552,
+              "median_baseline": 5.403850733645932
+            }
+          }
+        }
+      },
+      "disjoint": {
+        "n": 52,
+        "up": 39,
+        "non_up": 13,
+        "observed_up_rate": 0.75,
+        "mean_probability": 0.6910809315917279,
+        "baseline_probability": 0.6782723476263061,
+        "probability_difference": 0.012808583965421661,
+        "classification": {
+          "indicator": {
+            "tp": 39,
+            "tn": 0,
+            "fp": 13,
+            "fn": 0,
+            "accuracy": 0.75,
+            "balanced_accuracy": 0.5
+          },
+          "baseline": {
+            "tp": 39,
+            "tn": 0,
+            "fp": 13,
+            "fn": 0,
+            "accuracy": 0.75,
+            "balanced_accuracy": 0.5
+          },
+          "always_up": {
+            "tp": 39,
+            "tn": 0,
+            "fp": 13,
+            "fn": 0,
+            "accuracy": 0.75,
+            "balanced_accuracy": 0.5
+          }
+        },
+        "direction": {
+          "baseline_error": 0.19943220842725282,
+          "forecast_error": 0.2020407880165358,
+          "skill": -0.013080031604997933
+        },
+        "signed": {
+          "baseline_error": 5.249453068942864,
+          "forecast_error": 5.259099543249406,
+          "skill": -0.0018376151152990072,
+          "observed_median": 3.873826429906624,
+          "median_forecast": 3.1807967923158986,
+          "median_baseline": 3.2295247236917124
+        },
+        "absolute": {
+          "baseline_error": 3.9711528511874734,
+          "forecast_error": 3.855801633890856,
+          "skill": 0.029047287178111225,
+          "observed_median": 5.027696265478665,
+          "median_forecast": 4.98654255518457,
+          "median_baseline": 5.464150455568239
+        },
+        "by_state": {
+          "A": {
+            "n": 44,
+            "up": 32,
+            "non_up": 12,
+            "observed_up_rate": 0.7272727272727273,
+            "mean_probability": 0.7056851671192794,
+            "baseline_probability": 0.6770748492581796,
+            "probability_difference": 0.0286103178610999,
+            "classification": {
+              "indicator": {
+                "tp": 32,
+                "tn": 0,
+                "fp": 12,
+                "fn": 0,
+                "accuracy": 0.7272727272727273,
+                "balanced_accuracy": 0.5
+              },
+              "baseline": {
+                "tp": 32,
+                "tn": 0,
+                "fp": 12,
+                "fn": 0,
+                "accuracy": 0.7272727272727273,
+                "balanced_accuracy": 0.5
+              },
+              "always_up": {
+                "tp": 32,
+                "tn": 0,
+                "fp": 12,
+                "fn": 0,
+                "accuracy": 0.7272727272727273,
+                "balanced_accuracy": 0.5
+              }
+            },
+            "direction": {
+              "baseline_error": 0.20708480844786,
+              "forecast_error": 0.2036992280852071,
+              "skill": 0.01634876255785478
+            },
+            "signed": {
+              "baseline_error": 4.914935281092111,
+              "forecast_error": 4.912862858600739,
+              "skill": 0.00042165814458339224,
+              "observed_median": 3.873826429906624,
+              "median_forecast": 3.1807967923158986,
+              "median_baseline": 3.2295247236917124
+            },
+            "absolute": {
+              "baseline_error": 3.409477294133463,
+              "forecast_error": 3.2214411100851295,
+              "skill": 0.05515102985782572,
+              "observed_median": 5.027696265478665,
+              "median_forecast": 4.98654255518457,
+              "median_baseline": 5.5244501774905475
+            }
+          },
+          "B": {
+            "n": 8,
+            "up": 7,
+            "non_up": 1,
+            "observed_up_rate": 0.875,
+            "mean_probability": 0.6107576361901936,
+            "baseline_probability": 0.6848585886510024,
+            "probability_difference": -0.07410095246080867,
+            "classification": {
+              "indicator": {
+                "tp": 7,
+                "tn": 0,
+                "fp": 1,
+                "fn": 0,
+                "accuracy": 0.875,
+                "balanced_accuracy": 0.5
+              },
+              "baseline": {
+                "tp": 7,
+                "tn": 0,
+                "fp": 1,
+                "fn": 0,
+                "accuracy": 0.875,
+                "balanced_accuracy": 0.5
+              },
+              "always_up": {
+                "tp": 7,
+                "tn": 0,
+                "fp": 1,
+                "fn": 0,
+                "accuracy": 0.875,
+                "balanced_accuracy": 0.5
+              }
+            },
+            "direction": {
+              "baseline_error": 0.15734290831391348,
+              "forecast_error": 0.19291936763884382,
+              "skill": -0.22610780305364675
+            },
+            "signed": {
+              "baseline_error": 7.089300902122,
+              "forecast_error": 7.163401308817084,
+              "skill": -0.010452427921757934,
+              "observed_median": 5.223597387024858,
+              "median_forecast": 3.868811215110235,
+              "median_baseline": 3.498259506679152
+            },
+            "absolute": {
+              "baseline_error": 7.060368414984533,
+              "forecast_error": 7.344784514822347,
+              "skill": -0.040283464420098,
+              "observed_median": 5.223597387024858,
+              "median_forecast": 8.604167899536552,
+              "median_baseline": 5.403850733645932
+            }
+          }
+        }
+      },
+      "bootstrap": {
+        "direction": {
+          "invalid": 0,
+          "length": 63,
+          "ci95": [
+            -0.019444717767862753,
+            0.04397299295546363
+          ]
+        },
+        "signed": {
+          "invalid": 0,
+          "length": 63,
+          "ci95": [
+            -0.022485217093011045,
+            0.002266607633998629
+          ]
+        },
+        "absolute": {
+          "invalid": 0,
+          "length": 63,
+          "ci95": [
+            -0.009775536150048935,
+            0.09377607982884317
+          ]
+        }
+      }
+    },
+    "126": {
+      "blocks": {
+        "2013": {
+          "n": 882,
+          "up": 757,
+          "non_up": 125,
+          "observed_up_rate": 0.8582766439909297,
+          "mean_probability": 0.616033924694235,
+          "baseline_probability": 0.5974930362116992,
+          "probability_difference": 0.018540888482535833,
+          "classification": {
+            "indicator": {
+              "tp": 757,
+              "tn": 0,
+              "fp": 125,
+              "fn": 0,
+              "accuracy": 0.8582766439909297,
+              "balanced_accuracy": 0.5
+            },
+            "baseline": {
+              "tp": 757,
+              "tn": 0,
+              "fp": 125,
+              "fn": 0,
+              "accuracy": 0.8582766439909297,
+              "balanced_accuracy": 0.5
+            },
+            "always_up": {
+              "tp": 757,
+              "tn": 0,
+              "fp": 125,
+              "fn": 0,
+              "accuracy": 0.8582766439909297,
+              "balanced_accuracy": 0.5
+            }
+          },
+          "direction": {
+            "baseline_error": 0.18964593645694816,
+            "forecast_error": 0.1829896563810067,
+            "skill": 0.03509845873999262
+          },
+          "signed": {
+            "baseline_error": 4.906107694777396,
+            "forecast_error": 4.890888361057787,
+            "skill": 0.003102119779353929,
+            "observed_median": 6.929550392948469,
+            "median_forecast": 3.9464080098220666,
+            "median_baseline": 4.0945398400375925
+          },
+          "absolute": {
+            "baseline_error": 3.5206585637812937,
+            "forecast_error": 3.8171921407729985,
+            "skill": -0.0842267353165933,
+            "observed_median": 7.338607452281804,
+            "median_forecast": 6.945336202100538,
+            "median_baseline": 8.790223740111896
+          },
+          "by_state": {
+            "A": {
+              "n": 775,
+              "up": 653,
+              "non_up": 122,
+              "observed_up_rate": 0.8425806451612903,
+              "mean_probability": 0.6251378169790519,
+              "baseline_probability": 0.5974930362116992,
+              "probability_difference": 0.027644780767352658,
+              "classification": {
+                "indicator": {
+                  "tp": 653,
+                  "tn": 0,
+                  "fp": 122,
+                  "fn": 0,
+                  "accuracy": 0.8425806451612903,
+                  "balanced_accuracy": 0.5
+                },
+                "baseline": {
+                  "tp": 653,
+                  "tn": 0,
+                  "fp": 122,
+                  "fn": 0,
+                  "accuracy": 0.8425806451612903,
+                  "balanced_accuracy": 0.5
+                },
+                "always_up": {
+                  "tp": 653,
+                  "tn": 0,
+                  "fp": 122,
+                  "fn": 0,
+                  "accuracy": 0.8425806451612903,
+                  "balanced_accuracy": 0.5
+                }
+              },
+              "direction": {
+                "baseline_error": 0.19270643762150177,
+                "forecast_error": 0.17991988508876458,
+                "skill": 0.06635249289310974
+              },
+              "signed": {
+                "baseline_error": 4.801689592184998,
+                "forecast_error": 4.8532480191850285,
+                "skill": -0.010737559354928816,
+                "observed_median": 6.868914237804669,
+                "median_forecast": 3.9464080098220666,
+                "median_baseline": 4.0945398400375925
+              },
+              "absolute": {
+                "baseline_error": 3.327472294221102,
+                "forecast_error": 3.063774114442572,
+                "skill": 0.07924879802500562,
+                "observed_median": 7.295532098254132,
+                "median_forecast": 6.945336202100538,
+                "median_baseline": 8.790223740111896
+              }
+            },
+            "B": {
+              "n": 107,
+              "up": 104,
+              "non_up": 3,
+              "observed_up_rate": 0.9719626168224299,
+              "mean_probability": 0.550094517958412,
+              "baseline_probability": 0.5974930362116994,
+              "probability_difference": -0.047398518253286996,
+              "classification": {
+                "indicator": {
+                  "tp": 104,
+                  "tn": 0,
+                  "fp": 3,
+                  "fn": 0,
+                  "accuracy": 0.9719626168224299,
+                  "balanced_accuracy": 0.5
+                },
+                "baseline": {
+                  "tp": 104,
+                  "tn": 0,
+                  "fp": 3,
+                  "fn": 0,
+                  "accuracy": 0.9719626168224299,
+                  "balanced_accuracy": 0.5
+                },
+                "always_up": {
+                  "tp": 104,
+                  "tn": 0,
+                  "fp": 3,
+                  "fn": 0,
+                  "accuracy": 0.9719626168224299,
+                  "balanced_accuracy": 0.5
+                }
+              },
+              "direction": {
+                "baseline_error": 0.16747875512490074,
+                "forecast_error": 0.20522398116126495,
+                "skill": -0.22537321828201384
+              },
+              "signed": {
+                "baseline_error": 5.66240703598402,
+                "forecast_error": 5.163517005463293,
+                "skill": 0.08810564612369476,
+                "observed_median": 8.935041212900053,
+                "median_forecast": 5.8307767825027,
+                "median_baseline": 4.0945398400375925
+              },
+              "absolute": {
+                "baseline_error": 4.919904908726611,
+                "forecast_error": 9.27419186419431,
+                "skill": -0.8850347793804603,
+                "observed_median": 8.935041212900053,
+                "median_forecast": 18.179955314939768,
+                "median_baseline": 8.790223740111896
+              }
+            }
+          },
+          "supported": true,
+          "training_end": "2012-12-31",
+          "training_A": 907,
+          "training_B": 529
+        },
+        "2017": {
+          "n": 881,
+          "up": 697,
+          "non_up": 184,
+          "observed_up_rate": 0.7911464245175936,
+          "mean_probability": 0.7265733708539138,
+          "baseline_probability": 0.7123567921440264,
+          "probability_difference": 0.014216578709887729,
+          "classification": {
+            "indicator": {
+              "tp": 697,
+              "tn": 0,
+              "fp": 184,
+              "fn": 0,
+              "accuracy": 0.7911464245175936,
+              "balanced_accuracy": 0.5
+            },
+            "baseline": {
+              "tp": 697,
+              "tn": 0,
+              "fp": 184,
+              "fn": 0,
+              "accuracy": 0.7911464245175936,
+              "balanced_accuracy": 0.5
+            },
+            "always_up": {
+              "tp": 697,
+              "tn": 0,
+              "fp": 184,
+              "fn": 0,
+              "accuracy": 0.7911464245175936,
+              "balanced_accuracy": 0.5
+            }
+          },
+          "direction": {
+            "baseline_error": 0.17144156566018307,
+            "forecast_error": 0.1785133570155432,
+            "skill": -0.04124898957920875
+          },
+          "signed": {
+            "baseline_error": 6.652665376425997,
+            "forecast_error": 6.595155044712461,
+            "skill": 0.008644705311246503,
+            "observed_median": 6.509445732185881,
+            "median_forecast": 6.150102893326115,
+            "median_baseline": 6.179395725884252
+          },
+          "absolute": {
+            "baseline_error": 5.098016514525891,
+            "forecast_error": 4.471790561967013,
+            "skill": 0.12283717613988865,
+            "observed_median": 7.271147177590764,
+            "median_forecast": 7.466410634606713,
+            "median_baseline": 8.224014131164665
+          },
+          "by_state": {
+            "A": {
+              "n": 754,
+              "up": 570,
+              "non_up": 184,
+              "observed_up_rate": 0.7559681697612732,
+              "mean_probability": 0.7440443213296399,
+              "baseline_probability": 0.7123567921440263,
+              "probability_difference": 0.031687529185613794,
+              "classification": {
+                "indicator": {
+                  "tp": 570,
+                  "tn": 0,
+                  "fp": 184,
+                  "fn": 0,
+                  "accuracy": 0.7559681697612732,
+                  "balanced_accuracy": 0.5
+                },
+                "baseline": {
+                  "tp": 570,
+                  "tn": 0,
+                  "fp": 184,
+                  "fn": 0,
+                  "accuracy": 0.7559681697612732,
+                  "balanced_accuracy": 0.5
+                },
+                "always_up": {
+                  "tp": 570,
+                  "tn": 0,
+                  "fp": 184,
+                  "fn": 0,
+                  "accuracy": 0.7559681697612732,
+                  "balanced_accuracy": 0.5
+                }
+              },
+              "direction": {
+                "baseline_error": 0.18638224832673814,
+                "forecast_error": 0.18462247423048458,
+                "skill": 0.009441747334051787
+              },
+              "signed": {
+                "baseline_error": 5.606983288564713,
+                "forecast_error": 5.604483129299609,
+                "skill": 0.00044590096606900165,
+                "observed_median": 5.419790682876768,
+                "median_forecast": 6.150102893326115,
+                "median_baseline": 6.179395725884252
+              },
+              "absolute": {
+                "baseline_error": 4.0587450355161065,
+                "forecast_error": 3.9132046016874247,
+                "skill": 0.03585848151463766,
+                "observed_median": 6.303050694928292,
+                "median_forecast": 7.466410634606713,
+                "median_baseline": 8.224014131164665
+              }
+            },
+            "B": {
+              "n": 127,
+              "up": 127,
+              "non_up": 0,
+              "observed_up_rate": 1.0,
+              "mean_probability": 0.6228482003129888,
+              "baseline_probability": 0.712356792144026,
+              "probability_difference": -0.08950859183103713,
+              "classification": {
+                "indicator": {
+                  "tp": 127,
+                  "tn": 0,
+                  "fp": 0,
+                  "fn": 0,
+                  "accuracy": 1.0,
+                  "balanced_accuracy": null
+                },
+                "baseline": {
+                  "tp": 127,
+                  "tn": 0,
+                  "fp": 0,
+                  "fn": 0,
+                  "accuracy": 1.0,
+                  "balanced_accuracy": null
+                },
+                "always_up": {
+                  "tp": 127,
+                  "tn": 0,
+                  "fp": 0,
+                  "fn": 0,
+                  "accuracy": 1.0,
+                  "balanced_accuracy": null
+                }
+              },
+              "direction": {
+                "baseline_error": 0.08273861502567505,
+                "forecast_error": 0.14224348000715134,
+                "skill": -0.7191909722323855
+              },
+              "signed": {
+                "baseline_error": 12.860888165775668,
+                "forecast_error": 12.476782007084841,
+                "skill": 0.0298662233696253,
+                "observed_median": 18.044754106154205,
+                "median_forecast": 6.632679303293654,
+                "median_baseline": 6.179395725884252
+              },
+              "absolute": {
+                "baseline_error": 11.26817946864697,
+                "forecast_error": 7.788119806461578,
+                "skill": 0.30883956648617883,
+                "observed_median": 18.044754106154205,
+                "median_forecast": 15.486873689467018,
+                "median_baseline": 8.224014131164665
+              }
+            }
+          },
+          "supported": true,
+          "training_end": "2016-12-30",
+          "training_A": 1805,
+          "training_B": 639
+        },
+        "2021": {
+          "n": 627,
+          "up": 421,
+          "non_up": 206,
+          "observed_up_rate": 0.671451355661882,
+          "mean_probability": 0.7340205498605387,
+          "baseline_probability": 0.7429730512894813,
+          "probability_difference": -0.00895250142894273,
+          "classification": {
+            "indicator": {
+              "tp": 421,
+              "tn": 0,
+              "fp": 206,
+              "fn": 0,
+              "accuracy": 0.671451355661882,
+              "balanced_accuracy": 0.5
+            },
+            "baseline": {
+              "tp": 421,
+              "tn": 0,
+              "fp": 206,
+              "fn": 0,
+              "accuracy": 0.671451355661882,
+              "balanced_accuracy": 0.5
+            },
+            "always_up": {
+              "tp": 421,
+              "tn": 0,
+              "fp": 206,
+              "fn": 0,
+              "accuracy": 0.671451355661882,
+              "balanced_accuracy": 0.5
+            }
+          },
+          "direction": {
+            "baseline_error": 0.2257197855871498,
+            "forecast_error": 0.2230711685632793,
+            "skill": 0.011734093300597603
+          },
+          "signed": {
+            "baseline_error": 8.111510098497169,
+            "forecast_error": 8.722931610573655,
+            "skill": -0.075377026552647,
+            "observed_median": 5.69046074739421,
+            "median_forecast": 6.259732837483911,
+            "median_baseline": 6.592547725631914
+          },
+          "absolute": {
+            "baseline_error": 4.615229737176323,
+            "forecast_error": 6.3659760309908355,
+            "skill": -0.37934109318806075,
+            "observed_median": 8.95289958188048,
+            "median_forecast": 7.370865493898537,
+            "median_baseline": 8.190053040500356
+          },
+          "by_state": {
+            "A": {
+              "n": 412,
+              "up": 288,
+              "non_up": 124,
+              "observed_up_rate": 0.6990291262135923,
+              "mean_probability": 0.7594040968342644,
+              "baseline_probability": 0.7429730512894814,
+              "probability_difference": 0.01643104554478314,
+              "classification": {
+                "indicator": {
+                  "tp": 288,
+                  "tn": 0,
+                  "fp": 124,
+                  "fn": 0,
+                  "accuracy": 0.6990291262135923,
+                  "balanced_accuracy": 0.5
+                },
+                "baseline": {
+                  "tp": 288,
+                  "tn": 0,
+                  "fp": 124,
+                  "fn": 0,
+                  "accuracy": 0.6990291262135923,
+                  "balanced_accuracy": 0.5
+                },
+                "always_up": {
+                  "tp": 288,
+                  "tn": 0,
+                  "fp": 124,
+                  "fn": 0,
+                  "accuracy": 0.6990291262135923,
+                  "balanced_accuracy": 0.5
+                }
+              },
+              "direction": {
+                "baseline_error": 0.21231847546972932,
+                "forecast_error": 0.21403254399610103,
+                "skill": -0.008073101140065875
+              },
+              "signed": {
+                "baseline_error": 8.3990368360542,
+                "forecast_error": 8.430184581443807,
+                "skill": -0.003708490151620669,
+                "observed_median": 7.331713571941034,
+                "median_forecast": 6.259732837483911,
+                "median_baseline": 6.592547725631914
+              },
+              "absolute": {
+                "baseline_error": 4.521245465458505,
+                "forecast_error": 4.782103100194519,
+                "skill": -0.057695968230196515,
+                "observed_median": 10.063749090141815,
+                "median_forecast": 7.370865493898537,
+                "median_baseline": 8.190053040500356
+              }
+            },
+            "B": {
+              "n": 215,
+              "up": 133,
+              "non_up": 82,
+              "observed_up_rate": 0.6186046511627907,
+              "mean_probability": 0.6853785900783292,
+              "baseline_probability": 0.7429730512894814,
+              "probability_difference": -0.05759446121115232,
+              "classification": {
+                "indicator": {
+                  "tp": 133,
+                  "tn": 0,
+                  "fp": 82,
+                  "fn": 0,
+                  "accuracy": 0.6186046511627907,
+                  "balanced_accuracy": 0.5
+                },
+                "baseline": {
+                  "tp": 133,
+                  "tn": 0,
+                  "fp": 82,
+                  "fn": 0,
+                  "accuracy": 0.6186046511627907,
+                  "balanced_accuracy": 0.5
+                },
+                "always_up": {
+                  "tp": 133,
+                  "tn": 0,
+                  "fp": 82,
+                  "fn": 0,
+                  "accuracy": 0.6186046511627907,
+                  "balanced_accuracy": 0.5
+                }
+              },
+              "direction": {
+                "baseline_error": 0.25140043567262543,
+                "forecast_error": 0.24039169564084878,
+                "skill": 0.043789661709704775
+              },
+              "signed": {
+                "baseline_error": 7.560528629318114,
+                "forecast_error": 9.28391661523178,
+                "skill": -0.2279454348245884,
+                "observed_median": 1.925352428736704,
+                "median_forecast": 10.227279871424843,
+                "median_baseline": 6.592547725631914
+              },
+              "absolute": {
+                "baseline_error": 4.795329829956516,
+                "forecast_error": 9.401118577447036,
+                "skill": -0.9604738174041902,
+                "observed_median": 5.490871690942701,
+                "median_forecast": 16.086300078673354,
+                "median_baseline": 8.190053040500356
+              }
+            }
+          },
+          "supported": true,
+          "training_end": "2020-12-31",
+          "training_A": 2685,
+          "training_B": 766
+        },
+        "2024": {
+          "n": 614,
+          "up": 533,
+          "non_up": 81,
+          "observed_up_rate": 0.8680781758957655,
+          "mean_probability": 0.7531462338465825,
+          "baseline_probability": 0.7400095147478593,
+          "probability_difference": 0.013136719098723383,
+          "classification": {
+            "indicator": {
+              "tp": 533,
+              "tn": 0,
+              "fp": 81,
+              "fn": 0,
+              "accuracy": 0.8680781758957655,
+              "balanced_accuracy": 0.5
+            },
+            "baseline": {
+              "tp": 533,
+              "tn": 0,
+              "fp": 81,
+              "fn": 0,
+              "accuracy": 0.8680781758957655,
+              "balanced_accuracy": 0.5
+            },
+            "always_up": {
+              "tp": 533,
+              "tn": 0,
+              "fp": 81,
+              "fn": 0,
+              "accuracy": 0.8680781758957655,
+              "balanced_accuracy": 0.5
+            }
+          },
+          "direction": {
+            "baseline_error": 0.1309200383974632,
+            "forecast_error": 0.13047904743723,
+            "skill": 0.0033683992582891342
+          },
+          "signed": {
+            "baseline_error": 5.973380682509922,
+            "forecast_error": 5.955366915090712,
+            "skill": 0.0030156737661060085,
+            "observed_median": 9.556235232799303,
+            "median_forecast": 6.7729384717738705,
+            "median_baseline": 6.810888091918366
+          },
+          "absolute": {
+            "baseline_error": 4.8222774928208,
+            "forecast_error": 4.432613900971348,
+            "skill": 0.0808048878210692,
+            "observed_median": 9.68340390649216,
+            "median_forecast": 7.916999131152447,
+            "median_baseline": 8.519638433453425
+          },
+          "by_state": {
+            "A": {
+              "n": 560,
+              "up": 479,
+              "non_up": 81,
+              "observed_up_rate": 0.8553571428571428,
+              "mean_probability": 0.7610921501706486,
+              "baseline_probability": 0.7400095147478591,
+              "probability_difference": 0.02108263542278932,
+              "classification": {
+                "indicator": {
+                  "tp": 479,
+                  "tn": 0,
+                  "fp": 81,
+                  "fn": 0,
+                  "accuracy": 0.8553571428571428,
+                  "balanced_accuracy": 0.5
+                },
+                "baseline": {
+                  "tp": 479,
+                  "tn": 0,
+                  "fp": 81,
+                  "fn": 0,
+                  "accuracy": 0.8553571428571428,
+                  "balanced_accuracy": 0.5
+                },
+                "always_up": {
+                  "tp": 479,
+                  "tn": 0,
+                  "fp": 81,
+                  "fn": 0,
+                  "accuracy": 0.8553571428571428,
+                  "balanced_accuracy": 0.5
+                }
+              },
+              "direction": {
+                "baseline_error": 0.13702637633084577,
+                "forecast_error": 0.132607189866593,
+                "skill": 0.032250626358116485
+              },
+              "signed": {
+                "baseline_error": 5.101306499818812,
+                "forecast_error": 5.111957231880436,
+                "skill": -0.0020878439791849335,
+                "observed_median": 8.996731428668747,
+                "median_forecast": 6.7729384717738705,
+                "median_baseline": 6.810888091918366
+              },
+              "absolute": {
+                "baseline_error": 4.003976428343405,
+                "forecast_error": 4.07241291383705,
+                "skill": -0.017092129965899927,
+                "observed_median": 9.125141713850006,
+                "median_forecast": 7.916999131152447,
+                "median_baseline": 8.519638433453425
+              }
+            },
+            "B": {
+              "n": 54,
+              "up": 54,
+              "non_up": 0,
+              "observed_up_rate": 1.0,
+              "mean_probability": 0.6707441386340471,
+              "baseline_probability": 0.7400095147478594,
+              "probability_difference": -0.06926537611381223,
+              "classification": {
+                "indicator": {
+                  "tp": 54,
+                  "tn": 0,
+                  "fp": 0,
+                  "fn": 0,
+                  "accuracy": 1.0,
+                  "balanced_accuracy": null
+                },
+                "baseline": {
+                  "tp": 54,
+                  "tn": 0,
+                  "fp": 0,
+                  "fn": 0,
+                  "accuracy": 1.0,
+                  "balanced_accuracy": null
+                },
+                "always_up": {
+                  "tp": 54,
+                  "tn": 0,
+                  "fp": 0,
+                  "fn": 0,
+                  "accuracy": 1.0,
+                  "balanced_accuracy": null
+                }
+              },
+              "direction": {
+                "baseline_error": 0.06759505242164367,
+                "forecast_error": 0.10840942224383569,
+                "skill": -0.6038070592445228
+              },
+              "signed": {
+                "baseline_error": 15.017112947454757,
+                "forecast_error": 14.701837703938024,
+                "skill": 0.020994397832652,
+                "observed_median": 20.61033456800039,
+                "median_forecast": 7.126163335435098,
+                "median_baseline": 6.810888091918366
+              },
+              "absolute": {
+                "baseline_error": 13.308362605919699,
+                "forecast_error": 8.168031545327036,
+                "skill": 0.38624819692741086,
+                "observed_median": 20.61033456800039,
+                "median_forecast": 13.659969494046088,
+                "median_baseline": 8.519638433453425
+              }
+            }
+          },
+          "supported": true,
+          "training_end": "2023-12-29",
+          "training_A": 3223,
+          "training_B": 981
+        }
+      },
+      "pooled": {
+        "n": 3004,
+        "up": 2408,
+        "non_up": 596,
+        "observed_up_rate": 0.8015978695073236,
+        "mean_probability": 0.7011037728518553,
+        "baseline_probability": 0.6906741468146791,
+        "probability_difference": 0.010429626037176018,
+        "classification": {
+          "indicator": {
+            "tp": 2408,
+            "tn": 0,
+            "fp": 596,
+            "fn": 0,
+            "accuracy": 0.8015978695073236,
+            "balanced_accuracy": 0.5
+          },
+          "baseline": {
+            "tp": 2408,
+            "tn": 0,
+            "fp": 596,
+            "fn": 0,
+            "accuracy": 0.8015978695073236,
+            "balanced_accuracy": 0.5
+          },
+          "always_up": {
+            "tp": 2408,
+            "tn": 0,
+            "fp": 596,
+            "fn": 0,
+            "accuracy": 0.8015978695073236,
+            "balanced_accuracy": 0.5
+          }
+        },
+        "direction": {
+          "baseline_error": 0.17983320387511148,
+          "forecast_error": 0.17930988757469266,
+          "skill": 0.0029100093260989723
+        },
+        "signed": {
+          "baseline_error": 6.305511902211647,
+          "forecast_error": 6.408112028808265,
+          "skill": -0.016271498363302106,
+          "observed_median": 7.219927123882275,
+          "median_forecast": 6.150102893326115,
+          "median_baseline": 6.179395725884252
+        },
+        "absolute": {
+          "baseline_error": 4.477763258440059,
+          "forecast_error": 4.666945026592006,
+          "skill": -0.042249167102651475,
+          "observed_median": 7.96008385891604,
+          "median_forecast": 7.466410634606713,
+          "median_baseline": 8.224014131164665
+        },
+        "by_state": {
+          "A": {
+            "n": 2501,
+            "up": 1990,
+            "non_up": 511,
+            "observed_up_rate": 0.7956817273090764,
+            "mean_probability": 0.7135455091693699,
+            "baseline_probability": 0.6879985404761015,
+            "probability_difference": 0.025546968693268206,
+            "classification": {
+              "indicator": {
+                "tp": 1990,
+                "tn": 0,
+                "fp": 511,
+                "fn": 0,
+                "accuracy": 0.7956817273090764,
+                "balanced_accuracy": 0.5
+              },
+              "baseline": {
+                "tp": 1990,
+                "tn": 0,
+                "fp": 511,
+                "fn": 0,
+                "accuracy": 0.7956817273090764,
+                "balanced_accuracy": 0.5
+              },
+              "always_up": {
+                "tp": 1990,
+                "tn": 0,
+                "fp": 511,
+                "fn": 0,
+                "accuracy": 0.7956817273090764,
+                "balanced_accuracy": 0.5
+              }
+            },
+            "direction": {
+              "baseline_error": 0.18156324951372513,
+              "forecast_error": 0.17636333105368396,
+              "skill": 0.028639708057483726
+            },
+            "signed": {
+              "baseline_error": 5.704162195071584,
+              "forecast_error": 5.726901076276767,
+              "skill": -0.003986366521069318,
+              "observed_median": 7.040533679503014,
+              "median_forecast": 6.150102893326115,
+              "median_baseline": 6.179395725884252
+            },
+            "absolute": {
+              "baseline_error": 3.896067459592847,
+              "forecast_error": 3.828772058134427,
+              "skill": 0.017272647908784577,
+              "observed_median": 7.794436068781119,
+              "median_forecast": 7.466410634606713,
+              "median_baseline": 8.519638433453425
+            }
+          },
+          "B": {
+            "n": 503,
+            "up": 418,
+            "non_up": 85,
+            "observed_up_rate": 0.831013916500994,
+            "mean_probability": 0.6392413821359424,
+            "baseline_probability": 0.703977708351026,
+            "probability_difference": -0.06473632621508355,
+            "classification": {
+              "indicator": {
+                "tp": 418,
+                "tn": 0,
+                "fp": 85,
+                "fn": 0,
+                "accuracy": 0.831013916500994,
+                "balanced_accuracy": 0.5
+              },
+              "baseline": {
+                "tp": 418,
+                "tn": 0,
+                "fp": 85,
+                "fn": 0,
+                "accuracy": 0.831013916500994,
+                "balanced_accuracy": 0.5
+              },
+              "always_up": {
+                "tp": 418,
+                "tn": 0,
+                "fp": 85,
+                "fn": 0,
+                "accuracy": 0.831013916500994,
+                "balanced_accuracy": 0.5
+              }
+            },
+            "direction": {
+              "baseline_error": 0.17123112804574217,
+              "forecast_error": 0.193960658666229,
+              "skill": -0.13274181441130795
+            },
+            "signed": {
+              "baseline_error": 9.295523070317596,
+              "forecast_error": 9.79520664566965,
+              "skill": -0.05375529398099599,
+              "observed_median": 9.765390334898916,
+              "median_forecast": 7.126163335435098,
+              "median_baseline": 6.592547725631914
+            },
+            "absolute": {
+              "baseline_error": 7.370051912350352,
+              "forecast_error": 8.834480998982475,
+              "skill": -0.19869996901624365,
+              "observed_median": 10.413753523585045,
+              "median_forecast": 16.086300078673354,
+              "median_baseline": 8.224014131164665
+            }
+          }
+        }
+      },
+      "disjoint": {
+        "n": 24,
+        "up": 20,
+        "non_up": 4,
+        "observed_up_rate": 0.8333333333333334,
+        "mean_probability": 0.7017694070681767,
+        "baseline_probability": 0.6909942345281991,
+        "probability_difference": 0.010775172539977751,
+        "classification": {
+          "indicator": {
+            "tp": 20,
+            "tn": 0,
+            "fp": 4,
+            "fn": 0,
+            "accuracy": 0.8333333333333334,
+            "balanced_accuracy": 0.5
+          },
+          "baseline": {
+            "tp": 20,
+            "tn": 0,
+            "fp": 4,
+            "fn": 0,
+            "accuracy": 0.8333333333333334,
+            "balanced_accuracy": 0.5
+          },
+          "always_up": {
+            "tp": 20,
+            "tn": 0,
+            "fp": 4,
+            "fn": 0,
+            "accuracy": 0.8333333333333334,
+            "balanced_accuracy": 0.5
+          }
+        },
+        "direction": {
+          "baseline_error": 0.16299592349875594,
+          "forecast_error": 0.1659644401047274,
+          "skill": -0.01821221379192428
+        },
+        "signed": {
+          "baseline_error": 6.632615120106394,
+          "forecast_error": 6.675474417221573,
+          "skill": -0.0064619002217169985,
+          "observed_median": 8.882860126231407,
+          "median_forecast": 6.150102893326115,
+          "median_baseline": 6.179395725884252
+        },
+        "absolute": {
+          "baseline_error": 4.965052198003963,
+          "forecast_error": 5.208241677452563,
+          "skill": -0.048980246279458406,
+          "observed_median": 9.172893857484755,
+          "median_forecast": 7.466410634606713,
+          "median_baseline": 8.371826282309044
+        },
+        "by_state": {
+          "A": {
+            "n": 20,
+            "up": 16,
+            "non_up": 4,
+            "observed_up_rate": 0.8,
+            "mean_probability": 0.7149382935604094,
+            "baseline_probability": 0.6894032848871046,
+            "probability_difference": 0.025535008673304736,
+            "classification": {
+              "indicator": {
+                "tp": 16,
+                "tn": 0,
+                "fp": 4,
+                "fn": 0,
+                "accuracy": 0.8,
+                "balanced_accuracy": 0.5
+              },
+              "baseline": {
+                "tp": 16,
+                "tn": 0,
+                "fp": 4,
+                "fn": 0,
+                "accuracy": 0.8,
+                "balanced_accuracy": 0.5
+              },
+              "always_up": {
+                "tp": 16,
+                "tn": 0,
+                "fp": 4,
+                "fn": 0,
+                "accuracy": 0.8,
+                "balanced_accuracy": 0.5
+              }
+            },
+            "direction": {
+              "baseline_error": 0.17675129941597562,
+              "forecast_error": 0.1720257438286516,
+              "skill": 0.02673562006581154
+            },
+            "signed": {
+              "baseline_error": 6.5555469828110144,
+              "forecast_error": 6.5888983912471915,
+              "skill": -0.0050875096347606785,
+              "observed_median": 8.882860126231407,
+              "median_forecast": 6.150102893326115,
+              "median_baseline": 6.179395725884252
+            },
+            "absolute": {
+              "baseline_error": 4.467986121699149,
+              "forecast_error": 4.620996218804472,
+              "skill": -0.03424587564455872,
+              "observed_median": 9.172893857484755,
+              "median_forecast": 7.466410634606713,
+              "median_baseline": 8.519638433453425
+            }
+          },
+          "B": {
+            "n": 4,
+            "up": 4,
+            "non_up": 0,
+            "observed_up_rate": 1.0,
+            "mean_probability": 0.6359249746070148,
+            "baseline_probability": 0.6989489827336719,
+            "probability_difference": -0.06302400812665718,
+            "classification": {
+              "indicator": {
+                "tp": 4,
+                "tn": 0,
+                "fp": 0,
+                "fn": 0,
+                "accuracy": 1.0,
+                "balanced_accuracy": null
+              },
+              "baseline": {
+                "tp": 4,
+                "tn": 0,
+                "fp": 0,
+                "fn": 0,
+                "accuracy": 1.0,
+                "balanced_accuracy": null
+              },
+              "always_up": {
+                "tp": 4,
+                "tn": 0,
+                "fp": 0,
+                "fn": 0,
+                "accuracy": 1.0,
+                "balanced_accuracy": null
+              }
+            },
+            "direction": {
+              "baseline_error": 0.09421904391265769,
+              "forecast_error": 0.13565792148510625,
+              "skill": -0.4398142440382111
+            },
+            "signed": {
+              "baseline_error": 7.017955806583291,
+              "forecast_error": 7.108354547093477,
+              "skill": -0.01288106437281722,
+              "observed_median": 10.158391173075598,
+              "median_forecast": 8.429979587359249,
+              "median_baseline": 6.385971725758083
+            },
+            "absolute": {
+              "baseline_error": 7.450382579528021,
+              "forecast_error": 8.14446897069302,
+              "skill": -0.09316117444387229,
+              "observed_median": 10.158391173075598,
+              "median_forecast": 16.086300078673354,
+              "median_baseline": 8.20703358583251
+            }
+          }
+        }
+      },
+      "bootstrap": {
+        "direction": {
+          "invalid": 0,
+          "length": 126,
+          "ci95": [
+            -0.031072992736924602,
+            0.04204429936182752
+          ]
+        },
+        "signed": {
+          "invalid": 0,
+          "length": 126,
+          "ci95": [
+            -0.05064270541419036,
+            0.010962642726332615
+          ]
+        },
+        "absolute": {
+          "invalid": 0,
+          "length": 126,
+          "ci95": [
+            -0.17982167221058493,
+            0.07579052991813616
+          ]
+        }
+      }
+    },
+    "252": {
+      "blocks": {
+        "2013": {
+          "n": 756,
+          "up": 671,
+          "non_up": 85,
+          "observed_up_rate": 0.8875661375661376,
+          "mean_probability": 0.7003117019890628,
+          "baseline_probability": 0.6625954198473282,
+          "probability_difference": 0.037716282141734614,
+          "classification": {
+            "indicator": {
+              "tp": 671,
+              "tn": 0,
+              "fp": 85,
+              "fn": 0,
+              "accuracy": 0.8875661375661376,
+              "balanced_accuracy": 0.5
+            },
+            "baseline": {
+              "tp": 671,
+              "tn": 0,
+              "fp": 85,
+              "fn": 0,
+              "accuracy": 0.8875661375661376,
+              "balanced_accuracy": 0.5
+            },
+            "always_up": {
+              "tp": 671,
+              "tn": 0,
+              "fp": 85,
+              "fn": 0,
+              "accuracy": 0.8875661375661376,
+              "balanced_accuracy": 0.5
+            }
+          },
+          "direction": {
+            "baseline_error": 0.15040431284298195,
+            "forecast_error": 0.1378528745705561,
+            "skill": 0.08345131888291812
+          },
+          "signed": {
+            "baseline_error": 8.086795939657964,
+            "forecast_error": 8.466384528132991,
+            "skill": -0.04693930591391693,
+            "observed_median": 11.91878112671989,
+            "median_forecast": 5.2698814571167985,
+            "median_baseline": 6.779349186578654
+          },
+          "absolute": {
+            "baseline_error": 6.880618569070521,
+            "forecast_error": 7.778052571981569,
+            "skill": -0.13042926212261752,
+            "observed_median": 11.91878112671989,
+            "median_forecast": 9.290629305355036,
+            "median_baseline": 14.785848083480403
+          },
+          "by_state": {
+            "A": {
+              "n": 697,
+              "up": 612,
+              "non_up": 85,
+              "observed_up_rate": 0.8780487804878049,
+              "mean_probability": 0.7093469910371317,
+              "baseline_probability": 0.6625954198473282,
+              "probability_difference": 0.04675157118980356,
+              "classification": {
+                "indicator": {
+                  "tp": 612,
+                  "tn": 0,
+                  "fp": 85,
+                  "fn": 0,
+                  "accuracy": 0.8780487804878049,
+                  "balanced_accuracy": 0.5
+                },
+                "baseline": {
+                  "tp": 612,
+                  "tn": 0,
+                  "fp": 85,
+                  "fn": 0,
+                  "accuracy": 0.8780487804878049,
+                  "balanced_accuracy": 0.5
+                },
+                "always_up": {
+                  "tp": 612,
+                  "tn": 0,
+                  "fp": 85,
+                  "fn": 0,
+                  "accuracy": 0.8780487804878049,
+                  "balanced_accuracy": 0.5
+                }
+              },
+              "direction": {
+                "baseline_error": 0.15349927018295884,
+                "forecast_error": 0.13553941333554273,
+                "skill": 0.11700288103004919
+              },
+              "signed": {
+                "baseline_error": 8.325236215566648,
+                "forecast_error": 8.813557161055718,
+                "skill": -0.05865550632377259,
+                "observed_median": 11.900439969859121,
+                "median_forecast": 5.2698814571167985,
+                "median_baseline": 6.779349186578654
+              },
+              "absolute": {
+                "baseline_error": 7.194252482113584,
+                "forecast_error": 7.084527282793824,
+                "skill": 0.015251786004530699,
+                "observed_median": 11.900439969859121,
+                "median_forecast": 9.290629305355036,
+                "median_baseline": 14.785848083480403
+              }
+            },
+            "B": {
+              "n": 59,
+              "up": 59,
+              "non_up": 0,
+              "observed_up_rate": 1.0,
+              "mean_probability": 0.5935727788279773,
+              "baseline_probability": 0.6625954198473282,
+              "probability_difference": -0.06902264101935096,
+              "classification": {
+                "indicator": {
+                  "tp": 59,
+                  "tn": 0,
+                  "fp": 0,
+                  "fn": 0,
+                  "accuracy": 1.0,
+                  "balanced_accuracy": null
+                },
+                "baseline": {
+                  "tp": 59,
+                  "tn": 0,
+                  "fp": 0,
+                  "fn": 0,
+                  "accuracy": 1.0,
+                  "balanced_accuracy": null
+                },
+                "always_up": {
+                  "tp": 59,
+                  "tn": 0,
+                  "fp": 0,
+                  "fn": 0,
+                  "accuracy": 1.0,
+                  "balanced_accuracy": null
+                }
+              },
+              "direction": {
+                "baseline_error": 0.11384185070800068,
+                "forecast_error": 0.16518308610961224,
+                "skill": -0.45098735730587824
+              },
+              "signed": {
+                "baseline_error": 5.269967595448606,
+                "forecast_error": 4.365040034113675,
+                "skill": 0.17171406558865177,
+                "observed_median": 12.248720100774445,
+                "median_forecast": 16.290123434069482,
+                "median_baseline": 6.779349186578654
+              },
+              "absolute": {
+                "baseline_error": 3.1754857319346725,
+                "forecast_error": 15.97105471713171,
+                "skill": -4.029484011380301,
+                "observed_median": 12.248720100774445,
+                "median_forecast": 28.02037149915897,
+                "median_baseline": 14.785848083480403
+              }
+            }
+          },
+          "supported": true,
+          "training_end": "2012-12-31",
+          "training_A": 781,
+          "training_B": 529
+        },
+        "2017": {
+          "n": 755,
+          "up": 687,
+          "non_up": 68,
+          "observed_up_rate": 0.909933774834437,
+          "mean_probability": 0.8028460605821828,
+          "baseline_probability": 0.7726488352027607,
+          "probability_difference": 0.03019722537942204,
+          "classification": {
+            "indicator": {
+              "tp": 687,
+              "tn": 0,
+              "fp": 68,
+              "fn": 0,
+              "accuracy": 0.909933774834437,
+              "balanced_accuracy": 0.5
+            },
+            "baseline": {
+              "tp": 687,
+              "tn": 0,
+              "fp": 68,
+              "fn": 0,
+              "accuracy": 0.909933774834437,
+              "balanced_accuracy": 0.5
+            },
+            "always_up": {
+              "tp": 687,
+              "tn": 0,
+              "fp": 68,
+              "fn": 0,
+              "accuracy": 0.909933774834437,
+              "balanced_accuracy": 0.5
+            }
+          },
+          "direction": {
+            "baseline_error": 0.10080145489966201,
+            "forecast_error": 0.09914162453205501,
+            "skill": 0.0164663334399211
+          },
+          "signed": {
+            "baseline_error": 7.001078393019957,
+            "forecast_error": 6.805139326788764,
+            "skill": 0.027986983609059934,
+            "observed_median": 12.694523014948423,
+            "median_forecast": 10.80629481955806,
+            "median_baseline": 11.677559208336119
+          },
+          "absolute": {
+            "baseline_error": 6.131652766213157,
+            "forecast_error": 5.554432549656377,
+            "skill": 0.09413778610188084,
+            "observed_median": 12.891104241579598,
+            "median_forecast": 12.649372531783953,
+            "median_baseline": 14.797888567741591
+          },
+          "by_state": {
+            "A": {
+              "n": 687,
+              "up": 619,
+              "non_up": 68,
+              "observed_up_rate": 0.901018922852984,
+              "mean_probability": 0.8193398957730167,
+              "baseline_probability": 0.7726488352027607,
+              "probability_difference": 0.04669106057025585,
+              "classification": {
+                "indicator": {
+                  "tp": 619,
+                  "tn": 0,
+                  "fp": 68,
+                  "fn": 0,
+                  "accuracy": 0.901018922852984,
+                  "balanced_accuracy": 0.5
+                },
+                "baseline": {
+                  "tp": 619,
+                  "tn": 0,
+                  "fp": 68,
+                  "fn": 0,
+                  "accuracy": 0.901018922852984,
+                  "balanced_accuracy": 0.5
+                },
+                "always_up": {
+                  "tp": 619,
+                  "tn": 0,
+                  "fp": 68,
+                  "fn": 0,
+                  "accuracy": 0.901018922852984,
+                  "balanced_accuracy": 0.5
+                }
+              },
+              "direction": {
+                "baseline_error": 0.10566270291715842,
+                "forecast_error": 0.09585528697856248,
+                "skill": 0.09281814365741847
+              },
+              "signed": {
+                "baseline_error": 6.53255275217933,
+                "forecast_error": 6.543181941107953,
+                "skill": -0.0016271110746219897,
+                "observed_median": 11.393545029407282,
+                "median_forecast": 10.80629481955806,
+                "median_baseline": 11.677559208336119
+              },
+              "absolute": {
+                "baseline_error": 5.856731728937309,
+                "forecast_error": 5.500547503475797,
+                "skill": 0.060816209781584196,
+                "observed_median": 11.838707532163205,
+                "median_forecast": 12.649372531783953,
+                "median_baseline": 14.797888567741591
+              }
+            },
+            "B": {
+              "n": 68,
+              "up": 68,
+              "non_up": 0,
+              "observed_up_rate": 1.0,
+              "mean_probability": 0.6362098138747883,
+              "baseline_probability": 0.7726488352027608,
+              "probability_difference": -0.13643902132797253,
+              "classification": {
+                "indicator": {
+                  "tp": 68,
+                  "tn": 0,
+                  "fp": 0,
+                  "fn": 0,
+                  "accuracy": 1.0,
+                  "balanced_accuracy": null
+                },
+                "baseline": {
+                  "tp": 68,
+                  "tn": 0,
+                  "fp": 0,
+                  "fn": 0,
+                  "accuracy": 1.0,
+                  "balanced_accuracy": null
+                },
+                "always_up": {
+                  "tp": 68,
+                  "tn": 0,
+                  "fp": 0,
+                  "fn": 0,
+                  "accuracy": 1.0,
+                  "balanced_accuracy": null
+                }
+              },
+              "direction": {
+                "baseline_error": 0.05168855213466135,
+                "forecast_error": 0.1323432995210161,
+                "skill": -1.5603986580283649
+              },
+              "signed": {
+                "baseline_error": 11.734565382101005,
+                "forecast_error": 9.451679385064011,
+                "skill": 0.19454371957559935,
+                "observed_median": 23.948119230134868,
+                "median_forecast": 14.13863953635477,
+                "median_baseline": 11.677559208336119
+              },
+              "absolute": {
+                "baseline_error": 8.909163833985328,
+                "forecast_error": 6.098830001510178,
+                "skill": 0.3154430522149244,
+                "observed_median": 23.948119230134868,
+                "median_forecast": 26.086612968073773,
+                "median_baseline": 14.797888567741591
+              }
+            }
+          },
+          "supported": true,
+          "training_end": "2016-12-30",
+          "training_A": 1727,
+          "training_B": 591
+        },
+        "2021": {
+          "n": 501,
+          "up": 253,
+          "non_up": 248,
+          "observed_up_rate": 0.5049900199600799,
+          "mean_probability": 0.7907622493744366,
+          "baseline_probability": 0.8210526315789474,
+          "probability_difference": -0.030290382204510597,
+          "classification": {
+            "indicator": {
+              "tp": 253,
+              "tn": 0,
+              "fp": 248,
+              "fn": 0,
+              "accuracy": 0.5049900199600799,
+              "balanced_accuracy": 0.5
+            },
+            "baseline": {
+              "tp": 253,
+              "tn": 0,
+              "fp": 248,
+              "fn": 0,
+              "accuracy": 0.5049900199600799,
+              "balanced_accuracy": 0.5
+            },
+            "always_up": {
+              "tp": 253,
+              "tn": 0,
+              "fp": 248,
+              "fn": 0,
+              "accuracy": 0.5049900199600799,
+              "balanced_accuracy": 0.5
+            }
+          },
+          "direction": {
+            "baseline_error": 0.34987067416413714,
+            "forecast_error": 0.3757880681882642,
+            "skill": -0.07407706886564691
+          },
+          "signed": {
+            "baseline_error": 13.858915333732563,
+            "forecast_error": 13.986100993379408,
+            "skill": -0.009177172714034398,
+            "observed_median": 0.5294920359787181,
+            "median_forecast": 12.467866592315257,
+            "median_baseline": 13.203597964883107
+          },
+          "absolute": {
+            "baseline_error": 5.6198603769775115,
+            "forecast_error": 8.07351937635956,
+            "skill": -0.4366049749979166,
+            "observed_median": 11.881777131457206,
+            "median_forecast": 13.447169871925157,
+            "median_baseline": 15.119697209052752
+          },
+          "by_state": {
+            "A": {
+              "n": 299,
+              "up": 91,
+              "non_up": 208,
+              "observed_up_rate": 0.30434782608695654,
+              "mean_probability": 0.8548510313216192,
+              "baseline_probability": 0.8210526315789475,
+              "probability_difference": 0.03379839974267218,
+              "classification": {
+                "indicator": {
+                  "tp": 91,
+                  "tn": 0,
+                  "fp": 208,
+                  "fn": 0,
+                  "accuracy": 0.30434782608695654,
+                  "balanced_accuracy": 0.5
+                },
+                "baseline": {
+                  "tp": 91,
+                  "tn": 0,
+                  "fp": 208,
+                  "fn": 0,
+                  "accuracy": 0.30434782608695654,
+                  "balanced_accuracy": 0.5
+                },
+                "always_up": {
+                  "tp": 91,
+                  "tn": 0,
+                  "fp": 208,
+                  "fn": 0,
+                  "accuracy": 0.30434782608695654,
+                  "balanced_accuracy": 0.5
+                }
+              },
+              "direction": {
+                "baseline_error": 0.4787040828616165,
+                "forecast_error": 0.5147740058167377,
+                "skill": -0.07534910239223569
+              },
+              "signed": {
+                "baseline_error": 17.92803322996997,
+                "forecast_error": 17.47506488231301,
+                "skill": 0.025265925260543387,
+                "observed_median": -6.961962766073981,
+                "median_forecast": 12.467866592315257,
+                "median_baseline": 13.203597964883107
+              },
+              "absolute": {
+                "baseline_error": 5.462256791385327,
+                "forecast_error": 4.9049613859784635,
+                "skill": 0.10202658474163817,
+                "observed_median": 11.223097276928861,
+                "median_forecast": 13.447169871925157,
+                "median_baseline": 15.119697209052752
+              }
+            },
+            "B": {
+              "n": 202,
+              "up": 162,
+              "non_up": 40,
+              "observed_up_rate": 0.801980198019802,
+              "mean_probability": 0.6958981612446958,
+              "baseline_probability": 0.8210526315789475,
+              "probability_difference": -0.1251544703342514,
+              "classification": {
+                "indicator": {
+                  "tp": 162,
+                  "tn": 0,
+                  "fp": 40,
+                  "fn": 0,
+                  "accuracy": 0.801980198019802,
+                  "balanced_accuracy": 0.5
+                },
+                "baseline": {
+                  "tp": 162,
+                  "tn": 0,
+                  "fp": 40,
+                  "fn": 0,
+                  "accuracy": 0.801980198019802,
+                  "balanced_accuracy": 0.5
+                },
+                "always_up": {
+                  "tp": 162,
+                  "tn": 0,
+                  "fp": 40,
+                  "fn": 0,
+                  "accuracy": 0.801980198019802,
+                  "balanced_accuracy": 0.5
+                }
+              },
+              "direction": {
+                "baseline_error": 0.1591717177257892,
+                "forecast_error": 0.17006135853027618,
+                "skill": -0.06841442035102596
+              },
+              "signed": {
+                "baseline_error": 7.835815081381154,
+                "forecast_error": 8.821743553819276,
+                "skill": -0.12582334603337042,
+                "observed_median": 13.594875967516273,
+                "median_forecast": 17.774529890289404,
+                "median_baseline": 13.203597964883107
+              },
+              "absolute": {
+                "baseline_error": 5.85314489228475,
+                "forecast_error": 12.7636126393494,
+                "skill": -1.180641838573584,
+                "observed_median": 13.594875967516273,
+                "median_forecast": 25.183110108608208,
+                "median_baseline": 15.119697209052752
+              }
+            }
+          },
+          "supported": true,
+          "training_end": "2020-12-31",
+          "training_A": 2618,
+          "training_B": 707
+        },
+        "2024": {
+          "n": 488,
+          "up": 485,
+          "non_up": 3,
+          "observed_up_rate": 0.9938524590163934,
+          "mean_probability": 0.8045324480688447,
+          "baseline_probability": 0.793281020107896,
+          "probability_difference": 0.01125142796094846,
+          "classification": {
+            "indicator": {
+              "tp": 485,
+              "tn": 0,
+              "fp": 3,
+              "fn": 0,
+              "accuracy": 0.9938524590163934,
+              "balanced_accuracy": 0.5
+            },
+            "baseline": {
+              "tp": 485,
+              "tn": 0,
+              "fp": 3,
+              "fn": 0,
+              "accuracy": 0.9938524590163934,
+              "balanced_accuracy": 0.5
+            },
+            "always_up": {
+              "tp": 485,
+              "tn": 0,
+              "fp": 3,
+              "fn": 0,
+              "accuracy": 0.9938524590163934,
+              "balanced_accuracy": 0.5
+            }
+          },
+          "direction": {
+            "baseline_error": 0.04633865082928656,
+            "forecast_error": 0.04246546410648379,
+            "skill": 0.08358436539448988
+          },
+          "signed": {
+            "baseline_error": 5.870840463945663,
+            "forecast_error": 6.149792236376279,
+            "skill": -0.04751479351955323,
+            "observed_median": 17.012266282278574,
+            "median_forecast": 12.545894894227473,
+            "median_baseline": 13.514141010760927
+          },
+          "absolute": {
+            "baseline_error": 5.0753097535897975,
+            "forecast_error": 5.135888771628046,
+            "skill": -0.011936023805325657,
+            "observed_median": 17.012266282278574,
+            "median_forecast": 13.883110373032004,
+            "median_baseline": 15.385076070188852
+          },
+          "by_state": {
+            "A": {
+              "n": 446,
+              "up": 443,
+              "non_up": 3,
+              "observed_up_rate": 0.9932735426008968,
+              "mean_probability": 0.8109324758842446,
+              "baseline_probability": 0.793281020107896,
+              "probability_difference": 0.0176514557763483,
+              "classification": {
+                "indicator": {
+                  "tp": 443,
+                  "tn": 0,
+                  "fp": 3,
+                  "fn": 0,
+                  "accuracy": 0.9932735426008968,
+                  "balanced_accuracy": 0.5
+                },
+                "baseline": {
+                  "tp": 443,
+                  "tn": 0,
+                  "fp": 3,
+                  "fn": 0,
+                  "accuracy": 0.9932735426008968,
+                  "balanced_accuracy": 0.5
+                },
+                "always_up": {
+                  "tp": 443,
+                  "tn": 0,
+                  "fp": 3,
+                  "fn": 0,
+                  "accuracy": 0.9932735426008968,
+                  "balanced_accuracy": 0.5
+                }
+              },
+              "direction": {
+                "baseline_error": 0.04667822122307464,
+                "forecast_error": 0.039929476781327924,
+                "skill": 0.14458015461845797
+              },
+              "signed": {
+                "baseline_error": 5.114425637949254,
+                "forecast_error": 5.687858941953278,
+                "skill": -0.11212076283779071,
+                "observed_median": 16.59498604859787,
+                "median_forecast": 12.545894894227473,
+                "median_baseline": 13.514141010760927
+              },
+              "absolute": {
+                "baseline_error": 4.403386502533556,
+                "forecast_error": 4.900361258247186,
+                "skill": -0.11286194283142925,
+                "observed_median": 16.59498604859787,
+                "median_forecast": 13.883110373032004,
+                "median_baseline": 15.385076070188852
+              }
+            },
+            "B": {
+              "n": 42,
+              "up": 42,
+              "non_up": 0,
+              "observed_up_rate": 1.0,
+              "mean_probability": 0.7365702479338843,
+              "baseline_probability": 0.793281020107896,
+              "probability_difference": -0.05671077217401176,
+              "classification": {
+                "indicator": {
+                  "tp": 42,
+                  "tn": 0,
+                  "fp": 0,
+                  "fn": 0,
+                  "accuracy": 1.0,
+                  "balanced_accuracy": null
+                },
+                "baseline": {
+                  "tp": 42,
+                  "tn": 0,
+                  "fp": 0,
+                  "fn": 0,
+                  "accuracy": 1.0,
+                  "balanced_accuracy": null
+                },
+                "always_up": {
+                  "tp": 42,
+                  "tn": 0,
+                  "fp": 0,
+                  "fn": 0,
+                  "accuracy": 1.0,
+                  "balanced_accuracy": null
+                }
+              },
+              "direction": {
+                "baseline_error": 0.04273273664763208,
+                "forecast_error": 0.06939523427361521,
+                "skill": -0.6239361135664725
+              },
+              "signed": {
+                "baseline_error": 13.903245520955144,
+                "forecast_error": 11.05508388667766,
+                "skill": 0.20485588274944144,
+                "observed_median": 30.129701411130938,
+                "median_forecast": 16.713058096000708,
+                "median_baseline": 13.514141010760927
+              },
+              "absolute": {
+                "baseline_error": 12.210494752901308,
+                "forecast_error": 7.636966651815281,
+                "skill": 0.3745571488820567,
+                "observed_median": 30.129701411130938,
+                "median_forecast": 23.08765277469379,
+                "median_baseline": 15.385076070188852
+              }
+            }
+          },
+          "supported": true,
+          "training_end": "2023-12-29",
+          "training_A": 3110,
+          "training_B": 968
+        }
+      },
+      "pooled": {
+        "n": 2500,
+        "up": 2096,
+        "non_up": 404,
+        "observed_up_rate": 0.8384,
+        "mean_probability": 0.7697472576149874,
+        "baseline_probability": 0.7530962056865482,
+        "probability_difference": 0.01665105192843922,
+        "classification": {
+          "indicator": {
+            "tp": 2096,
+            "tn": 0,
+            "fp": 404,
+            "fn": 0,
+            "accuracy": 0.8384,
+            "balanced_accuracy": 0.5
+          },
+          "baseline": {
+            "tp": 2096,
+            "tn": 0,
+            "fp": 404,
+            "fn": 0,
+            "accuracy": 0.8384,
+            "balanced_accuracy": 0.5
+          },
+          "always_up": {
+            "tp": 2096,
+            "tn": 0,
+            "fp": 404,
+            "fn": 0,
+            "accuracy": 0.8384,
+            "balanced_accuracy": 0.5
+          }
+        },
+        "direction": {
+          "baseline_error": 0.1550836913277855,
+          "forecast_error": 0.15522466733733054,
+          "skill": -0.0009090318159057365
+        },
+        "signed": {
+          "baseline_error": 8.483087458286793,
+          "forecast_error": 8.618640841611507,
+          "skill": -0.015979250949758494,
+          "observed_median": 13.278797758581062,
+          "median_forecast": 10.80629481955806,
+          "median_baseline": 11.677559208336119
+        },
+        "absolute": {
+          "baseline_error": 6.04937867413032,
+          "forecast_error": 6.649980499007703,
+          "skill": -0.09928322514274202,
+          "observed_median": 13.842923618797986,
+          "median_forecast": 12.649372531783953,
+          "median_baseline": 14.797888567741591
+        },
+        "by_state": {
+          "A": {
+            "n": 2129,
+            "up": 1765,
+            "non_up": 364,
+            "observed_up_rate": 0.8290277125410991,
+            "mean_probability": 0.7865559904924756,
+            "baseline_probability": 0.7477392340197799,
+            "probability_difference": 0.03881675647269572,
+            "classification": {
+              "indicator": {
+                "tp": 1765,
+                "tn": 0,
+                "fp": 364,
+                "fn": 0,
+                "accuracy": 0.8290277125410991,
+                "balanced_accuracy": 0.5
+              },
+              "baseline": {
+                "tp": 1765,
+                "tn": 0,
+                "fp": 364,
+                "fn": 0,
+                "accuracy": 0.8290277125410991,
+                "balanced_accuracy": 0.5
+              },
+              "always_up": {
+                "tp": 1765,
+                "tn": 0,
+                "fp": 364,
+                "fn": 0,
+                "accuracy": 0.8290277125410991,
+                "balanced_accuracy": 0.5
+              }
+            },
+            "direction": {
+              "baseline_error": 0.16135757428967815,
+              "forecast_error": 0.15596502002481094,
+              "skill": 0.033419901660062035
+            },
+            "signed": {
+              "baseline_error": 8.422766159362865,
+              "forecast_error": 8.642576243644788,
+              "skill": -0.026097137225824296,
+              "observed_median": 12.652302787649594,
+              "median_forecast": 10.80629481955806,
+              "median_baseline": 11.677559208336119
+            },
+            "absolute": {
+              "baseline_error": 5.934755208345363,
+              "forecast_error": 5.8097398903621285,
+              "skill": 0.021064949369342112,
+              "observed_median": 13.54273006219655,
+              "median_forecast": 12.649372531783953,
+              "median_baseline": 14.797888567741591
+            }
+          },
+          "B": {
+            "n": 371,
+            "up": 331,
+            "non_up": 40,
+            "observed_up_rate": 0.8921832884097035,
+            "mean_probability": 0.6732895964393206,
+            "baseline_probability": 0.7838374258443641,
+            "probability_difference": -0.11054782940504343,
+            "classification": {
+              "indicator": {
+                "tp": 331,
+                "tn": 0,
+                "fp": 40,
+                "fn": 0,
+                "accuracy": 0.8921832884097035,
+                "balanced_accuracy": 0.5
+              },
+              "baseline": {
+                "tp": 331,
+                "tn": 0,
+                "fp": 40,
+                "fn": 0,
+                "accuracy": 0.8921832884097035,
+                "balanced_accuracy": 0.5
+              },
+              "always_up": {
+                "tp": 331,
+                "tn": 0,
+                "fp": 40,
+                "fn": 0,
+                "accuracy": 0.8921832884097035,
+                "balanced_accuracy": 0.5
+              }
+            },
+            "direction": {
+              "baseline_error": 0.11908073492382475,
+              "forecast_error": 0.15097612051348744,
+              "skill": -0.26784673112796953
+            },
+            "signed": {
+              "baseline_error": 8.829243914914947,
+              "forecast_error": 8.481286472531039,
+              "skill": 0.03940965339015212,
+              "observed_median": 15.496035047118806,
+              "median_forecast": 17.774529890289404,
+              "median_baseline": 13.203597964883107
+            },
+            "absolute": {
+              "baseline_error": 6.707150530346421,
+              "forecast_error": 11.471738600911817,
+              "skill": -0.7103744054957577,
+              "observed_median": 15.496035047118806,
+              "median_forecast": 25.183110108608208,
+              "median_baseline": 15.119697209052752
+            }
+          }
+        }
+      },
+      "disjoint": {
+        "n": 10,
+        "up": 8,
+        "non_up": 2,
+        "observed_up_rate": 0.8,
+        "mean_probability": 0.7734497592943945,
+        "baseline_probability": 0.7534400068523954,
+        "probability_difference": 0.020009752441999085,
+        "classification": {
+          "indicator": {
+            "tp": 8,
+            "tn": 0,
+            "fp": 2,
+            "fn": 0,
+            "accuracy": 0.8,
+            "balanced_accuracy": 0.5
+          },
+          "baseline": {
+            "tp": 8,
+            "tn": 0,
+            "fp": 2,
+            "fn": 0,
+            "accuracy": 0.8,
+            "balanced_accuracy": 0.5
+          },
+          "always_up": {
+            "tp": 8,
+            "tn": 0,
+            "fp": 2,
+            "fn": 0,
+            "accuracy": 0.8,
+            "balanced_accuracy": 0.5
+          }
+        },
+        "direction": {
+          "baseline_error": 0.1833503936716307,
+          "forecast_error": 0.19130683186537237,
+          "skill": -0.04339471562843311
+        },
+        "signed": {
+          "baseline_error": 14.913878834247232,
+          "forecast_error": 15.012366797698245,
+          "skill": -0.006603779241175944,
+          "observed_median": 20.665812276786987,
+          "median_forecast": 11.637080705936658,
+          "median_baseline": 11.677559208336119
+        },
+        "absolute": {
+          "baseline_error": 9.467988280679629,
+          "forecast_error": 9.427367436806648,
+          "skill": 0.004290335250611954,
+          "observed_median": 20.665812276786987,
+          "median_forecast": 13.048271201854554,
+          "median_baseline": 14.797888567741591
+        },
+        "by_state": {
+          "A": {
+            "n": 9,
+            "up": 7,
+            "non_up": 2,
+            "observed_up_rate": 0.7777777777777778,
+            "mean_probability": 0.7886986421187951,
+            "baseline_probability": 0.7513056925912438,
+            "probability_difference": 0.03739294952755148,
+            "classification": {
+              "indicator": {
+                "tp": 7,
+                "tn": 0,
+                "fp": 2,
+                "fn": 0,
+                "accuracy": 0.7777777777777778,
+                "balanced_accuracy": 0.5
+              },
+              "baseline": {
+                "tp": 7,
+                "tn": 0,
+                "fp": 2,
+                "fn": 0,
+                "accuracy": 0.7777777777777778,
+                "balanced_accuracy": 0.5
+              },
+              "always_up": {
+                "tp": 7,
+                "tn": 0,
+                "fp": 2,
+                "fn": 0,
+                "accuracy": 0.7777777777777778,
+                "balanced_accuracy": 0.5
+              }
+            },
+            "direction": {
+              "baseline_error": 0.1979794871757384,
+              "forecast_error": 0.19785833545918974,
+              "skill": 0.0006119407534433963
+            },
+            "signed": {
+              "baseline_error": 14.479478623408049,
+              "forecast_error": 14.862363063689024,
+              "skill": -0.02644324773282869,
+              "observed_median": 19.12756524453596,
+              "median_forecast": 10.80629481955806,
+              "median_baseline": 11.677559208336119
+            },
+            "absolute": {
+              "baseline_error": 8.775192381600208,
+              "forecast_error": 9.984360821778248,
+              "skill": -0.13779395226860447,
+              "observed_median": 19.12756524453596,
+              "median_forecast": 12.649372531783953,
+              "median_baseline": 14.797888567741591
+            }
+          },
+          "B": {
+            "n": 1,
+            "up": 1,
+            "non_up": 0,
+            "observed_up_rate": 1.0,
+            "mean_probability": 0.6362098138747885,
+            "baseline_probability": 0.772648835202761,
+            "probability_difference": -0.13643902132797248,
+            "classification": {
+              "indicator": {
+                "tp": 1,
+                "tn": 0,
+                "fp": 0,
+                "fn": 0,
+                "accuracy": 1.0,
+                "balanced_accuracy": null
+              },
+              "baseline": {
+                "tp": 1,
+                "tn": 0,
+                "fp": 0,
+                "fn": 0,
+                "accuracy": 1.0,
+                "balanced_accuracy": null
+              },
+              "always_up": {
+                "tp": 1,
+                "tn": 0,
+                "fp": 0,
+                "fn": 0,
+                "accuracy": 1.0,
+                "balanced_accuracy": null
+              }
+            },
+            "direction": {
+              "baseline_error": 0.05168855213466135,
+              "forecast_error": 0.13234329952101603,
+              "skill": -1.5603986580283635
+            },
+            "signed": {
+              "baseline_error": 18.823480731799883,
+              "forecast_error": 16.36240040378123,
+              "skill": 0.13074523054925602,
+              "observed_median": 30.501039940136,
+              "median_forecast": 14.13863953635477,
+              "median_baseline": 11.677559208336119
+            },
+            "absolute": {
+              "baseline_error": 15.703151372394409,
+              "forecast_error": 4.414426972062227,
+              "skill": 0.7188827345941124,
+              "observed_median": 30.501039940136,
+              "median_forecast": 26.086612968073773,
+              "median_baseline": 14.797888567741591
+            }
+          }
+        }
+      },
+      "bootstrap": {
+        "direction": {
+          "invalid": 0,
+          "length": 252,
+          "ci95": [
+            -0.04826452630087608,
+            0.048378102528522864
+          ]
+        },
+        "signed": {
+          "invalid": 0,
+          "length": 252,
+          "ci95": [
+            -0.06601009111425377,
+            0.03842464639806049
+          ]
+        },
+        "absolute": {
+          "invalid": 0,
+          "length": 252,
+          "ci95": [
+            -0.37125826050675526,
+            0.11701901744047108
+          ]
+        }
+      }
+    }
+  }
+}
