@@ -1,6 +1,6 @@
 # PulseWave Macro Research Master Plan
 
-**Phase 3A · Review 1.5 · US markets · 21 December 2026**
+**Phase 3A · Review 1.6 · US markets · 21 December 2026**
 [Research catalog for agents](macro_research_catalog.json) · [Evaluation framework](MACRO_RESEARCH_FRAMEWORK.md) · [Run ledger](../backend/research/registry/market/ledger.jsonl)
 
 **[RISK-01 is complete](RISK-01.md).** The probability test was inconclusive. Keep volatility descriptive. [MOM-01](MOM-01.md) also finished inconclusive. Momentum increased probability error in all four periods, with insufficient months following flat or negative years.
@@ -9,7 +9,7 @@
 
 **[CREDIT-01](CREDIT-01.md) failed the minimum improvement test.** Recession-onset probability error increased 15.43% on revised data. No alert adopted.
 
-**Next data priority.** Verify historical membership and exit coverage for [BREADTH-01](#breadth-01).
+**[Ranks 6–18 screened](MACRO_BATCH.md).** Four tests ruled out a 1% improvement, three were inconclusive and six were exploratory. Stock-level breadth and meeting-specific Fed funds pricing remain open. Keep the original SIZE confirmation sample untouched.
 
 The research order below supersedes the provisional queue in the original framework. Existing results and frozen specifications retain their original meanings. Original ranks are retained for traceability. Skip prior findings when choosing the next study.
 
@@ -47,19 +47,19 @@ Rank is a recommendation about research effort. It combines the relevance of the
 | 3 | [10-year minus 3-month Treasury yield](#curve-01) | 12 months | Prior finding | Close |
 | 4 | [VIX implied volatility](#iv-01) | 30 calendar days | Prior finding | Close |
 | 5 | [Excess bond premium](#credit-01) | 12 months | Prior finding | Close |
-| 6 | [Share above the 50-session average](#breadth-01) | 20 sessions | Prepare data | Related |
-| 7 | [Chicago Fed NFCI](#fci-01) | 1 quarter | Prepare data | Related |
-| 8 | [Manufacturing new orders](#orders-01) | 3 months | Prepare data | Indirect |
-| 9 | [Three-month core PCE inflation](#infl-01) | 3 months | Prepare data | Related |
-| 10 | [Stock–Treasury correlation](#bond-01) | 63 sessions | Prepare data | Related |
-| 11 | [Futures-implied Fed cut probability](#policy-01) | Next meeting | Prepare data | Indirect |
-| 12 | [US high-yield option-adjusted spread](#hy-01) | 1 month | Defer | Indirect |
-| 13 | [Cyclically adjusted price/earnings ratio](#value-01) | 10 years | Defer | Mixed |
-| 14 | [Equity-only put/call volume ratio](#put-01) | 5 sessions | Defer | Indirect |
-| 15 | [Leveraged funds’ S&P futures positioning](#cot-01) | 4 weeks | Defer | Indirect |
-| 16 | [Break above a prior range](#break-01) | 20 sessions | Defer | Related |
-| 17 | [Higher confirmed swing highs and lows](#struct-01) | 20 sessions | Defer | Indirect |
-| 18 | [Short-term reversal](#rev-01) | 5 sessions | Defer | Indirect |
+| 6 | [Share above the 50-session average](#breadth-01) | 20 sessions | Exploratory | Related |
+| 7 | [Chicago Fed NFCI](#fci-01) | 1 quarter | Inconclusive | Related |
+| 8 | [Manufacturing new orders](#orders-01) | 3 months | Inconclusive | Indirect |
+| 9 | [Three-month core PCE inflation](#infl-01) | 3 months | Rejected for 1% | Related |
+| 10 | [Stock–Treasury correlation](#bond-01) | 63 sessions | Inconclusive | Related |
+| 11 | [Futures-implied Fed cut probability](#policy-01) | Next meeting | Exploratory | Indirect |
+| 12 | [US high-yield option-adjusted spread](#hy-01) | 1 month | Exploratory | Indirect |
+| 13 | [Cyclically adjusted price/earnings ratio](#value-01) | 10 years | Exploratory | Mixed |
+| 14 | [Equity-only put/call volume ratio](#put-01) | 5 sessions | Exploratory | Indirect |
+| 15 | [Leveraged funds’ S&P futures positioning](#cot-01) | 4 weeks | Exploratory | Indirect |
+| 16 | [Break above a prior range](#break-01) | 20 sessions | Rejected for 1% | Related |
+| 17 | [Higher confirmed swing highs and lows](#struct-01) | 20 sessions | Rejected for 1% | Indirect |
+| 18 | [Short-term reversal](#rev-01) | 5 sessions | Rejected for 1% | Indirect |
 | — | [200-session average and direction](#dir-spy-001) | 20 sessions | Prior finding | Mixed |
 | — | [200-session average and move size](#size-01) | 20 sessions | Prior finding | Exploratory |
 
@@ -176,7 +176,9 @@ Each entry lists the relevant sources, the closest documented use and where the 
 
 ### BREADTH-01
 
-**Share above the 50-session average** · Market breadth · 20 sessions · Prepare data · Related
+[Exploratory](MACRO_BATCH.md#breadth-01) · The industry proxy raised error by 0.14%. Equal weighting within industries reduced it by 0.35%. Neither result answers the stock-level question.
+
+**Share above the 50-session average** · Market breadth · 20 sessions · Prior finding · Related
 
 - **Rationale.** Widespread participation may persist beyond the gains of a few large companies.
 - **Evidence.** Zaremba et al. found return differences across markets and industries in 64 countries over 1973–2018, using advancing versus declining stocks. Our average-based measure and majority outcome differ.
@@ -190,7 +192,9 @@ Each entry lists the relevant sources, the closest documented use and where the 
 
 ### FCI-01
 
-**Chicago Fed NFCI** · Financial conditions and liquidity · 1 quarter · Prepare data · Related
+[Inconclusive](MACRO_BATCH.md#fci-01) · Error fell 33.26% against persistence but was 5.20% higher than simply forecasting the historical median. Only 19 nonoverlapping cases qualified.
+
+**Chicago Fed NFCI** · Financial conditions and liquidity · 1 quarter · Prior finding · Related
 
 - **Rationale.** Broad tightening may restrict borrowing and reduce future activity.
 - **Evidence.** The Chicago Fed summarizes conditions across credit, money and equity markets. A separate Fed Board index links financial conditions to growth. The latter does not establish NFCI accuracy for industrial production.
@@ -204,7 +208,9 @@ Each entry lists the relevant sources, the closest documented use and where the 
 
 ### ORDERS-01
 
-**Manufacturing new orders** · Economic cycle · 3 months · Prepare data · Indirect
+[Inconclusive](MACRO_BATCH.md#orders-01) · The forecast beat persistence in all four periods by 35.71% overall. Its advantage over the historical median was only 0.95%. There were 23 nonoverlapping cases.
+
+**Manufacturing new orders** · Economic cycle · 3 months · Prior finding · Indirect
 
 - **Rationale.** New orders may precede production as manufacturers fill their order books.
 - **Evidence.** The Census series records nominal orders. Stock and Watson documented a leading index missing the sharp late-1990 deterioration. That study illustrates cycle risk and supplies no direct test of this input.
@@ -218,7 +224,9 @@ Each entry lists the relevant sources, the closest documented use and where the 
 
 ### INFL-01
 
-**Three-month core PCE inflation** · Inflation and policy · 3 months · Prepare data · Related
+[Rejected for 1%](MACRO_BATCH.md#infl-01) · Extrapolating three months of inflation raised absolute error by 27.64%. The trailing year won in every period.
+
+**Three-month core PCE inflation** · Inflation and policy · 3 months · Prior finding · Related
 
 - **Rationale.** Removing volatile food and energy may reveal persistent price pressure.
 - **Evidence.** Stock and Watson show that inflation dynamics change over time and a simple univariate model can be hard to beat. The best averaging window remains open.
@@ -232,7 +240,9 @@ Each entry lists the relevant sources, the closest documented use and where the 
 
 ### BOND-01
 
-**Stock–Treasury correlation** · Intermarket relationships · 63 sessions · Prepare data · Related
+[Inconclusive](MACRO_BATCH.md#bond-01) · Error fell 16.17% against the median. Simply carrying forward the latest correlation did better, with 0.2424 absolute error versus 0.2585. The model lost in the first two periods.
+
+**Stock–Treasury correlation** · Intermarket relationships · 63 sessions · Prior finding · Related
 
 - **Rationale.** When inflation shocks drive both assets, bonds may offer less protection during equity sell-offs.
 - **Evidence.** The BIS documented changing stock–bond co-movement around the inflation surge after mid-2021. A historically negative relationship can turn positive.
@@ -246,7 +256,9 @@ Each entry lists the relevant sources, the closest documented use and where the 
 
 ### POLICY-01
 
-**Futures-implied Fed cut probability** · Inflation and policy · Next meeting · Prepare data · Indirect
+[Exploratory](MACRO_BATCH.md#policy-01) · The SOFR proxy reduced error by 28.39%, but averaged 37.60% odds against 20.69% observed. Six cuts occurred in two runs. The interval is unstable because some bootstrap samples have almost zero baseline error.
+
+**Futures-implied Fed cut probability** · Inflation and policy · Next meeting · Prior finding · Indirect
 
 - **Rationale.** Overnight-rate futures aggregate traders’ expectations about the policy path.
 - **Evidence.** CME derives meeting probabilities assuming discrete rate increments. Publication of the probabilities does not demonstrate their calibration.
@@ -260,7 +272,9 @@ Each entry lists the relevant sources, the closest documented use and where the 
 
 ### HY-01
 
-**US high-yield option-adjusted spread** · Credit conditions · 1 month · Defer · Indirect
+[Exploratory](MACRO_BATCH.md#hy-01) · Error increased 3.68%. Median change forecasts missed by 23.70 basis points on average versus 22.16 for zero change.
+
+**US high-yield option-adjusted spread** · Credit conditions · 1 month · Prior finding · Indirect
 
 - **Rationale.** Broad repricing of credit risk can persist when refinancing becomes harder.
 - **Evidence.** The Fed evidence concerns a residual default-adjusted premium and economic activity. Evidence that a high raw spread predicts further widening is weaker.
@@ -274,7 +288,9 @@ Each entry lists the relevant sources, the closest documented use and where the 
 
 ### VALUE-01
 
-**Cyclically adjusted price/earnings ratio** · Valuation · 10 years · Defer · Mixed
+[Exploratory](MACRO_BATCH.md#value-01) · Median returns were 10.59% in the lowest valuation group and 5.00% in the highest. Forecast error fell 4.51%, with only ten nonoverlapping decades.
+
+**Cyclically adjusted price/earnings ratio** · Valuation · 10 years · Prior finding · Mixed
 
 - **Rationale.** High prices relative to smoothed real earnings can imply lower long-run prospective returns.
 - **Evidence.** Campbell and Shiller studied US data from 1871–2000 and twelve countries. Goyal and Welch found weak real-time equity premium forecasts for many familiar predictors. Targets and horizons differ.
@@ -288,7 +304,9 @@ Each entry lists the relevant sources, the closest documented use and where the 
 
 ### PUT-01
 
-**Equity-only put/call volume ratio** · Sentiment and positioning · 5 sessions · Defer · Indirect
+[Exploratory](MACRO_BATCH.md#put-01) · Error fell 0.33%, then rose 0.34% with one more session of delay. Higher ratios coincided with more gains, opposite to the hypothesis.
+
+**Equity-only put/call volume ratio** · Sentiment and positioning · 5 sessions · Prior finding · Indirect
 
 - **Rationale.** Option flows may contain information about demand for protection or informed positions.
 - **Evidence.** Pan and Poteshman identified information in buyer-initiated opening trades on individual stocks. Baker and Wurgler study differences among stocks. Neither tests this aggregate market call.
@@ -302,7 +320,9 @@ Each entry lists the relevant sources, the closest documented use and where the 
 
 ### COT-01
 
-**Leveraged funds’ S&P futures positioning** · Sentiment and positioning · 4 weeks · Defer · Indirect
+[Exploratory](MACRO_BATCH.md#cot-01) · Error rose 0.64% with the modeled Friday release and 0.78% with one extra week of delay. The 70 positive windows formed 28 runs.
+
+**Leveraged funds’ S&P futures positioning** · Sentiment and positioning · 4 weeks · Prior finding · Indirect
 
 - **Rationale.** Concentrated positions could amplify losses if investors reduce leverage together.
 - **Evidence.** CFTC reports document holdings. The reviewed sentiment evidence does not establish that crowded S&P positions predict a sell-off.
@@ -316,7 +336,9 @@ Each entry lists the relevant sources, the closest documented use and where the 
 
 ### BREAK-01
 
-**Break above a prior range** · Market trend · 20 sessions · Defer · Related
+[Rejected for 1%](MACRO_BATCH.md#break-01) · Across 307 breakout runs, 67.3% of flagged dates were followed by gains versus 68.6% of other dates. The forecast missed the 1% improvement requirement.
+
+**Break above a prior range** · Market trend · 20 sessions · Prior finding · Related
 
 - **Rationale.** Breakouts may reflect persistent repricing after new information.
 - **Evidence.** Brock et al. found support for range rules on the Dow from 1897–1986. Sullivan et al. show why the entire family of tested rules matters for inference.
@@ -330,7 +352,9 @@ Each entry lists the relevant sources, the closest documented use and where the 
 
 ### STRUCT-01
 
-**Higher confirmed swing highs and lows** · Market trend · 20 sessions · Defer · Indirect
+[Rejected for 1%](MACRO_BATCH.md#struct-01) · Gains followed 64.7% of rising structures versus 71.4% otherwise. The forecast failed to improve on historical frequency.
+
+**Higher confirmed swing highs and lows** · Market trend · 20 sessions · Prior finding · Indirect
 
 - **Rationale.** Persistent buying pressure may lift both local peaks and troughs.
 - **Evidence.** Lo et al. found incremental information in some algorithmically detected chart patterns. This gives no direct result for a higher-highs rule.
@@ -344,7 +368,9 @@ Each entry lists the relevant sources, the closest documented use and where the 
 
 ### REV-01
 
-**Short-term reversal** · Market trend · 5 sessions · Defer · Indirect
+[Rejected for 1%](MACRO_BATCH.md#rev-01) · A gain followed 61.9% of nonpositive weeks versus 59.6% of positive weeks. The difference did not improve probability forecasts overall.
+
+**Short-term reversal** · Market trend · 5 sessions · Prior finding · Indirect
 
 - **Rationale.** Temporary selling pressure may unwind after liquidity returns.
 - **Evidence.** Lehmann found weekly reversals among individual winners and losers. This cross-sectional result may not transfer to a broad index.
