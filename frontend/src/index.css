@@ -44,3 +44,38 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #363e52;
 }
+
+.chart-full {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  width: 100%;
+  height: 100dvh;
+}
+.chart-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 5px 8px;
+  border-top: 1px solid var(--pw-border);
+  background: var(--pw-panel);
+  font-size: 11px;
+  font-weight: 500;
+  color: #adb9ce;
+}
+.chart-nav > div { display: flex; align-items: center; gap: 1px; }
+.chart-nav button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 25px;
+  height: 25px;
+  padding: 0 5px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.chart-nav button:enabled:hover { background: var(--pw-border); color: white; }
+.chart-nav button[aria-pressed=true] { background: #14312f; color: #5eeac0; }
+.chart-nav button:disabled { color: #5f6d83; cursor: default; }

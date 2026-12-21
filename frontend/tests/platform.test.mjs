@@ -102,3 +102,29 @@ test('a direct page works offline with both timeframes and every Elliott setting
   assert.deepEqual(result, JSON.parse(data['market-AAPL']));
   assert.equal(fetch.mock.callCount(), 0);
 });
+
+test('quick ranges use calendar boundaries, published dates and the available history', async () => {
+  const { periodRange } = await import('../src/chart/navigation.ts');
+  const bars = ['2023-08-07','2024-01-02','2024-02-28','2024-02-29','2024-03-31'].map(time => ({time}));
+  assert.deepEqual(periodRange(bars, '1M', false), { from: 2.5, to: 4.5 });
+  assert.deepEqual(periodRange(bars, 'YTD', false), { from: 0.5, to: 4.5 });
+  assert.equal(periodRange(bars, '1Y', false), null);
+  assert.equal(periodRange([], 'All', false), null);
+  const weekly = [{time:'2021-12-31'}, {time:'2026-12-18'}];
+  assert.deepEqual(periodRange(weekly, '5Y', true), periodRange(weekly, 'All', true));
+});
+
+test('zoom keeps the last candle visible at the right edge and pan stops before empty space', async () => {
+  const { moveView } = await import('../src/chart/navigation.ts');
+  let range = {from: 179, to: 199};
+  const chart = { timeScale: () => ({
+    getVisibleLogicalRange: () => range,
+    setVisibleLogicalRange: next => { range = next; },
+  }) };
+  moveView(chart, 200, 0.8);
+  assert.deepEqual(range, {from: 183, to: 199});
+  for(let i=0;i<100;i++) moveView(chart, 200, 1, -0.2);
+  assert.ok(range.from <= 0 && range.to > 0);
+  for(let i=0;i<100;i++) moveView(chart, 200, 1, 0.2);
+  assert.ok(range.from < 199 && range.to >= 199);
+});

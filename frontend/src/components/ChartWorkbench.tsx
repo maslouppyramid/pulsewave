@@ -1,6 +1,8 @@
 import { Indicators, useStudies } from './Indicators';
 import { packageIds, packages } from '../market';
-import { mountStudies } from '../chart/layers';
+import { CandleReadout, ChartNavigation, type Cursor, type Panels } from './ChartNavigation';
+import { periodRange, periods, rememberView } from '../chart/navigation';
+import { mountRelativeStrength, mountStudies } from '../chart/layers';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CandlestickSeries,
@@ -17,6 +19,7 @@ import {
 } from 'lightweight-charts';
 import {
   ChevronDown,
+  EyeOff,
   Compass,
   GitFork,
   Grid3x3,
@@ -69,6 +72,7 @@ export interface ChartFocusRange {
 }
 
 interface ChartWorkbenchProps {
+  panels: Panels;
   tickerData: TickerPayload | null;
   directPage?: string;
   loading: boolean;
@@ -92,6 +96,7 @@ interface ChartWorkbenchProps {
 }
 
 export function ChartWorkbench({
+  panels,
   tickerData,
   directPage,
   loading,
@@ -114,7 +119,12 @@ export function ChartWorkbench({
   onClearFocus,
 }: ChartWorkbenchProps) {
   const mainContainerRef = useRef<HTMLDivElement | null>(null);
-  const rsContainerRef = useRef<HTMLDivElement | null>(null);
+  const section = useRef<HTMLElement>(null);
+  const cursor = useRef<Cursor>(null);
+  const selectedRange = useRef<(period: string) => void>(null);
+  const [clean, setClean] = useState(false);
+  useEffect(() => { if (focusRange) setClean(false); }, [focusRange]);
+  const toggleClean = () => setClean(v => !v);
   const chartApiRef = useRef<IChartApi | null>(null);
   const gannLabPrimRef = useRef<GannLabPrimitive | null>(null);
 
@@ -123,7 +133,6 @@ export function ChartWorkbench({
   useEffect(() => {
     try {localStorage.setItem('pulsewave.defaults', JSON.stringify({ema:showEmas}));} catch { /* session only */ }
   }, [showEmas]);
-  const zoom = useRef<{bars:CandlePoint[]; range: ReturnType<ReturnType<IChartApi['timeScale']>['getVisibleLogicalRange']>} | null>(null);
   const [showPastCycles, setShowPastCycles] = useState(true);
   const [showMacroFibs, setShowMacroFibs] = useState<boolean>(() => {
     try {
@@ -280,6 +289,7 @@ export function ChartWorkbench({
   const hasMacroGeometry = Boolean(macroGeometry?.available);
   const hasGannSquare = candles.length >= 5;
   const hasSq9 = candles.length >= 1;
+  const viewKey = 'pulsewave.view.' + [tickerData?.snapshot?.id, tickerData?.ticker, timeframe].join('.');
   const isPkg1 = activePackage === 'pkg1_elliott_wave';
   const isPkg6 = activePackage === 'pkg6_relative_strength';
   const defaultUseLog = isPkg1 ? activeVariant?.scale_mode === 'log' : timeframe === 'weekly';
@@ -377,6 +387,10 @@ export function ChartWorkbench({
         vertLine: { color: '#475569', labelBackgroundColor: '#1e2433' },
         horzLine: { color: '#475569', labelBackgroundColor: '#1e2433' },
       },
+      leftPriceScale: {
+        visible: Boolean(isPkg6 && !clean && activeVariant.overlays.rs_line?.length),
+        borderColor: '#252a38',
+      },
       rightPriceScale: {
         borderColor: '#252a38',
         mode: useLog ? PriceScaleMode.Logarithmic : PriceScaleMode.Normal,
@@ -384,12 +398,14 @@ export function ChartWorkbench({
       },
       timeScale: {
         borderColor: '#252a38',
-        rightOffset: 18,
+        rightOffset: 6,
+        lockVisibleTimeRangeOnResize: true,
         barSpacing: timeframe === 'weekly' ? 8 : 6,
       },
       autoSize: true,
     });
     chartApiRef.current = chart;
+    chart.panes()[0].setStretchFactor(1);
 
     const candleSeries = chart.addSeries(CandlestickSeries, {
       upColor: '#10b981',
@@ -461,10 +477,11 @@ export function ChartWorkbench({
       point?: { x: number; y: number };
       time?: Time;
       logical?: Logical;
+      paneIndex?: number;
     }) => {
       const mode = pickModeRef.current;
       const cs = candlesRef.current;
-      if (!mode || !param.point || cs.length === 0) return;
+      if ((param.paneIndex ?? 0) !== 0 || !mode || !param.point || cs.length === 0) return;
 
       let idx = -1;
       if (typeof param.time === 'string') {
@@ -520,7 +537,7 @@ export function ChartWorkbench({
     chart.subscribeClick(handleChartClick);
 
     // EMAs (50 / 200) on Package 1
-    if (isPkg1 && showEmas) {
+    if (!clean && isPkg1 && showEmas) {
       if (overlays.ema_50 && overlays.ema_50.length > 0) {
         const ema50 = chart.addSeries(LineSeries, {
           color: 'rgba(56, 189, 248, 0.45)',
@@ -543,7 +560,7 @@ export function ChartWorkbench({
       }
     }
 
-    if (isPkg1) {
+    if (!clean && isPkg1) {
       const cycles = overlays.wave_cycles ?? [];
       const isolatedCycle =
         isolatedCycleId !== null
@@ -581,7 +598,7 @@ export function ChartWorkbench({
         candleTimes,
       );
       candleSeries.attachPrimitive(wavePrimitive);
-    } else if (overlays.price_lines) {
+    } else if (!clean && overlays.price_lines) {
       // Package 6 horizontal 52W High reference line
       for (const pl of overlays.price_lines) {
         candleSeries.createPriceLine({
@@ -595,20 +612,46 @@ export function ChartWorkbench({
       }
     }
 
-    if (zoom.current?.bars === tfData.candles && zoom.current.range) {
-      chart.timeScale().setVisibleLogicalRange(zoom.current.range);
-    } else {
-      chart.timeScale().fitContent();
+    if (isPkg6 && !clean) mountRelativeStrength(chart, overlays);
+    const indexByDate = new Map(candleTimes.map((date, i) => [date, i]));
+    chart.subscribeCrosshairMove(({time}) => {
+      cursor.current?.(typeof time === 'string' ? indexByDate.get(time) ?? null : null);
+    });
+    const axis = chart.timeScale();
+    const targets = periods.map(label => ({ label, range: periodRange(tfData.candles, label, timeframe === 'weekly') }));
+    const showRange = () => {
+      const view = axis.getVisibleLogicalRange();
+      if (view && view.from <= 0 && view.to >= candleTimes.length - 1) {
+        selectedRange.current?.('All');
+        return;
+      }
+      selectedRange.current?.(targets.find(({range}) => view && range &&
+        Math.abs(range.from - view.from) < 0.1 && Math.abs(range.to - view.to) < 0.1)?.label ?? '');
+    };
+    axis.subscribeVisibleLogicalRangeChange(showRange);
+    // A temporary backtest jump must never replace the user's own viewport.
+    const save = !focusRange ? rememberView(chart, viewKey) : null;
+    if (focusRange) {
+      const pad = timeframe === 'weekly' ? 8 : 22;
+      const first = candleTimes.findIndex(t => t >= focusRange.from);
+      const last = candleTimes.findIndex(t => t >= focusRange.to);
+      const from = Math.max(0, first - pad);
+      const to = last < 0 ? candleTimes.length - 1 : Math.min(candleTimes.length - 1, last + pad);
+      if (from < to) axis.setVisibleRange({from: candleTimes[from], to: candleTimes[to]});
+      else axis.fitContent();
     }
 
     return () => {
-      zoom.current = {bars: tfData.candles, range: chart.timeScale().getVisibleLogicalRange()};
+      save?.();
+      axis.unsubscribeVisibleLogicalRangeChange(showRange);
+      cursor.current?.(null);
       chart.unsubscribeClick(handleChartClick);
       gannLabPrimRef.current = null;
       chartApiRef.current = null;
       chart.remove();
     };
   }, [
+    clean, viewKey, focusRange, isPkg6,
     activeVariant,
     degreeMode,
     isPkg1,
@@ -628,133 +671,28 @@ export function ChartWorkbench({
   useEffect(() => {
     const chart = chartApiRef.current;
     if (!chart || !tfData) return;
-    const clear = mountStudies(chart, tfData.candles, custom.studies);
+    const clear = mountStudies(chart, tfData.candles, custom.studies, chart.panes().length);
     return () => { if (chartApiRef.current === chart) clear(); };
-  }, [custom.studies, activeVariant, degreeMode, isPkg1, isolatedCycleId, macroGeometry,
+  }, [clean, viewKey, focusRange, isPkg6, custom.studies, activeVariant, degreeMode, isPkg1, isolatedCycleId, macroGeometry,
       selectedTrade, showBacktestSignals, showEmas, showGannFan, showMacroFibs,
       showPastCycles, tfData, timeframe]);
-
-  // Smoothly zoom chart to isolated cycle or audited backtest trade
-  useEffect(() => {
-    const chart = chartApiRef.current;
-    if (!chart || !tfData) return;
-    if (!focusRange) {
-      chart.timeScale().fitContent();
-      return;
-    }
-    const times = tfData.candles.map((c) => c.time);
-    const pad = timeframe === 'weekly' ? 8 : 22;
-    const rawFrom = times.findIndex((t) => t >= focusRange.from);
-    const fromIdx = Math.max(0, (rawFrom === -1 ? 0 : rawFrom) - pad);
-    const rawTo = times.findIndex((t) => t >= focusRange.to);
-    const toIdx = Math.min(
-      times.length - 1,
-      (rawTo === -1 ? times.length - 1 : rawTo) + pad,
-    );
-    if (fromIdx < toIdx && times[fromIdx] && times[toIdx]) {
-      try {
-        chart.timeScale().setVisibleRange({
-          from: times[fromIdx] as Time,
-          to: times[toIdx] as Time,
-        });
-      } catch {
-        chart.timeScale().fitContent();
-      }
-    }
-  }, [focusRange, tfData, timeframe]);
-
-  // Package 6 Dedicated Lower Relative Strength & Mansfield RS Chart
-  useEffect(() => {
-    const container = rsContainerRef.current;
-    if (!container || !tfData || !activeVariant || !isPkg6) return;
-
-    const overlays = activeVariant.overlays;
-    const chart: IChartApi = createChart(container, {
-      layout: {
-        background: { type: ColorType.Solid, color: '#0f1117' },
-        textColor: '#94a3b8',
-        fontFamily: '"JetBrains Mono", ui-monospace, monospace',
-        fontSize: 10,
-      },
-      grid: {
-        vertLines: { color: '#171b26' },
-        horzLines: { color: '#171b26' },
-      },
-      rightPriceScale: { borderColor: '#252a38' },
-      timeScale: { borderColor: '#252a38', rightOffset: 8 },
-      autoSize: true,
-    });
-
-    if (overlays.mansfield_rs && overlays.mansfield_rs.length > 0) {
-      const mf = chart.addSeries(HistogramSeries, {
-        priceScaleId: 'right',
-        priceLineVisible: false,
-      });
-      mf.setData(
-        overlays.mansfield_rs.map((p) => ({
-          time: p.time as Time,
-          value: p.value,
-          color: p.value >= 0 ? 'rgba(16, 185, 129, 0.55)' : 'rgba(239, 68, 68, 0.5)',
-        })),
-      );
-      mf.createPriceLine({
-        price: 0,
-        color: '#64748b',
-        lineWidth: 1,
-        lineStyle: LineStyle.Dashed,
-        axisLabelVisible: false,
-        title: 'SPY Baseline',
-      });
-    }
-
-    if (overlays.rs_line && overlays.rs_line.length > 0) {
-      const rs = chart.addSeries(LineSeries, {
-        color: '#38bdf8',
-        lineWidth: 2,
-        priceScaleId: 'left',
-        priceLineVisible: false,
-      });
-      chart.priceScale('left').applyOptions({
-        visible: true,
-        borderColor: '#252a38',
-      });
-      rs.setData(overlays.rs_line.map((p) => ({ time: p.time as Time, value: p.value })));
-    }
-
-    if (overlays.rs_ma && overlays.rs_ma.length > 0) {
-      const rsMa = chart.addSeries(LineSeries, {
-        color: '#f59e0b',
-        lineWidth: 1,
-        lineStyle: LineStyle.Dashed,
-        priceScaleId: 'left',
-        priceLineVisible: false,
-        lastValueVisible: false,
-      });
-      rsMa.setData(overlays.rs_ma.map((p) => ({ time: p.time as Time, value: p.value })));
-    }
-
-    chart.timeScale().fitContent();
-    return () => {
-      chart.remove();
-    };
-  }, [activeVariant, isPkg6, tfData]);
 
   const posChg = (tickerData?.change_pct ?? 0) >= 0;
 
   return (
-    <section className="flex min-w-0 flex-1 flex-col bg-[#0f1117]">
+    <section ref={section} className="flex min-w-0 flex-1 flex-col bg-[#0f1117]">
       {/* Chart Top Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#252a38] bg-[#151821] px-4 py-2">
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 border-b border-[#252a38] bg-[#151821] px-3 py-2">
+        <div className="flex items-center flex-wrap gap-2">
           {tickerData && (
-            <div className="flex items-baseline gap-2.5 shrink-0">
+            <div className="flex items-baseline gap-1.5 shrink-0">
               <h1 className="font-mono-num text-base font-bold text-slate-100">
                 {tickerData.ticker}
               </h1>
-              <span className="font-mono-num text-sm font-semibold text-slate-200">
+              <span title="Last closing price" className="font-mono-num text-sm font-semibold text-slate-200">
                 ${tickerData.price.toFixed(2)}
               </span>
-              <span
+              <span title="Latest daily change"
                 className={`font-mono-num text-xs font-medium ${
                   posChg ? 'text-emerald-400' : 'text-red-400'
                 }`}
@@ -771,13 +709,13 @@ export function ChartWorkbench({
               <button
                 type="button"
                 disabled
-                title="Monthly timeframe unlocks in Phase 3"
+                title="Monthly data is unavailable"
                 className="rounded px-2 py-0.5 text-xs font-mono-num text-slate-600 cursor-not-allowed"
               >
                 M
               </button>
               <button
-                id="workbench-tf-weekly"
+                id="workbench-tf-weekly" title="Weekly (W)"
                 type="button"
                 onClick={() => onTimeframeChange('weekly')}
                 className={`rounded px-2 py-0.5 text-xs font-mono-num font-medium cursor-pointer ${
@@ -789,7 +727,7 @@ export function ChartWorkbench({
                 W
               </button>
               <button
-                id="workbench-tf-daily"
+                id="workbench-tf-daily" title="Daily (D)"
                 type="button"
                 onClick={() => onTimeframeChange('daily')}
                 className={`rounded px-2 py-0.5 text-xs font-mono-num font-medium cursor-pointer ${
@@ -802,7 +740,6 @@ export function ChartWorkbench({
               </button>
             </div>
 
-            <Indicators {...custom} bars={candles.length}/>
             <button
               id="workbench-toggle-log"
               type="button"
@@ -818,8 +755,33 @@ export function ChartWorkbench({
             </button>
           </div>
 
+        </div>
+
+        {/* Eligible Package Tabs */}
+        <div className="flex flex-wrap items-center gap-1">
+          <button id="chart-clean" title="Toggle Package overlays (C). Your own studies stay visible." aria-pressed={clean} onClick={toggleClean}
+            className="flex items-center gap-1 rounded-md border border-[#30394a] px-2 py-1 text-xs text-slate-400 hover:text-white aria-pressed:border-sky-500/50 aria-pressed:bg-sky-500/15 aria-pressed:text-sky-300 cursor-pointer">
+            <EyeOff size={14}/> Clean
+          </button>
+          {packageIds.map(id => {
+            const pkg = packages[id];
+            const Icon = id === 'pkg1_elliott_wave' ? Layers : TrendingUp;
+            return <button key={id} type="button" id={`workbench-pkg-${pkg.shortcut}`}
+              onClick={() => { setClean(false); onActivePackageChange(id); }}
+              className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                clean || activePackage !== id
+                  ? 'border-[#252a38] bg-[#0f1117] text-slate-400 hover:text-slate-200'
+                  : isPkg1 ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+                  : 'border-sky-500/40 bg-sky-500/15 text-sky-300'
+              }`}>
+              <Icon className="h-3.5 w-3.5" />
+              <span>{pkg.shortcut} · {pkg.name}</span>
+            </button>;
+          })}
+        </div>
           {/* Shared Cross-Package Macro Geometry & Gann Lab Toggles */}
-          <div className="flex shrink-0 items-center gap-1">
+          <div className="flex flex-wrap items-center gap-1">
+            <Indicators {...custom} bars={candles.length}/>
             <button
               id="workbench-toggle-macro-fibs"
               aria-pressed={showMacroFibs}
@@ -951,30 +913,10 @@ export function ChartWorkbench({
               <span className="truncate">Reset · {focusRange.label}</span>
             </button>
           )}
-        </div>
-
-        {/* Eligible Package Tabs */}
-        <div className="flex shrink-0 items-center gap-1.5">
-          {packageIds.map(id => {
-            const pkg = packages[id];
-            const Icon = id === 'pkg1_elliott_wave' ? Layers : TrendingUp;
-            return <button key={id} type="button" id={`workbench-pkg-${pkg.shortcut}`}
-              onClick={() => onActivePackageChange(id)}
-              className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
-                activePackage !== id
-                  ? 'border-[#252a38] bg-[#0f1117] text-slate-400 hover:text-slate-200'
-                  : isPkg1 ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
-                  : 'border-sky-500/40 bg-sky-500/15 text-sky-300'
-              }`}>
-              <Icon className="h-3.5 w-3.5" />
-              <span>{pkg.shortcut} · {pkg.name}</span>
-            </button>;
-          })}
-        </div>
       </div>
 
       {/* Slim Package-Specific Context Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#252a38] bg-[#12151e] px-4 py-1.5 text-xs">
+      {!clean && <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#252a38] bg-[#12151e] px-4 py-1.5 text-xs">
         {isPkg1 ? (
           <>
             <div className="flex flex-wrap items-center gap-2.5">
@@ -1072,7 +1014,7 @@ export function ChartWorkbench({
               </label>
             </div>
 
-            <div className="flex items-center gap-2.5 text-[10px] font-mono-num text-slate-400 whitespace-nowrap">
+            <div className="flex flex-wrap items-center gap-2.5 text-[10px] font-mono-num text-slate-400">
               <span>
                 <strong className="text-slate-200 uppercase">
                   {effectiveUseLog ? 'log' : 'linear'}
@@ -1085,19 +1027,20 @@ export function ChartWorkbench({
             </div>
           </>
         ) : (
-          <div className="flex w-full items-center justify-between gap-4 text-[11px] text-slate-400">
+          <div className="flex w-full flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
             <span className="truncate">
-              Benchmark: <strong className="font-mono-num text-slate-200">SPY</strong> · RS Line (left) &amp; Mansfield RS (right)
+              Benchmark: <strong className="font-mono-num text-slate-200">SPY</strong> · Rank {String(activeVariant?.metrics.rs_rank ?? '—')}/{String(activeVariant?.metrics.rs_rank_total ?? '—')}
             </span>
             <div className="flex shrink-0 items-center gap-3 font-mono-num whitespace-nowrap">
-              <span className="text-sky-400">― RS Line</span>
+              <span className="text-sky-400">― RS Line (left)</span>
               <span className="text-amber-400">--- RS MA</span>
               <span className="text-emerald-400">▮ Mansfield &gt; 0</span>
             </div>
           </div>
         )}
-      </div>
+      </div>}
 
+      <CandleReadout key={viewKey} cursor={cursor} bars={candles}/>
       {custom.studies.some(s => s.visible) && <div className="flex flex-wrap gap-3 border-b border-slate-800 px-4 py-1 text-[11px]">
         {custom.studies.map((s,i) => s.visible && <button key={i} style={{color:s.color}}
           title="Hide this chart indicator" onClick={() => custom.setStudies(
@@ -1116,7 +1059,7 @@ export function ChartWorkbench({
           <>
             <div
               ref={mainContainerRef}
-              className={`w-full ${isPkg6 ? 'h-[62%]' : 'h-full'} min-h-[300px] ${
+              className={`w-full h-full min-h-0 ${
                 pickMode ? 'cursor-crosshair' : ''
               }`}
             />
@@ -1171,21 +1114,11 @@ export function ChartWorkbench({
               />
             )}
 
-            {isPkg6 && (
-              <div className="flex h-[38%] min-h-[165px] flex-col border-t border-[#252a38]">
-                <div className="flex items-center justify-between bg-[#12151e] px-3 py-1 text-[10px] font-mono-num text-slate-400">
-                  <span>RELATIVE STRENGTH VS SPY &amp; MANSFIELD RS</span>
-                  <span>
-                    RANK #{String(activeVariant?.metrics.rs_rank ?? '—')} /{' '}
-                    {String(activeVariant?.metrics.rs_rank_total ?? '—')}
-                  </span>
-                </div>
-                <div ref={rsContainerRef} className="w-full flex-1" />
-              </div>
-            )}
           </>
         )}
       </div>
+      <ChartNavigation {...panels} section={section} chartRef={chartApiRef} selectedRange={selectedRange}
+        toggleClean={toggleClean} bars={candles} timeframe={timeframe} onTimeframeChange={onTimeframeChange}/>
     </section>
   );
 }

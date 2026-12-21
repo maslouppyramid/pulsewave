@@ -36,7 +36,16 @@ export default function App() {
   const [degreeMode, setDegreeMode] = useState<DegreeMode>('active_sub');
   const [inspectorTab, setInspectorTab] = useState<InspectorTab>('live');
   const [showBacktestSignals, setShowBacktestSignals] = useState(false);
-  const [railCollapsed, setRailCollapsed] = useState(false);
+  const [railCollapsed, setRailCollapsed] = useState(() => window.innerWidth < 1024);
+  const [inspectorCollapsed, setInspectorCollapsed] = useState(() => window.innerWidth < 1260);
+  const toggleRail = () => {
+    if (window.innerWidth < 1260) setInspectorCollapsed(true);
+    setRailCollapsed(value => !value);
+  };
+  const toggleInspector = () => {
+    if (window.innerWidth < 1260) setRailCollapsed(true);
+    setInspectorCollapsed(value => !value);
+  };
 
   const [focusRange, setFocusRange] = useState<ChartFocusRange | null>(null);
   const [isolatedCycleId, setIsolatedCycleId] = useState<number | null>(null);
@@ -204,7 +213,7 @@ export default function App() {
   useEffect(() => {
     if (view !== 'workbench') return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (document.querySelector("dialog[open]")) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector("dialog[open]")) return;
       const target = e.target as HTMLElement | null;
       if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
 
@@ -294,15 +303,19 @@ export default function App() {
           onExportWatchlist={exportWatchlistJson}
         />
       ) : (
-        <div className="flex min-h-0 flex-1 flex-col lg:flex-row overflow-hidden">
+        <div className="flex min-h-0 flex-1 overflow-hidden relative">
+          <div className={railCollapsed ? 'hidden' : 'flex max-lg:absolute max-lg:inset-y-0 max-lg:left-0 max-lg:z-50'}>
           <WatchlistRail
             groups={groups}
             rows={indexData?.tickers ?? []}
             selectedTicker={selectedTicker}
             timeframe={timeframe}
             collapsed={railCollapsed}
-            onToggleCollapse={() => setRailCollapsed((c) => !c)}
-            onSelectTicker={(sym) => setSelectedTicker(sym)}
+            onToggleCollapse={toggleRail}
+            onSelectTicker={(sym) => {
+              setSelectedTicker(sym);
+              if (window.innerWidth < 1024) setRailCollapsed(true);
+            }}
             onCreateGroup={createGroup}
             onAddTicker={(sym, gid) => {
               const added = addTicker(sym, gid);
@@ -311,7 +324,9 @@ export default function App() {
             onRemoveTicker={removeTicker}
             onResetWatchlist={resetWatchlist}
           />
+          </div>
           <ChartWorkbench
+            panels={{railCollapsed, inspectorCollapsed, toggleRail, toggleInspector}}
             tickerData={activeTickerData}
             directPage={directPage}
             loading={!activeTickerData && !tickerError}
@@ -333,6 +348,8 @@ export default function App() {
             focusRange={focusRange}
             onClearFocus={handleClearFocus}
           />
+          {!inspectorCollapsed && <div className="flex max-lg:absolute max-lg:inset-y-0 max-lg:right-0 max-lg:z-50 max-lg:w-[min(100%,410px)] max-lg:pt-7 max-lg:bg-[#151821]">
+            <button onClick={toggleInspector} className="lg:hidden absolute top-1 right-3 text-xs text-sky-300">Close inspector</button>
           <SignalInspector
             through={activeTickerData?.timeframes[timeframe].candles.at(-1)?.time}
             version={activeTickerData?.snapshot?.packages[activePackage].version}
@@ -346,6 +363,7 @@ export default function App() {
             onSelectCycle={handleSelectCycle}
             onSelectTrade={handleSelectTrade}
           />
+          </div>}
         </div>
       )}
     </div>
