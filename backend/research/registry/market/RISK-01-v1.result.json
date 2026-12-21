@@ -1,0 +1,485 @@
+{
+  "study": "RISK-01",
+  "parent": "4a8c5bf8bd0d6270",
+  "run_id": "f67823921d9f1f6c88b8244744c24e972da4def6903b74c78caef92a05e7fd0d",
+  "plan_id": "fa442b1bac3912d33042ff9b9e661fade411750d8653a4d3e29815d0a1fa5df5",
+  "code_revision": "b136cf55127739124a45349dbf32932e44220ad7",
+  "engine_sha256": "cb0f9a9ebcb4b9b0b972a24cd525744d31352f4fa28d94c5f47420a697dd5183",
+  "audit_sha256": "6d1035280b882049d9221d830130349b32d9d24b6f566c84bdcf8d18f1e6514a",
+  "verdict": "INCONCLUSIVE",
+  "evaluated_holdout": false,
+  "primary_horizon": 20,
+  "scores": {
+    "blocks": {
+      "2013": {
+        "n": 988,
+        "forecast_error": 0.11113119627467186,
+        "baseline_error": 0.10678022716326835,
+        "skill": -0.04074695500273484,
+        "calibration": {
+          "elevated": {
+            "n": 241,
+            "events": 16,
+            "baseline": 0.2743362831858408,
+            "forecast": 0.4030612244897958,
+            "event": 0.06639004149377593
+          },
+          "ordinary": {
+            "n": 747,
+            "events": 53,
+            "baseline": 0.27433628318584075,
+            "forecast": 0.2274837511606314,
+            "event": 0.07095046854082998
+          }
+        },
+        "events": 69,
+        "warnings": {
+          "tp": 16,
+          "fp": 225,
+          "fn": 53,
+          "tn": 694,
+          "frequency": 0.24392712550607287,
+          "precision": 0.06639004149377593,
+          "recall": 0.2318840579710145,
+          "false_share": 0.9336099585062241,
+          "false_positive_rate": 0.24483133841131666
+        },
+        "episodes": {
+          "total": 6,
+          "warned": 1,
+          "missed": 5,
+          "any_member": 3,
+          "recent": 4,
+          "median_lead": 14.0
+        },
+        "supported": true,
+        "training_end": "2012-12-31",
+        "training_ordinary": 1077,
+        "training_elevated": 392
+      },
+      "2017": {
+        "n": 987,
+        "forecast_error": 0.13091407933228308,
+        "baseline_error": 0.13350251860403314,
+        "skill": 0.01938869242929675,
+        "calibration": {
+          "elevated": {
+            "n": 259,
+            "events": 63,
+            "baseline": 0.19055308841340332,
+            "forecast": 0.2748815165876777,
+            "event": 0.24324324324324326
+          },
+          "ordinary": {
+            "n": 728,
+            "events": 92,
+            "baseline": 0.1905530884134033,
+            "forecast": 0.1616052060737527,
+            "event": 0.12637362637362637
+          }
+        },
+        "events": 155,
+        "warnings": {
+          "tp": 63,
+          "fp": 196,
+          "fn": 92,
+          "tn": 636,
+          "frequency": 0.2624113475177305,
+          "precision": 0.24324324324324326,
+          "recall": 0.4064516129032258,
+          "false_share": 0.7567567567567568,
+          "false_positive_rate": 0.23557692307692307
+        },
+        "episodes": {
+          "total": 7,
+          "warned": 2,
+          "missed": 5,
+          "any_member": 3,
+          "recent": 3,
+          "median_lead": 7.5
+        },
+        "supported": true,
+        "training_end": "2016-12-30",
+        "training_ordinary": 1844,
+        "training_elevated": 633
+      },
+      "2021": {
+        "n": 733,
+        "forecast_error": 0.1488592064440365,
+        "baseline_error": 0.15987744803749948,
+        "skill": 0.06891679676347251,
+        "calibration": {
+          "elevated": {
+            "n": 171,
+            "events": 77,
+            "baseline": 0.17996555683122842,
+            "forecast": 0.265695067264574,
+            "event": 0.4502923976608187
+          },
+          "ordinary": {
+            "n": 562,
+            "events": 69,
+            "baseline": 0.17996555683122845,
+            "forecast": 0.15046296296296302,
+            "event": 0.12277580071174377
+          }
+        },
+        "events": 146,
+        "warnings": {
+          "tp": 77,
+          "fp": 94,
+          "fn": 69,
+          "tn": 493,
+          "frequency": 0.23328785811732605,
+          "precision": 0.4502923976608187,
+          "recall": 0.5273972602739726,
+          "false_share": 0.5497076023391813,
+          "false_positive_rate": 0.16013628620102216
+        },
+        "episodes": {
+          "total": 6,
+          "warned": 1,
+          "missed": 5,
+          "any_member": 3,
+          "recent": 2,
+          "median_lead": 16.0
+        },
+        "supported": true,
+        "training_end": "2020-12-31",
+        "training_ordinary": 2592,
+        "training_elevated": 892
+      },
+      "2024": {
+        "n": 720,
+        "forecast_error": 0.1256447640490151,
+        "baseline_error": 0.12237761005369323,
+        "skill": -0.02669731819315957,
+        "calibration": {
+          "elevated": {
+            "n": 200,
+            "events": 32,
+            "baseline": 0.1824404059476044,
+            "forecast": 0.2953904045155222,
+            "event": 0.16
+          },
+          "ordinary": {
+            "n": 520,
+            "events": 69,
+            "baseline": 0.18244040594760444,
+            "forecast": 0.1446124763705104,
+            "event": 0.1326923076923077
+          }
+        },
+        "events": 101,
+        "warnings": {
+          "tp": 32,
+          "fp": 168,
+          "fn": 69,
+          "tn": 451,
+          "frequency": 0.2777777777777778,
+          "precision": 0.16,
+          "recall": 0.31683168316831684,
+          "false_share": 0.84,
+          "false_positive_rate": 0.27140549273021003
+        },
+        "episodes": {
+          "total": 6,
+          "warned": 0,
+          "missed": 6,
+          "any_member": 3,
+          "recent": 2,
+          "median_lead": null
+        },
+        "supported": true,
+        "training_end": "2023-12-29",
+        "training_ordinary": 3174,
+        "training_elevated": 1063
+      }
+    },
+    "pooled": {
+      "n": 3428,
+      "forecast_error": 0.1279427790720854,
+      "baseline_error": 0.12910382116383784,
+      "skill": 0.008993088518108427,
+      "calibration": {
+        "elevated": {
+          "n": 871,
+          "events": 188,
+          "baseline": 0.2097938984552469,
+          "forecast": 0.3132537374323719,
+          "event": 0.2158438576349024
+        },
+        "ordinary": {
+          "n": 2557,
+          "events": 283,
+          "baseline": 0.21105260302568843,
+          "forecast": 0.17494627494584836,
+          "event": 0.11067657411028549
+        }
+      },
+      "events": 471,
+      "warnings": {
+        "tp": 188,
+        "fp": 683,
+        "fn": 283,
+        "tn": 2274,
+        "frequency": 0.2540840140023337,
+        "precision": 0.2158438576349024,
+        "recall": 0.3991507430997877,
+        "false_share": 0.7841561423650976,
+        "false_positive_rate": 0.2309773419005749
+      },
+      "episodes": {
+        "total": 25,
+        "warned": 4,
+        "missed": 21,
+        "any_member": 12,
+        "recent": 11,
+        "median_lead": 12.0
+      }
+    },
+    "disjoint": {
+      "n": 173,
+      "forecast_error": 0.1305742463207183,
+      "baseline_error": 0.1303770633874327,
+      "skill": -0.0015124050823236423,
+      "calibration": {
+        "elevated": {
+          "n": 42,
+          "events": 8,
+          "baseline": 0.2082959582610045,
+          "forecast": 0.3113669361661018,
+          "event": 0.19047619047619047
+        },
+        "ordinary": {
+          "n": 131,
+          "events": 16,
+          "baseline": 0.21162304236541388,
+          "forecast": 0.17546375171498824,
+          "event": 0.12213740458015267
+        }
+      },
+      "events": 24,
+      "warnings": {
+        "tp": 8,
+        "fp": 34,
+        "fn": 16,
+        "tn": 115,
+        "frequency": 0.24277456647398843,
+        "precision": 0.19047619047619047,
+        "recall": 0.3333333333333333,
+        "false_share": 0.8095238095238095,
+        "false_positive_rate": 0.22818791946308725
+      }
+    },
+    "bootstrap": {
+      "valid": 5000,
+      "ci95": [
+        -0.030435631932081923,
+        0.04520237545380609
+      ]
+    },
+    "leave_episode_out": [
+      {
+        "block": "2013",
+        "episode": 1,
+        "n": 3389,
+        "forecast_error": 0.12839744254577365,
+        "baseline_error": 0.129590267353612,
+        "skill": 0.009204586364371825
+      },
+      {
+        "block": "2013",
+        "episode": 2,
+        "n": 3377,
+        "forecast_error": 0.12689193783183556,
+        "baseline_error": 0.1284468513384191,
+        "skill": 0.012105501149941134
+      },
+      {
+        "block": "2013",
+        "episode": 3,
+        "n": 3372,
+        "forecast_error": 0.1263599381012335,
+        "baseline_error": 0.12812417932609585,
+        "skill": 0.013769775807672358
+      },
+      {
+        "block": "2013",
+        "episode": 4,
+        "n": 3353,
+        "forecast_error": 0.12522131182766025,
+        "baseline_error": 0.12748150704533992,
+        "skill": 0.017729592864601296
+      },
+      {
+        "block": "2013",
+        "episode": 5,
+        "n": 3354,
+        "forecast_error": 0.12627998297556495,
+        "baseline_error": 0.12773506511227004,
+        "skill": 0.011391407170976642
+      },
+      {
+        "block": "2013",
+        "episode": 6,
+        "n": 3387,
+        "forecast_error": 0.12825161147114425,
+        "baseline_error": 0.12935584304741365,
+        "skill": 0.008536387303854975
+      },
+      {
+        "block": "2017",
+        "episode": 1,
+        "n": 3344,
+        "forecast_error": 0.12499942215752508,
+        "baseline_error": 0.12606755316964327,
+        "skill": 0.008472687739729978
+      },
+      {
+        "block": "2017",
+        "episode": 2,
+        "n": 3321,
+        "forecast_error": 0.12188374755603891,
+        "baseline_error": 0.12296202357941398,
+        "skill": 0.008769179231006063
+      },
+      {
+        "block": "2017",
+        "episode": 3,
+        "n": 3385,
+        "forecast_error": 0.12843654058333906,
+        "baseline_error": 0.12955124757408457,
+        "skill": 0.008604370946779571
+      },
+      {
+        "block": "2017",
+        "episode": 4,
+        "n": 3375,
+        "forecast_error": 0.12680308998751,
+        "baseline_error": 0.12817713298805292,
+        "skill": 0.010719876225277924
+      },
+      {
+        "block": "2017",
+        "episode": 5,
+        "n": 3346,
+        "forecast_error": 0.12360003814799038,
+        "baseline_error": 0.12434921528683086,
+        "skill": 0.0060247838083448135
+      },
+      {
+        "block": "2017",
+        "episode": 6,
+        "n": 3386,
+        "forecast_error": 0.12793904629067576,
+        "baseline_error": 0.12952371043053162,
+        "skill": 0.01223454867520779
+      },
+      {
+        "block": "2017",
+        "episode": 7,
+        "n": 3348,
+        "forecast_error": 0.1267372564717302,
+        "baseline_error": 0.12799371916732608,
+        "skill": 0.009816596499968133
+      },
+      {
+        "block": "2021",
+        "episode": 1,
+        "n": 3387,
+        "forecast_error": 0.12880469302592065,
+        "baseline_error": 0.1298966251873317,
+        "skill": 0.008406162668478157
+      },
+      {
+        "block": "2021",
+        "episode": 2,
+        "n": 3273,
+        "forecast_error": 0.11856820707811233,
+        "baseline_error": 0.11784364219408222,
+        "skill": -0.006148527578915042
+      },
+      {
+        "block": "2021",
+        "episode": 3,
+        "n": 3347,
+        "forecast_error": 0.1234705936075405,
+        "baseline_error": 0.12494238454761522,
+        "skill": 0.011779757088867027
+      },
+      {
+        "block": "2021",
+        "episode": 4,
+        "n": 3380,
+        "forecast_error": 0.12813775046704998,
+        "baseline_error": 0.12934108898006605,
+        "skill": 0.009303605857234776
+      },
+      {
+        "block": "2021",
+        "episode": 5,
+        "n": 3383,
+        "forecast_error": 0.12810364840957808,
+        "baseline_error": 0.1292551118999586,
+        "skill": 0.008908456102469264
+      },
+      {
+        "block": "2021",
+        "episode": 6,
+        "n": 3356,
+        "forecast_error": 0.1266607782978995,
+        "baseline_error": 0.12793647811782374,
+        "skill": 0.00997135327384402
+      },
+      {
+        "block": "2024",
+        "episode": 1,
+        "n": 3381,
+        "forecast_error": 0.12805153502746922,
+        "baseline_error": 0.12930872884946998,
+        "skill": 0.009722420390229636
+      },
+      {
+        "block": "2024",
+        "episode": 2,
+        "n": 3372,
+        "forecast_error": 0.12621351904897593,
+        "baseline_error": 0.1276815124091071,
+        "skill": 0.01149730554120898
+      },
+      {
+        "block": "2024",
+        "episode": 3,
+        "n": 3343,
+        "forecast_error": 0.12306670247315556,
+        "baseline_error": 0.12413074124054783,
+        "skill": 0.008571919870600908
+      },
+      {
+        "block": "2024",
+        "episode": 4,
+        "n": 3388,
+        "forecast_error": 0.1287868317094777,
+        "baseline_error": 0.12986017724454943,
+        "skill": 0.008265394040318008
+      },
+      {
+        "block": "2024",
+        "episode": 5,
+        "n": 3372,
+        "forecast_error": 0.12611157123482755,
+        "baseline_error": 0.1276815124091071,
+        "skill": 0.012295759539950213
+      },
+      {
+        "block": "2024",
+        "episode": 6,
+        "n": 3383,
+        "forecast_error": 0.1251613951658628,
+        "baseline_error": 0.12624814491097427,
+        "skill": 0.008608045257835761
+      }
+    ]
+  }
+}

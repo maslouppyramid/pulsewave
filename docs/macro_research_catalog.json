@@ -1,7 +1,7 @@
 {
-  "version": "1.0",
+  "version": "1.1",
   "basis_commit": "c15aed3",
-  "scope": "US market research priorities. Proposed designs only. Rank gives reading order within stages, never a performance score. Prior findings are outside the queue.",
+  "scope": "US market research priorities. Check recorded outcomes before planning a trial. Rank gives reading order within stages, never a performance score. Prior findings are outside the queue.",
   "review": "Targeted evidence review. Grade measures fit to the forecast question, not effectiveness. See MACRO_RESEARCH_MASTER_PLAN.md for methods and safeguards.",
   "candidates": [
     {
@@ -9,7 +9,7 @@
       "id": "RISK-01",
       "area": "Volatility and risk",
       "indicator": "SPY realized volatility",
-      "stage": "Design next",
+      "stage": "Prior finding",
       "evidence_fit": "Related",
       "horizon": "20 sessions",
       "rationale": "Volatility tends to persist. A wider distribution of returns may put a fixed loss threshold within reach more often.",
@@ -24,7 +24,30 @@
         "rv",
         "vm",
         "cv"
-      ]
+      ],
+      "result": {
+        "study": "RISK-01",
+        "parent": "4a8c5bf8bd0d6270",
+        "run_id": "f67823921d9f1f6c88b8244744c24e972da4def6903b74c78caef92a05e7fd0d",
+        "plan_id": "fa442b1bac3912d33042ff9b9e661fade411750d8653a4d3e29815d0a1fa5df5",
+        "code_revision": "b136cf55127739124a45349dbf32932e44220ad7",
+        "verdict": "INCONCLUSIVE",
+        "primary_horizon": 20,
+        "evaluated_holdout": false,
+        "plan": "RISK-01-v1.plan.json",
+        "result": "RISK-01-v1.result.json",
+        "summary": "../../../../docs/RISK-01.md",
+        "metric": "Brier skill vs historical loss frequency",
+        "skill": 0.008993088518108427,
+        "ci95": [
+          -0.030435631932081923,
+          0.04520237545380609
+        ],
+        "improved_blocks": 2,
+        "reason": "Below 1% skill, interval spans zero and 1%, only two periods improved.",
+        "next_hypothesis": "MOM-01 independent monthly direction test"
+      },
+      "report": "RISK-01.md"
     },
     {
       "rank": 2,

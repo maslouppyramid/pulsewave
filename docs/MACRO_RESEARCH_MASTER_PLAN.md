@@ -1,11 +1,11 @@
 # PulseWave Macro Research Master Plan
 
-**Phase 3A · Review 1.0 · US markets · 21 December 2026**
+**Phase 3A · Review 1.1 · US markets · 21 December 2026**
 [Research catalog for agents](macro_research_catalog.json) · [Evaluation framework](MACRO_RESEARCH_FRAMEWORK.md) · [Run ledger](../backend/research/registry/market/ledger.jsonl)
 
-**Investigate downside risk first.** Can one volatility reading improve the probability we assign to a 5% loss over the next 20 trading sessions? The answer would help decide when a portfolio merits closer review. It would give no instruction to sell. For market direction, the next independent question is whether SPY’s own 12-month return improves the probability of a gain next month.
+**[RISK-01 is complete](RISK-01.md).** The probability test was inconclusive. Keep volatility descriptive. The next independent question, MOM-01, asks whether SPY’s own 12-month return improves the probability forecast of a gain next month.
 
-The research order below supersedes the provisional queue in the original framework. Existing results and frozen specifications retain their original meanings. This is a planning document. No new study has been run or registered.
+The research order below supersedes the provisional queue in the original framework. Existing results and frozen specifications retain their original meanings. Original ranks are retained for traceability. Skip prior findings when choosing the next study.
 
 ## What matters for an investor
 
@@ -25,7 +25,7 @@ The [200-session study](DIR-SPY-001.md) is a warning about the wrong KPI. Accura
 ## What the evidence changed
 
 - **Momentum stays near the front, with a harder test.** [Moskowitz et al.](https://www.aqr.com/Insights/Research/Journal-Article/Time-Series-Momentum) find trend persistence across 58 contracts. [Huang et al.](https://ideas.repec.org/a/eee/jfinec/v135y2020i3p774-794.html) find weak asset-by-asset evidence. A diversified strategy can make money even if one ETF’s probability forecast barely changes.
-- **Separate warnings from portfolio rules.** [Moreira and Muir](https://www.nber.org/papers/w22208) report benefits from scaling exposure. [Cederburg et al.](https://ideas.repec.org/a/eee/jfinec/v138y2020i1p95-117.html) question real-time performance across 103 strategies. The first study here will score probabilities only.
+- **Separate warnings from portfolio rules.** [Moreira and Muir](https://www.nber.org/papers/w22208) report benefits from scaling exposure. [Cederburg et al.](https://ideas.repec.org/a/eee/jfinec/v138y2020i1p95-117.html) question real-time performance across 103 strategies. RISK-01 scored probabilities as its primary outcome.
 - **Economic indicators need economic targets.** [New York Fed research](https://www.newyorkfed.org/research/current_issues/ci2-7.html) evaluates recessions two to six quarters ahead. [Fed credit research](https://www.federalreserve.gov/econresdata/notes/feds-notes/2016/recession-risk-and-the-excess-bond-premium-20160408.html) records a false alarm in 2002. A credit event and an economic contraction can diverge.
 - **Test regime shifts explicitly.** [BIS analysis](https://www.bis.org/publ/qtrpdf/r_qt2312a.htm) links the change in stock–bond co-movement to the inflation environment. [Stock and Watson](https://www.nber.org/papers/w4014) document a leading index missing the sharp late-1990 declines. Predefine stability checks across expansions, recessions, stress episodes and changing inflation where history permits. Use hindsight labels only for diagnostics.
 - **Defer variations that answer the same question.** Breakouts and pivot rules share price history with momentum. Additional windows increase the odds of a lucky winner. [Sullivan et al.](https://doi.org/10.1111/0022-1082.00163) explain why selection must account for the full rule family.
@@ -36,7 +36,7 @@ Rank is a recommendation about research effort. It combines the relevance of the
 
 | Order | Candidate | Horizon | Stage | Evidence fit |
 |---:|---|---|---|---|
-| 1 | [SPY realized volatility](#risk-01) | 20 sessions | Design next | Related |
+| 1 | [SPY realized volatility](#risk-01) | 20 sessions | Prior finding | Related |
 | 2 | [Twelve-month absolute momentum](#mom-01) | 1 month | Design next | Mixed |
 | 3 | [10-year minus 3-month Treasury yield](#curve-01) | 12 months | Prepare data | Close |
 | 4 | [VIX implied volatility](#iv-01) | 30 calendar days | Prepare data | Close |
@@ -57,9 +57,9 @@ Rank is a recommendation about research effort. It combines the relevance of the
 | — | [200-session average and direction](#dir-spy-001) | 20 sessions | Prior finding | Mixed |
 | — | [200-session average and move size](#size-01) | 20 sessions | Prior finding | Exploratory |
 
-## Next study brief · RISK-01
+## Original study brief · RISK-01
 
-**Proposed design for registration.** Preserve the [original event and flag](../backend/research/registry/MARKET_3A_01.md). Change only the research question from an observed difference in rates to forecast performance. Log this as a new, related study with full disclosure of prior exposure.
+**Archived proposal.** See the [frozen specification](RISK-01_SPEC.md) and [recorded result](RISK-01.md). Preserve the [original event and flag](../backend/research/registry/MARKET_3A_01.md). Change only the research question from an observed difference in rates to forecast performance. Log this as a new, related study with full disclosure of prior exposure.
 
 1. **Observation.** At close, compute the sample standard deviation of 20 daily SPY adjusted log returns. Flag elevated risk only when it exceeds the 75th percentile of the previous 252 such readings, excluding today. Use the original percentile convention.
 2. **Outcome.** Mark one if any adjusted close in sessions 1–20 is at or below 95% of session 1’s adjusted open. A fall followed by a recovery still counts. An intraday low alone does not.
@@ -90,7 +90,9 @@ Each entry lists the relevant sources, the closest documented use and where the 
 
 ### RISK-01
 
-**SPY realized volatility** · Volatility and risk · 20 sessions · Design next · Related
+[Inconclusive](RISK-01.md) · Error reduced by 0.90% with two periods improved. No warning activated.
+
+**SPY realized volatility** · Volatility and risk · 20 sessions · Prior finding · Related
 
 - **Rationale.** Volatility tends to persist. A wider distribution of returns may put a fixed loss threshold within reach more often.
 - **Evidence.** Andersen et al. found volatility persistence using intraday FX data. PulseWave observed 21.58% versus 11.07% loss-event rates after elevated versus ordinary readings. This is the closest local evidence.
