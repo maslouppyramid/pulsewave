@@ -1,0 +1,77 @@
+{
+  "study": "DIR-SPY-001",
+  "version": 1,
+  "status": "frozen",
+  "spec": "docs/MARKET_DIRECTION_SPEC.md",
+  "spec_revision": "87b8d8a44d3cce9734c5f0f5e1f582172f91f837",
+  "spec_sha256": "3078fbded0f11e74362a40bee2c41bd06628c497e2c83b8c7ef875394a61df5a",
+  "asset": "SPY",
+  "input_sha256": "90fed8f9bb488193754d552faba2728b6edf3d704a0bedba614fd177d4d3360b",
+  "calendar": "XNYS",
+  "calendar_sha256": "c77f989add782e4193bc18ad48814a4acf266f687ec3e005faec77a534092aa3",
+  "sessions": 5269,
+  "first": "2006-01-03",
+  "last": "2026-12-11",
+  "environment": {
+    "python": "3.12.14",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "exchange_calendars": "4.13.4"
+  },
+  "lookback": 200,
+  "horizons": [
+    5,
+    20,
+    63,
+    126,
+    252
+  ],
+  "blocks": [
+    [
+      2013,
+      2016
+    ],
+    [
+      2017,
+      2020
+    ],
+    [
+      2021,
+      2023
+    ],
+    [
+      2024,
+      2026
+    ]
+  ],
+  "expected_origins": [
+    3488,
+    3428,
+    3256,
+    3004,
+    2500
+  ],
+  "expected_disjoint": [
+    699,
+    173,
+    52,
+    24,
+    10
+  ],
+  "primary_horizon": 20,
+  "primary_metric": "Brier skill vs expanding historical up frequency",
+  "trial_budget": 1,
+  "min_skill": 0.01,
+  "min_positive_blocks": 3,
+  "min_training_per_state": 50,
+  "min_development_per_state": 200,
+  "min_disjoint": 40,
+  "resamples": 5000,
+  "min_valid": 4950,
+  "min_block_length": 63,
+  "seed": 3102,
+  "sampling": "PCG64 reset per horizon, period then circular segment then replicate. Same draws for all three endpoints.",
+  "magnitude": "Median signed and absolute return forecasts scored separately by mean absolute error.",
+  "scope": "SPY only. No package or holdout evaluation. No automatic promotion.",
+  "plan_id": "85ac3429e8e6acf01a1056bddd3cf24cf256734e1811e1369bed8e849e8cfd3f"
+}
