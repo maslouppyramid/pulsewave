@@ -1,0 +1,72 @@
+{
+  "study": "CURVE-01",
+  "version": 1,
+  "basis": "6cda7d5",
+  "snapshot": "2026-12-21",
+  "spec": "docs/CURVE-01_SPEC.md",
+  "input_sha256": "05662a7d91b8fc3ad9db16e92f6caed70461dd8bd9a5706daa19f17e2ceb92e1",
+  "source_files": {
+    "spread.csv": {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=T10Y3M",
+      "sha256": "144446d5b5f81ef95bced4ce047619595135d827a728962126f7667e7c9b23ba"
+    },
+    "spreadm.csv": {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=T10Y3MM",
+      "sha256": "9dae2de3afce9bb6438bd83f63d5bf4b70576764d4a10d5483292bcb865eb52a"
+    },
+    "ny.csv": {
+      "url": "https://www.newyorkfed.org/medialibrary/media/research/capital_markets/yield/assets/data/yield.csv",
+      "sha256": "a4246b6c2067d518b01d0d510e609c4f6565b2ff97c9df470ec7619d2682db4f"
+    },
+    "cycles.html": {
+      "url": "https://www.nber.org/research/data/us-business-cycle-expansions-and-contractions",
+      "sha256": "15cd4ea37e373660d3a378ad322bc8a796b1a5a5eb3eaa16764c788d8bb02a16"
+    },
+    "bcdc.html": {
+      "url": "https://www.nber.org/research/business-cycle-dating/business-cycle-dating-committee-announcements",
+      "sha256": "1da601a7eca8e70b9845b58c006a4baee5acf73562829df644a6d5695de07fdc"
+    }
+  },
+  "environment": {
+    "python": "3.12.14",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1"
+  },
+  "primary_horizon": "12 calendar months",
+  "primary_metric": "Brier skill vs settled recession prevalence",
+  "trial_budget": 1,
+  "blocks": [
+    [
+      "1983-01",
+      "1992-12"
+    ],
+    [
+      "1993-01",
+      "2002-12"
+    ],
+    [
+      "2003-01",
+      "2012-12"
+    ],
+    [
+      "2013-01",
+      "2020-04"
+    ]
+  ],
+  "months": 448,
+  "provisional": 79,
+  "min_train": 120,
+  "min_train_episodes": 2,
+  "min_episodes": 4,
+  "min_recession": 24,
+  "min_expansion": 120,
+  "min_skill": 0.01,
+  "min_positive_blocks": 3,
+  "min_valid": 4950,
+  "resamples": 5000,
+  "block_months": 24,
+  "seed": 3105,
+  "spec_sha256": "93bc0ed524c6295c1b4db184a6b844c5315f665aaf380163a8bbc2e6aa85501b",
+  "normalizer_sha256": "93d1f88c7b9faeb2fdac969a4a2d162cc308fa76fbeed87174bf92f7799aba0c",
+  "plan_id": "0f361d1c03c132a9eee11bc6ad1aea8db9b7d797828c9b8f1253210cd6feea61"
+}
