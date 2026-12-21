@@ -2,6 +2,10 @@
 
 Proposal based on a review of main at `726daef`. The existing [GitHub Pages dashboard](https://maslouppyramid.github.io/pulsewave/) is the starting point. No changes to the running system are part of this review.
 
+## Current research scope
+
+Follow the [standalone macro framework](MACRO_RESEARCH_FRAMEWORK.md) and [first direction specification](MARKET_DIRECTION_SPEC.md). Evaluate each indicator on its own target and baseline before considering combinations. The earlier market and industry pilot remains a future design. The [first volatility study](MARKET_3A_RESULTS.md) is historical evidence only. Its Package diagnostics are outside the new standalone scope.
+
 ## Decision
 
 Keep the React and TypeScript application, Lightweight Charts, Python analysis code, scheduled GitHub Actions and static Pages delivery. Keep one repository and separate the code by responsibility. Start with reliable daily and weekly analysis. Prioritize the Chart Workbench immediately after establishing that its data and Package version are trustworthy. Defer the Dashboard layout until the underlying summaries are useful. Research work starts in parallel with a small backend task to preserve the historical dataset.
@@ -61,7 +65,7 @@ Each row is a separately reviewable release. Keep the current dashboard working 
 | Industry | Industry ETF relative to the broad index, group breadth and proportion of peers improving. | Leadership or weakness by horizon, benchmark, eligible peer count and data gaps. |
 | Ticker | Relative return against industry and market, rank among actual peers, independent Package evidence. | Ticker strength, context conflicts, setup, invalidation and chart link. |
 
-Start by testing 20, 63 and 252 trading sessions as short, medium and long horizons. These are hypotheses. Chart intervals and decision horizons are separate. Keep missing evidence marked unknown. Derive neutral only from valid measurements. Avoid collapsing conflicting horizons into one score.
+Daily market studies report 5, 20, 63, 126 and 252 trading sessions separately. Predeclare one primary horizon per study. Chart intervals and decision horizons are separate. Keep missing evidence marked unknown. Derive neutral only from valid measurements. Avoid collapsing conflicting horizons into one score.
 
 **Illustrative report.** Long-term market trend is strong, short-term breadth is weak, and the industry leads over 20 sessions. The ticker trails its industry. Flag the divergence for review and show what would confirm improvement. Preserve the Package signal and explain its own decision separately.
 

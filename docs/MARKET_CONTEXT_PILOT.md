@@ -1,6 +1,8 @@
 # PulseWave · Market and industry context
 
-**Proposal for the next research phase** · Use completed daily bars to explain each Portfolio symbol from the top down. Keep the existing Elliott Wave labels and Package rules during development. This proposal does not enable automated monitoring or change any trade decisions.
+**Deferred until standalone studies are complete.** See the [current macro framework](MACRO_RESEARCH_FRAMEWORK.md).
+
+**Earlier proposal** · Use completed daily bars to explain each Portfolio symbol from the top down. Keep the existing Elliott Wave labels and Package rules during development. This proposal does not enable automated monitoring or change any trade decisions.
 
 ## First question to test
 
