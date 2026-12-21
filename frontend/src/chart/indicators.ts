@@ -23,7 +23,9 @@ export type Study = {
   visible: boolean;
   period: number;
   color: string;
-  width?: 1 | 2 | 3 | 4;
+  width?: 0.5 | 1 | 1.5 | 2 | 3 | 4;
+  style?: 'solid' | 'dashed' | 'dotted';
+  opacity?: number;
   accent?: string;
   negative?: string;
   slow?: number;
@@ -48,7 +50,7 @@ export function defaults(kind: Kind, anchor = ''): Study {
     AVWAP: { anchor },
     Volume: { negative: '#ef4444', separate: false },
   };
-  return { kind, visible: true, period, color, width: kind === 'Volume' ? 1 : 2, ...extra[kind] };
+  return { kind, visible: true, period, color, width: 1, style: 'solid', opacity: 100, ...extra[kind] };
 }
 const integer = (v: unknown, min = 1) =>
   typeof v === 'number' && Number.isInteger(v) && v >= min && v <= 500;
@@ -58,7 +60,10 @@ export function isStudy(s: Study): boolean {
     return false;
   const def = defaults(s.kind);
   if (def.period ? !integer(s.period, 2) : s.period !== 0) return false;
-  if (s.width !== undefined && ![1, 2, 3, 4].includes(s.width)) return false;
+  if (s.width !== undefined && ![0.5, 1, 1.5, 2, 3, 4].includes(s.width)) return false;
+  if (s.style !== undefined && !['solid', 'dotted', 'dashed'].includes(s.style)) return false;
+  if (s.opacity !== undefined && (!Number.isInteger(s.opacity) || s.opacity < 0 || s.opacity > 100))
+    return false;
   if ((def.accent && !hex(s.accent)) || (def.negative && !hex(s.negative))) return false;
   for (const field of ['slow', 'signal', 'smooth', 'offset'] as const)
     if (def[field] && !integer(s[field])) return false;
@@ -333,5 +338,16 @@ export function compute(bars: CandlePoint[], s: Study, rs: LinePoint[] = []): Pl
 export function points(bars: CandlePoint[], s: Study) {
   return compute(bars, s)[0].values.flatMap((value, i) =>
     Number.isFinite(value) ? [{ time: bars[i].time, value }] : [],
+  );
+}
+
+// Layer opacity multiplies the built-in transparency of volume and MACD bars.
+export function tint(hex: string, opacity = 100) {
+  const alpha = hex.length === 9 ? parseInt(hex.slice(7), 16) : 255;
+  return (
+    hex.slice(0, 7) +
+    Math.round((alpha * opacity) / 100)
+      .toString(16)
+      .padStart(2, '0')
   );
 }

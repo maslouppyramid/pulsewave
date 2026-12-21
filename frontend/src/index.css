@@ -132,3 +132,39 @@
  .pw-picker { border-bottom:1px solid #2b3342; }
  .pw-search { margin:7px; }
 }
+
+/* Drawing inputs are confined to the price pane. Empty space still pans the chart. */
+.pw-tools,.pw-draw-options,.pw-objects,.pw-note {
+  background:#151923; color:#cbd5e1; border:1px solid #2b3342; font-size:12px;
+}
+.pw-tools {
+  position:absolute; inset:0 auto 0 0; display:flex; flex-direction:column;
+  width:36px; padding:3px; overflow-y:auto; border-width:0 1px 0 0; scrollbar-width:thin;
+}
+.pw-tools hr { margin:3px; border-color:#313b4c; }
+.pw-tools button,.pw-draw-options button,.pw-objects button {
+  cursor:pointer; padding:5px; border-radius:4px; color:#a9b7cd;
+}
+.pw-tools button,.pw-draw-options button { display:grid; place-items:center; }
+.pw-tools button { flex:1 0 22px; max-height:33px; padding:3px; }
+.pw-tools button:hover,.pw-draw-options button:hover,.pw-objects button:hover { color:white;background:#2b3549; }
+.pw-tools button[aria-pressed=true],.pw-draw-options button[aria-pressed=true] { color:#54ecc4; background:#153731; }
+.pw-tools button:disabled,.pw-draw-options button:disabled { opacity:.35; cursor:default; }
+.pw-drawing-plane { position:absolute;top:0;pointer-events:none; overflow:hidden;z-index:8;touch-action:none; }
+.pw-drawing-plane.placing { pointer-events:all; cursor:crosshair; }
+.pw-drawing-plane:not(.placing) :is(.editable,.locked) :is(.hit-fill,.hit-label,circle) {pointer-events:all;cursor:move;}
+.pw-drawing-plane:not(.placing) :is(.editable,.locked) .hit-line {pointer-events:stroke;cursor:move;}
+.pw-drawing-plane:not(.placing) .locked * {cursor:pointer!important;}
+.pw-drawing-plane:not(.placing) .editable circle {cursor:grab;}
+.pw-draw-options,.pw-objects {
+  position:absolute; z-index:12; border-radius:7px; box-shadow:0 5px 16px #0005;
+}
+.pw-draw-options {
+  top:8px; left:calc(50% + 18px); transform:translateX(-50%); display:flex; align-items:center;
+  gap:5px; padding:3px 6px; width:max-content; max-width:calc(100% - 46px); flex-wrap:wrap;
+}
+.pw-draw-options input { background:transparent; width:24px; height:24px; cursor:pointer; }
+.pw-objects { left:41px; bottom:6px; width:min(245px,80%); max-height:90%; overflow:auto; padding:5px; }
+.pw-note { margin:auto; padding:18px; border-radius:8px; width:min(360px,90vw); }
+.pw-note::backdrop { background:#03071299; }
+.pw-note input { display:block; width:100%; margin:10px 0; background:#0f1117; padding:8px; border:1px solid #3b4d62; border-radius:5px; }

@@ -1,3 +1,5 @@
+import { DrawingTools } from './DrawingTools';
+import type { Attach } from '../chart/drawings';
 import { Indicators, StudyReadout, useStudies } from './Indicators';
 import { packageIds, packages } from '../market';
 import { CandleReadout, ChartNavigation, type Cursor, type Panels } from './ChartNavigation';
@@ -118,6 +120,7 @@ export function ChartWorkbench({
   focusRange,
   onClearFocus,
 }: ChartWorkbenchProps) {
+  const attachDrawings = useRef<Attach>(null);
   const mainContainerRef = useRef<HTMLDivElement | null>(null);
   const section = useRef<HTMLElement>(null);
   const cursor = useRef<Cursor>(null);
@@ -598,6 +601,7 @@ export function ChartWorkbench({
     }
 
     if (isPkg6 && !clean) mountRelativeStrength(chart, overlays);
+    attachDrawings.current?.(chart,candleSeries);
     const indexByDate = new Map(candleTimes.map((date, i) => [date, i]));
     chart.subscribeCrosshairMove(({time}) => {
       const index = typeof time === 'string' ? indexByDate.get(time) ?? null : null;
@@ -1039,9 +1043,11 @@ export function ChartWorkbench({
           </div>
         ) : (
           <>
+            <DrawingTools key={viewKey} attach={attachDrawings} bars={candles}
+              storage={`pulsewave.drawings.v1.${tickerData.ticker}.${timeframe}`} busy={!!pickMode||!!openPopover}/>
             <div
               ref={mainContainerRef}
-              className={`w-full h-full min-h-0 ${
+              className={`ml-[36px] h-full min-h-0 ${
                 pickMode ? 'cursor-crosshair' : ''
               }`}
             />

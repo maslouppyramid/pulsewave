@@ -186,14 +186,29 @@ function Settings({
           <label>
             Line width
             <select
+              aria-label="Line width"
               value={draft.width ?? 1}
               onChange={(e) => patch({ width: Number(e.target.value) as Study['width'] })}
             >
-              {[1, 2, 3, 4].map((w) => (
+              {[0.5, 1, 1.5, 2, 3, 4].map((w) => (
                 <option key={w} value={w}>
                   {w} px
                 </option>
               ))}
+            </select>
+          </label>
+        )}
+        {s.kind !== 'Volume' && (
+          <label>
+            Line type
+            <select
+              aria-label="Line type"
+              value={draft.style ?? 'solid'}
+              onChange={(e) => patch({ style: e.target.value as Study['style'] })}
+            >
+              <option value="solid">Solid</option>
+              <option value="dashed">Dashed</option>
+              <option value="dotted">Dotted</option>
             </select>
           </label>
         )}
@@ -209,6 +224,31 @@ function Settings({
                 : 'Signal line',
         )}
         {color('negative', s.kind === 'ADX' ? '−DI' : s.kind === 'Ichimoku' ? 'Span B' : 'Down')}
+      </div>
+      <div className="flex items-center gap-3 mb-3">
+        <label htmlFor="study-opacity">Opacity</label>
+        <input
+          className="flex-1 min-w-0 accent-emerald-400"
+          id="study-opacity"
+          type="range"
+          min="0"
+          max="100"
+          step="5"
+          value={draft.opacity ?? 100}
+          onChange={(e) => patch({ opacity: Number(e.target.value) })}
+        />
+        <output className="font-mono-num text-right w-10">{draft.opacity ?? 100}%</output>
+        <svg width="60" height="16" aria-label="Style preview">
+          <path
+            d="M0 8H60"
+            stroke={draft.color}
+            strokeOpacity={(draft.opacity ?? 100) / 100}
+            strokeWidth={s.kind === 'Volume' ? 8 : (draft.width ?? 1)}
+            strokeDasharray={
+              draft.style === 'dashed' ? '6 4' : draft.style === 'dotted' ? '1 3' : undefined
+            }
+          />
+        </svg>
       </div>
       {!valid && (
         <p className="text-amber-300">

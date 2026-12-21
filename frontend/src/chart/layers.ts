@@ -4,15 +4,23 @@ import {
   LineStyle,
   PriceScaleMode,
   type IChartApi,
+  type LineWidth,
   type Time,
   type IPrimitivePaneRenderer,
   type ISeriesApi,
 } from 'lightweight-charts';
 import type { CandlePoint, PackageOverlays } from '../types';
-import { separate, studyLabel, type Plot, type Study } from './indicators';
+import { tint, separate, studyLabel, type Plot, type Study } from './indicators';
 
 // Draw in chart coordinates so the cloud follows zoom, resize and log scaling.
-function cloud(chart: IChartApi, line: ISeriesApi<'Line'>, bars: CandlePoint[], a: Plot, b: Plot) {
+function cloud(
+  chart: IChartApi,
+  line: ISeriesApi<'Line'>,
+  bars: CandlePoint[],
+  a: Plot,
+  b: Plot,
+  opacity = 100,
+) {
   const renderer: IPrimitivePaneRenderer = {
     draw(target) {
       target.useMediaCoordinateSpace(({ context: ctx }) => {
@@ -25,7 +33,7 @@ function cloud(chart: IChartApi, line: ISeriesApi<'Line'>, bars: CandlePoint[], 
             y2 = line.priceToCoordinate(b.values[i]);
           if (x === null || y1 === null || y2 === null) continue;
           if (last) {
-            ctx.fillStyle = (y1 <= y2 ? a.color : b.color) + '30';
+            ctx.fillStyle = tint((y1 <= y2 ? a.color : b.color) + '30', opacity);
             ctx.beginPath();
             ctx.moveTo(last[0], last[1]);
             ctx.lineTo(x, y1);
@@ -66,7 +74,7 @@ export function mountStudies(
               {
                 time: bars[i].time as Time,
                 value,
-                ...(plot.colors ? { color: plot.colors[i] } : {}),
+                ...(plot.colors ? { color: tint(plot.colors[i], s.opacity) } : {}),
               },
             ]
           : [],
@@ -76,7 +84,7 @@ export function mountStudies(
         title: j === 0 && !overlayVolume ? studyLabel(s) : '',
         priceLineVisible: false,
         lastValueVisible: !overlayVolume && j === 0,
-        color: plot.color,
+        color: tint(plot.color, s.opacity),
         ...(overlayVolume ? { priceScaleId: 'volume' } : {}),
         ...(s.kind === 'Volume' || s.kind === 'OBV' ? { priceFormat: { type: 'volume' as const } } : {}),
       };
@@ -84,7 +92,17 @@ export function mountStudies(
         ? chart.addSeries(HistogramSeries, opts, pane)
         : chart.addSeries(
             LineSeries,
-            { ...opts, lineWidth: s.width ?? 1, crosshairMarkerVisible: j === 0 },
+            {
+              ...opts, // The canvas renderer scales fractional CSS widths by pixel ratio.
+              lineWidth: (s.width ?? 1) as LineWidth,
+              lineStyle:
+                s.style === 'dotted'
+                  ? LineStyle.Dotted
+                  : s.style === 'dashed'
+                    ? LineStyle.Dashed
+                    : LineStyle.Solid,
+              crosshairMarkerVisible: j === 0,
+            },
             pane,
           );
       series.setData(data);
@@ -94,11 +112,11 @@ export function mountStudies(
           .applyOptions({ mode: PriceScaleMode.Normal, scaleMargins: { top: 0.13, bottom: 0.13 } });
       if (overlayVolume) series.priceScale().applyOptions({ scaleMargins: { top: 0.84, bottom: 0 } });
       if (s.kind === 'Ichimoku' && j === 0)
-        cloud(chart, series as ISeriesApi<'Line'>, bars, plots[2], plots[3]);
+        cloud(chart, series as ISeriesApi<'Line'>, bars, plots[2], plots[3], s.opacity);
       for (const price of plot.guides ?? [])
         series.createPriceLine({
           price,
-          color: '#64748b',
+          color: tint('#64748b', s.opacity),
           lineWidth: 1,
           lineStyle: LineStyle.Dashed,
           axisLabelVisible: false,
