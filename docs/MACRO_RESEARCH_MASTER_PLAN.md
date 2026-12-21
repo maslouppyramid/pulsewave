@@ -1,11 +1,11 @@
 # PulseWave Macro Research Master Plan
 
-**Phase 3A · Review 1.2 · US markets · 21 December 2026**
+**Phase 3A · Review 1.3 · US markets · 21 December 2026**
 [Research catalog for agents](macro_research_catalog.json) · [Evaluation framework](MACRO_RESEARCH_FRAMEWORK.md) · [Run ledger](../backend/research/registry/market/ledger.jsonl)
 
 **[RISK-01 is complete](RISK-01.md).** The probability test was inconclusive. Keep volatility descriptive. [MOM-01](MOM-01.md) also finished inconclusive. Momentum increased probability error in all four periods, with insufficient months following flat or negative years.
 
-**Next data priority.** For [CURVE-01](#curve-01), verify Treasury history and the publication dates of US recession decisions before testing economic conditions twelve months ahead.
+**[CURVE-01](CURVE-01.md) passed the historical development screen.** Its 27.31% error reduction fell to 2.27% including provisional expansion months. Keep it in research. Next, check data coverage for [IV-01](#iv-01), the VIX forecast of 30-day realized volatility.
 
 The research order below supersedes the provisional queue in the original framework. Existing results and frozen specifications retain their original meanings. Original ranks are retained for traceability. Skip prior findings when choosing the next study.
 
@@ -40,7 +40,7 @@ Rank is a recommendation about research effort. It combines the relevance of the
 |---:|---|---|---|---|
 | 1 | [SPY realized volatility](#risk-01) | 20 sessions | Prior finding | Related |
 | 2 | [Twelve-month absolute momentum](#mom-01) | 1 month | Prior finding | Mixed |
-| 3 | [10-year minus 3-month Treasury yield](#curve-01) | 12 months | Prepare data | Close |
+| 3 | [10-year minus 3-month Treasury yield](#curve-01) | 12 months | Prior finding | Close |
 | 4 | [VIX implied volatility](#iv-01) | 30 calendar days | Prepare data | Close |
 | 5 | [Excess bond premium](#credit-01) | 12 months | Prepare data | Close |
 | 6 | [Share above the 50-session average](#breadth-01) | 20 sessions | Prepare data | Related |
@@ -124,7 +124,9 @@ Each entry lists the relevant sources, the closest documented use and where the 
 
 ### CURVE-01
 
-**10-year minus 3-month Treasury yield** · Economic cycle · 12 months · Prepare data · Close
+[Promising in development](CURVE-01.md) · Four recessions, with considerable sensitivity to the inclusion of recent expansion months. No live alert.
+
+**10-year minus 3-month Treasury yield** · Economic cycle · 12 months · Prior finding · Close
 
 - **Rationale.** Tight short rates and expectations of easing can flatten or invert the curve ahead of a slowdown.
 - **Evidence.** Estrella and Mishkin found useful recession prediction two to six quarters ahead. Board researchers later emphasized the near-term forward spread as an alternative explanation.

@@ -1,0 +1,316 @@
+{
+  "study": "CURVE-01",
+  "run_id": "aa9568ce14b4434b9f8cf8bf18bf758b4129fa4528b1e9130707c00e5ed27ed6",
+  "plan_id": "0f361d1c03c132a9eee11bc6ad1aea8db9b7d797828c9b8f1253210cd6feea61",
+  "code_revision": "9b238d7b4878cc0041fc2887ee33c287515ea6b6",
+  "engine_sha256": "4d6809c60c3440a73099f84db2f4d6f40104352a935d0af90f481fb053c818ef",
+  "audit_sha256": "5300566145e156e62247c9119afb09ade5b3aef5ce9fd751e240568fc3a317e5",
+  "evaluated_holdout": false,
+  "primary_horizon": "12 calendar months",
+  "verdict": "PROMISING",
+  "scores": {
+    "pooled": {
+      "n": 448,
+      "forecast": 0.06915949536902487,
+      "baseline": 0.1611843290650239,
+      "actual": 0.08035714285714286,
+      "forecast_error": 0.05900232018698256,
+      "baseline_error": 0.08116812726280583,
+      "skill": 0.2730851114016085,
+      "warnings": {
+        "hits": 13,
+        "false_alarms": 9,
+        "misses": 23,
+        "true_negatives": 403,
+        "precision": 0.5909090909090909,
+        "recall": 0.3611111111111111,
+        "false_positive_rate": 0.021844660194174758,
+        "runs": 4,
+        "matched_runs": 4
+      },
+      "recession": {
+        "n": 36,
+        "forecast": 0.2100947623938351,
+        "baseline": 0.16078179071844187,
+        "actual": 1.0
+      },
+      "expansion": {
+        "n": 412,
+        "forecast": 0.05684476329889582,
+        "baseline": 0.16121950231860874,
+        "actual": 0.0
+      }
+    },
+    "blocks": {
+      "1983-01": {
+        "n": 120,
+        "forecast": 0.05814571450036874,
+        "baseline": 0.19219124183939434,
+        "actual": 0.06666666666666667,
+        "forecast_error": 0.045980966073605696,
+        "baseline_error": 0.07683497532990398,
+        "skill": 0.40156203765044984,
+        "warnings": {
+          "hits": 3,
+          "false_alarms": 2,
+          "misses": 5,
+          "true_negatives": 110,
+          "precision": 0.6,
+          "recall": 0.375,
+          "false_positive_rate": 0.017857142857142856,
+          "runs": 2,
+          "matched_runs": 2
+        },
+        "recession": {
+          "n": 8,
+          "forecast": 0.21986952013961283,
+          "baseline": 0.20502092050209206,
+          "actual": 1.0
+        },
+        "expansion": {
+          "n": 112,
+          "forecast": 0.04659401409756559,
+          "baseline": 0.1912748362206302,
+          "actual": 0.0
+        }
+      },
+      "1993-01": {
+        "n": 120,
+        "forecast": 0.09306436344213034,
+        "baseline": 0.1655659603924213,
+        "actual": 0.06666666666666667,
+        "forecast_error": 0.04463858538852042,
+        "baseline_error": 0.07172250085100569,
+        "skill": 0.3776209019642056,
+        "warnings": {
+          "hits": 5,
+          "false_alarms": 2,
+          "misses": 3,
+          "true_negatives": 110,
+          "precision": 0.7142857142857143,
+          "recall": 0.625,
+          "false_positive_rate": 0.017857142857142856,
+          "runs": 1,
+          "matched_runs": 1
+        },
+        "recession": {
+          "n": 8,
+          "forecast": 0.3002999516731576,
+          "baseline": 0.168141592920354,
+          "actual": 1.0
+        },
+        "expansion": {
+          "n": 112,
+          "forecast": 0.0782618214256284,
+          "baseline": 0.1653819866404261,
+          "actual": 0.0
+        }
+      },
+      "2003-01": {
+        "n": 120,
+        "forecast": 0.06189644124786317,
+        "baseline": 0.1349175784878817,
+        "actual": 0.15,
+        "forecast_error": 0.11658943585875169,
+        "baseline_error": 0.12653654785851068,
+        "skill": 0.07861058459474923,
+        "warnings": {
+          "hits": 5,
+          "false_alarms": 5,
+          "misses": 13,
+          "true_negatives": 97,
+          "precision": 0.5,
+          "recall": 0.2777777777777778,
+          "false_positive_rate": 0.049019607843137254,
+          "runs": 1,
+          "matched_runs": 1
+        },
+        "recession": {
+          "n": 18,
+          "forecast": 0.1607628122169854,
+          "baseline": 0.139186295503212,
+          "actual": 1.0
+        },
+        "expansion": {
+          "n": 102,
+          "forecast": 0.04444943460625336,
+          "baseline": 0.13416427548517634,
+          "actual": 0.0
+        }
+      },
+      "2013-01": {
+        "n": 88,
+        "forecast": 0.06148490480090538,
+        "baseline": 0.14874551971326164,
+        "actual": 0.022727272727272728,
+        "forecast_error": 0.01781773824162331,
+        "baseline_error": 0.0380913423750746,
+        "skill": 0.532236536424022,
+        "warnings": {
+          "hits": 0,
+          "false_alarms": 0,
+          "misses": 2,
+          "true_negatives": 86,
+          "precision": null,
+          "recall": 0.0,
+          "false_positive_rate": 0.0,
+          "runs": 0,
+          "matched_runs": 0
+        },
+        "recession": {
+          "n": 2,
+          "forecast": 0.25416252588508176,
+          "baseline": 0.14874551971326164,
+          "actual": 1.0
+        },
+        "expansion": {
+          "n": 86,
+          "forecast": 0.05700402989197104,
+          "baseline": 0.14874551971326164,
+          "actual": 0.0
+        }
+      }
+    },
+    "bootstrap": {
+      "valid": 5000,
+      "ci95": [
+        0.14368857233230883,
+        0.5828613444593117
+      ]
+    },
+    "contractions": [
+      {
+        "start": "1990-08",
+        "end": "1991-03",
+        "n": 8,
+        "forecast": 0.21986952013961283,
+        "baseline": 0.20502092050209206,
+        "actual": 1.0,
+        "inverted": 3,
+        "without_skill": 0.31154895870959454
+      },
+      {
+        "start": "2001-04",
+        "end": "2001-11",
+        "n": 8,
+        "forecast": 0.3002999516731576,
+        "baseline": 0.168141592920354,
+        "actual": 1.0,
+        "inverted": 5,
+        "without_skill": 0.271516050620201
+      },
+      {
+        "start": "2008-01",
+        "end": "2009-06",
+        "n": 18,
+        "forecast": 0.1607628122169854,
+        "baseline": 0.139186295503212,
+        "actual": 1.0,
+        "inverted": 5,
+        "without_skill": 0.41581683261818536
+      },
+      {
+        "start": "2020-03",
+        "end": "2020-04",
+        "n": 2,
+        "forecast": 0.25416252588508176,
+        "baseline": 0.14874551971326164,
+        "actual": 1.0,
+        "inverted": 0,
+        "without_skill": 0.274776656656757
+      }
+    ],
+    "calibration": {
+      "0-10": {
+        "n": 336,
+        "forecast": 0.02643243562445022,
+        "baseline": 0.15996139011260144,
+        "actual": 0.020833333333333332
+      },
+      "10-20": {
+        "n": 69,
+        "forecast": 0.14615495010996865,
+        "baseline": 0.16529767570154583,
+        "actual": 0.13043478260869565
+      },
+      "20-40": {
+        "n": 41,
+        "forecast": 0.27253152044372014,
+        "baseline": 0.1639446227816891,
+        "actual": 0.4634146341463415
+      },
+      "40-100": {
+        "n": 2,
+        "forecast": 0.4218358298637537,
+        "baseline": 0.168141592920354,
+        "actual": 0.5
+      }
+    },
+    "provisional": {
+      "n": 79,
+      "forecast": 0.2963032616870234,
+      "baseline": 0.12727269835351346,
+      "actual": 0.0,
+      "forecast_error": 0.13117436665742468,
+      "baseline_error": 0.016290021754290982,
+      "skill": -7.052436555087585,
+      "warnings": {
+        "hits": 0,
+        "false_alarms": 36,
+        "misses": 0,
+        "true_negatives": 43,
+        "precision": 0.0,
+        "recall": null,
+        "false_positive_rate": 0.45569620253164556,
+        "runs": 5,
+        "matched_runs": 0
+      },
+      "recession": {
+        "n": 0,
+        "forecast": null,
+        "baseline": null,
+        "actual": null
+      },
+      "expansion": {
+        "n": 79,
+        "forecast": 0.2963032616870234,
+        "baseline": 0.12727269835351346,
+        "actual": 0.0
+      }
+    },
+    "extended": {
+      "n": 527,
+      "forecast": 0.10320950967475899,
+      "baseline": 0.156100801880566,
+      "actual": 0.0683111954459203,
+      "forecast_error": 0.06982127971480975,
+      "baseline_error": 0.07144256685450853,
+      "skill": 0.022693573468608674,
+      "warnings": {
+        "hits": 13,
+        "false_alarms": 45,
+        "misses": 23,
+        "true_negatives": 446,
+        "precision": 0.22413793103448276,
+        "recall": 0.3611111111111111,
+        "false_positive_rate": 0.09164969450101833,
+        "runs": 9,
+        "matched_runs": 4
+      },
+      "recession": {
+        "n": 36,
+        "forecast": 0.2100947623938351,
+        "baseline": 0.16078179071844187,
+        "actual": 1.0
+      },
+      "expansion": {
+        "n": 491,
+        "forecast": 0.09537270906806504,
+        "baseline": 0.15575759292300279,
+        "actual": 0.0
+      }
+    },
+    "min_training": 223,
+    "min_contractions": 3
+  }
+}
