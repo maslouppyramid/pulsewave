@@ -57,3 +57,7 @@ def test_paired_blocks_and_zero_denominator():
     assert b.bootstrap(t, 1, 1) == ([0.5, 0.5], [0.5, 0.5], 5000)
     t["base_loss"] = 0.0
     assert b.bootstrap(t, 2, 1) == (None, None, 0)
+
+
+def test_policy_direction_uses_probability_of_cut():
+    assert b.SETTINGS["POLICY"][2] == 1
