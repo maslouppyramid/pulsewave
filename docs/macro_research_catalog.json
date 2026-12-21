@@ -1,0 +1,653 @@
+{
+  "version": "1.0",
+  "basis_commit": "c15aed3",
+  "scope": "US market research priorities. Proposed designs only. Rank gives reading order within stages, never a performance score. Prior findings are outside the queue.",
+  "review": "Targeted evidence review. Grade measures fit to the forecast question, not effectiveness. See MACRO_RESEARCH_MASTER_PLAN.md for methods and safeguards.",
+  "candidates": [
+    {
+      "rank": 1,
+      "id": "RISK-01",
+      "area": "Volatility and risk",
+      "indicator": "SPY realized volatility",
+      "stage": "Design next",
+      "evidence_fit": "Related",
+      "horizon": "20 sessions",
+      "rationale": "Volatility tends to persist. A wider distribution of returns may put a fixed loss threshold within reach more often.",
+      "evidence": "Andersen et al. found volatility persistence using intraday FX data. PulseWave observed 21.58% versus 11.07% loss-event rates after elevated versus ordinary readings. This is the closest local evidence.",
+      "practice": "Moreira and Muir studied exposure scaling. Cederburg et al. found no systematic direct outperformance across 103 strategies. Neither result establishes a calibrated warning.",
+      "limitations": "One shock can trigger weeks of observations. The 2013–16 difference was −0.46 percentage points and the 2021–23 difference was +32.75. Development history has already been examined.",
+      "data_gate": "Available for development. Reuse the archived SPY adjusted open and close and the original volatility flag. Preserve the as-issued series for future confirmation.",
+      "target": "Probability of at least one close 5% or more below the next open within 20 sessions.",
+      "kpi": "Brier skill versus historical event frequency. Report calibration, warning rate, unique episodes, misses and lead time.",
+      "sources": [
+        "pilot",
+        "rv",
+        "vm",
+        "cv"
+      ]
+    },
+    {
+      "rank": 2,
+      "id": "MOM-01",
+      "area": "Market trend",
+      "indicator": "Twelve-month absolute momentum",
+      "stage": "Design next",
+      "evidence_fit": "Mixed",
+      "horizon": "1 month",
+      "rationale": "Slow adjustment to information may allow recent gains or losses to persist.",
+      "evidence": "Moskowitz et al. report continuation across 58 futures and forwards. Hurst et al. extend a diversified simulation to 1880. Huang et al. find little reliable individual-asset predictability and similar profits using historical means.",
+      "practice": "Simple trend models explain part of managed-futures returns. This documents use of the family, with no evidence that managers rely on this exact SPY rule.",
+      "limitations": "One US ETF has far less variation than a global futures portfolio. SPY total return differs from futures excess return. A persistent equity premium makes raw hit rate misleading.",
+      "data_gate": "SPY adjusted history available. At each month-end use only the sign of the trailing 12-month adjusted return. Freeze holiday and execution rules.",
+      "target": "Probability of a gain from next open through the following month-end.",
+      "kpi": "Brier skill versus expanding up frequency at monthly origins. Show down-state counts and accuracy against always up.",
+      "sources": [
+        "aqr",
+        "long",
+        "cta",
+        "hm"
+      ]
+    },
+    {
+      "rank": 3,
+      "id": "CURVE-01",
+      "area": "Economic cycle",
+      "indicator": "10-year minus 3-month Treasury yield",
+      "stage": "Prepare data",
+      "evidence_fit": "Close",
+      "horizon": "12 months",
+      "rationale": "Tight short rates and expectations of easing can flatten or invert the curve ahead of a slowdown.",
+      "evidence": "Estrella and Mishkin found useful recession prediction two to six quarters ahead. Board researchers later emphasized the near-term forward spread as an alternative explanation.",
+      "practice": "The New York Fed has published a recession forecasting application. Its mandate here is economic context.",
+      "limitations": "Few independent recessions, changing term premiums and delayed cycle dating. The 2006 SPY start would throw away much of the evidence.",
+      "data_gate": "Obtain monthly means of T10Y3M and NBER turning points with announcement dates. Older history requires a separately documented series. Use only cycle labels settled by fit time.",
+      "target": "Probability the economy is in an NBER recession exactly 12 months after the observation month.",
+      "kpi": "Brier skill versus historical recession prevalence. Report calibration, performance by recession and false alarms in expansions.",
+      "sources": [
+        "ycp",
+        "near",
+        "t10",
+        "usrec",
+        "nm"
+      ]
+    },
+    {
+      "rank": 4,
+      "id": "IV-01",
+      "area": "Volatility and risk",
+      "indicator": "VIX implied volatility",
+      "stage": "Prepare data",
+      "evidence_fit": "Close",
+      "horizon": "30 calendar days",
+      "rationale": "Option prices reflect the cost of insuring against future variation.",
+      "evidence": "Cboe defines VIX over 30 days. Implied volatility has tended to exceed realized volatility. A risk premium can make a raw level forecast systematically high.",
+      "practice": "Cboe documents hedging and volatility trading. The index itself is a measurement, separate from returns on VIX derivatives.",
+      "limitations": "Weekend alignment, method changes and the choice of price versus total return matter. Large volatility can accompany a rally.",
+      "data_gate": "Obtain official VIX closes and matched S&P 500 index closes. Check rights, close times and methodology history. SPY substitution requires a new specification.",
+      "target": "Median annualized realized volatility over the following 30 calendar days from daily index returns.",
+      "kpi": "Mean absolute error in annualized volatility points versus trailing matched-window volatility. Show bias and error versus historical median.",
+      "sources": [
+        "v4",
+        "vix",
+        "vixprem",
+        "rv"
+      ]
+    },
+    {
+      "rank": 5,
+      "id": "CREDIT-01",
+      "area": "Credit conditions",
+      "indicator": "Excess bond premium",
+      "stage": "Prepare data",
+      "evidence_fit": "Close",
+      "horizon": "12 months",
+      "rationale": "Less appetite to hold risky corporate debt may tighten financing ahead of a downturn.",
+      "evidence": "Gilchrist and Zakrajšek separate expected default losses from the residual premium. A Fed study linked the latter to recession entry and documented a false alarm around corporate scandals in 2002.",
+      "practice": "Fed economists use this decomposition for recession research. An ordinary high-yield spread measures something different.",
+      "limitations": "Estimated residuals can change with the model and revised inputs. Several successive alerts may refer to one contraction.",
+      "data_gate": "Check Fed EBP releases and archived vintages, then recover cycle announcement dates. Current reconstructed history alone allows only a retrospective study.",
+      "target": "Probability of a new NBER contraction starting within the next 12 months across all monthly origins. Never screen dates using hindsight about the current cycle.",
+      "kpi": "Brier skill versus historical onset frequency. Count distinct recessions warned, false alerts and first lead time.",
+      "sources": [
+        "gz",
+        "ebp",
+        "nm",
+        "usrec"
+      ]
+    },
+    {
+      "rank": 6,
+      "id": "BREADTH-01",
+      "area": "Market breadth",
+      "indicator": "Share above the 50-session average",
+      "stage": "Prepare data",
+      "evidence_fit": "Related",
+      "horizon": "20 sessions",
+      "rationale": "Widespread participation may persist beyond the gains of a few large companies.",
+      "evidence": "Zaremba et al. found return differences across markets and industries in 64 countries over 1973–2018, using advancing versus declining stocks. Our average-based measure and majority outcome differ.",
+      "practice": "StockCharts publishes the percentage measure as a market breadth tool. The named research uses a different breadth definition.",
+      "limitations": "Current survivors, index additions, missing exits and sector concentration distort history. A second ticker on the same day adds no new market cycle.",
+      "data_gate": "Acquire membership as of each origin, delisting proceeds and corporate actions. Record coverage and freeze the denominator. The current static universe permits exploratory descriptions only.",
+      "target": "Probability that more than half the origin constituents gain from next open through session 20, including exits.",
+      "kpi": "Brier skill versus historical majority frequency. Publish eligible counts, missing exits and sensitivity to concentration.",
+      "sources": [
+        "br",
+        "breadth"
+      ]
+    },
+    {
+      "rank": 7,
+      "id": "FCI-01",
+      "area": "Financial conditions and liquidity",
+      "indicator": "Chicago Fed NFCI",
+      "stage": "Prepare data",
+      "evidence_fit": "Related",
+      "horizon": "1 quarter",
+      "rationale": "Broad tightening may restrict borrowing and reduce future activity.",
+      "evidence": "The Chicago Fed summarizes conditions across credit, money and equity markets. A separate Fed Board index links financial conditions to growth. The latter does not establish NFCI accuracy for industrial production.",
+      "practice": "Chicago Fed monitoring product. A published composite can be evaluated as one external series. It cannot isolate funding liquidity.",
+      "limitations": "Inputs and weights are revised. Equities embedded in the index can create apparent agreement with market data. Defer it if only primitive indicators are wanted.",
+      "data_gate": "Recover actual Wednesday NFCI releases for the prior Friday and INDPRO vintages. Use the last available release each quarter. Archive publication delays.",
+      "target": "Median quarter-over-quarter growth of average industrial production in the next quarter, measured when its final month first appears.",
+      "kpi": "Mean absolute error in percentage points versus persistence of the latest fully published quarterly growth rate.",
+      "sources": [
+        "nfci",
+        "fin",
+        "ip",
+        "vintage"
+      ]
+    },
+    {
+      "rank": 8,
+      "id": "ORDERS-01",
+      "area": "Economic cycle",
+      "indicator": "Manufacturing new orders",
+      "stage": "Prepare data",
+      "evidence_fit": "Indirect",
+      "horizon": "3 months",
+      "rationale": "New orders may precede production as manufacturers fill their order books.",
+      "evidence": "The Census series records nominal orders. Stock and Watson documented a leading index missing the sharp late-1990 deterioration. That study illustrates cycle risk and supplies no direct test of this input.",
+      "practice": "Official Census and Federal Reserve series allow comparison. No verified professional deployment of this exact forecast.",
+      "limitations": "Inflation, transport orders and subsequent revisions can dominate. Release lags may erase the lead.",
+      "data_gate": "Obtain first-release AMTMNO and INDPRO vintages. Use trailing three-month growth in orders at release and forecast the next three full calendar months.",
+      "target": "Median three-month change in industrial production ending in the third full month, measured at its first publication.",
+      "kpi": "Mean absolute error in growth points versus persistence of the latest available three-month production growth.",
+      "sources": [
+        "new",
+        "ip",
+        "sw",
+        "vintage"
+      ]
+    },
+    {
+      "rank": 9,
+      "id": "INFL-01",
+      "area": "Inflation and policy",
+      "indicator": "Three-month core PCE inflation",
+      "stage": "Prepare data",
+      "evidence_fit": "Related",
+      "horizon": "3 months",
+      "rationale": "Removing volatile food and energy may reveal persistent price pressure.",
+      "evidence": "Stock and Watson show that inflation dynamics change over time and a simple univariate model can be hard to beat. The best averaging window remains open.",
+      "practice": "The Fed monitors multiple core measures. This signal measures inflation persistence, with no implication for the next policy decision.",
+      "limitations": "Short windows amplify noise. Seasonal revisions and supply shocks can reverse apparent trends.",
+      "data_gate": "Recover PCEPILFE first releases. Use annualized three-month growth at release, with the target measured from a consistent vintage when the third subsequent observation appears.",
+      "target": "Median annualized core inflation over the next three observation months.",
+      "kpi": "Mean absolute error in annualized percentage points versus trailing 12-month inflation available at the same release.",
+      "sources": [
+        "f",
+        "stock",
+        "core",
+        "vintage"
+      ]
+    },
+    {
+      "rank": 10,
+      "id": "BOND-01",
+      "area": "Intermarket relationships",
+      "indicator": "Stock–Treasury correlation",
+      "stage": "Prepare data",
+      "evidence_fit": "Related",
+      "horizon": "63 sessions",
+      "rationale": "When inflation shocks drive both assets, bonds may offer less protection during equity sell-offs.",
+      "evidence": "The BIS documented changing stock–bond co-movement around the inflation surge after mid-2021. A historically negative relationship can turn positive.",
+      "practice": "BIS analysts discuss this in the context of portfolio diversification. No portfolio weights would be set in this test.",
+      "limitations": "Correlation is noisy and duration matters. A broad correlation is not the probability of joint losses.",
+      "data_gate": "Source synchronized daily total returns on US equities and a fixed-duration Treasury benchmark outside the locked universe. Specify duration and roll rules.",
+      "target": "Median realized correlation over the next 63 sessions using trailing 63-session correlation as the input.",
+      "kpi": "Mean absolute correlation error versus the expanding historical median. Also compare with unchanged trailing correlation.",
+      "sources": [
+        "b1"
+      ]
+    },
+    {
+      "rank": 11,
+      "id": "POLICY-01",
+      "area": "Inflation and policy",
+      "indicator": "Futures-implied Fed cut probability",
+      "stage": "Prepare data",
+      "evidence_fit": "Indirect",
+      "horizon": "Next meeting",
+      "rationale": "Overnight-rate futures aggregate traders’ expectations about the policy path.",
+      "evidence": "CME derives meeting probabilities assuming discrete rate increments. Publication of the probabilities does not demonstrate their calibration.",
+      "practice": "FedWatch is a market expectations tool. Evaluate its original probability rather than fitting to the final market price.",
+      "limitations": "Unscheduled action, changing effective-to-target spreads and risk premiums may distort implied odds. Few meetings occur in some regimes.",
+      "data_gate": "Obtain timestamped FedWatch snapshots or licensed futures settlements with contemporaneous meeting calendars and FOMC decisions. Freeze the observation 20 sessions before the scheduled meeting.",
+      "target": "Probability that the announced upper target bound is lower than at the observation date by the scheduled decision.",
+      "kpi": "Brier skill versus historical cut frequency at the same lead. Show reliability by probability band and number of easing cycles.",
+      "sources": [
+        "fedw",
+        "cme"
+      ]
+    },
+    {
+      "rank": 12,
+      "id": "HY-01",
+      "area": "Credit conditions",
+      "indicator": "US high-yield option-adjusted spread",
+      "stage": "Defer",
+      "evidence_fit": "Indirect",
+      "horizon": "1 month",
+      "rationale": "Broad repricing of credit risk can persist when refinancing becomes harder.",
+      "evidence": "The Fed evidence concerns a residual default-adjusted premium and economic activity. Evidence that a high raw spread predicts further widening is weaker.",
+      "practice": "ICE publishes a broad high-yield pricing benchmark via FRED. The index contains default and other risk components.",
+      "limitations": "Composition and defaults change. High spreads may subsequently narrow. A three-year window is too short to establish behavior across cycles.",
+      "data_gate": "FRED reports a three-year limit from April 2026 for BAMLH0A0HYM2. Verify licensed longer history, distribution rights and close timing first.",
+      "target": "Probability next month-end spread exceeds the current month-end spread.",
+      "kpi": "Brier skill versus historical widening frequency. Secondary spread-change error in basis points versus zero change.",
+      "sources": [
+        "hy",
+        "gz",
+        "ebp"
+      ]
+    },
+    {
+      "rank": 13,
+      "id": "VALUE-01",
+      "area": "Valuation",
+      "indicator": "Cyclically adjusted price/earnings ratio",
+      "stage": "Defer",
+      "evidence_fit": "Mixed",
+      "horizon": "10 years",
+      "rationale": "High prices relative to smoothed real earnings can imply lower long-run prospective returns.",
+      "evidence": "Campbell and Shiller studied US data from 1871–2000 and twelve countries. Goyal and Welch found weak real-time equity premium forecasts for many familiar predictors. Targets and horizons differ.",
+      "practice": "Research Affiliates published an asset allocation discussion of CAPE. The listing establishes practitioner interest only.",
+      "limitations": "The SPY archive cannot deliver enough disjoint decades. Accounting, payouts and interest-rate regimes change the comparison.",
+      "data_gate": "Source long-run index prices, dividends, CPI and 10 years of lagged real reported earnings per origin, with historical publication lags and rights. Avoid revised data for confirmation.",
+      "target": "Median annualized real US equity total return over the following decade.",
+      "kpi": "Mean absolute error in annualized real return points versus expanding historical median. Report disjoint decades and interval width.",
+      "sources": [
+        "cape",
+        "welch",
+        "raa"
+      ]
+    },
+    {
+      "rank": 14,
+      "id": "PUT-01",
+      "area": "Sentiment and positioning",
+      "indicator": "Equity-only put/call volume ratio",
+      "stage": "Defer",
+      "evidence_fit": "Indirect",
+      "horizon": "5 sessions",
+      "rationale": "Option flows may contain information about demand for protection or informed positions.",
+      "evidence": "Pan and Poteshman identified information in buyer-initiated opening trades on individual stocks. Baker and Wurgler study differences among stocks. Neither tests this aggregate market call.",
+      "practice": "Cboe publishes separate equity and index ratios. The open-buy breakdown cannot be inferred from a public total.",
+      "limitations": "Opening and closing trades, hedging and short-dated contracts can change the interpretation. Do not choose a contrarian sign after seeing outcomes.",
+      "data_gate": "Obtain timestamped historical equity-only Cboe ratios with definition changes and align to the next tradable SPY open.",
+      "target": "Probability of a positive SPY return over five sessions following publication.",
+      "kpi": "Brier skill versus historical up frequency. Report calibration and stability before and after the expansion of short-dated options.",
+      "sources": [
+        "put",
+        "sent",
+        "cop"
+      ]
+    },
+    {
+      "rank": 15,
+      "id": "COT-01",
+      "area": "Sentiment and positioning",
+      "indicator": "Leveraged funds’ S&P futures positioning",
+      "stage": "Defer",
+      "evidence_fit": "Indirect",
+      "horizon": "4 weeks",
+      "rationale": "Concentrated positions could amplify losses if investors reduce leverage together.",
+      "evidence": "CFTC reports document holdings. The reviewed sentiment evidence does not establish that crowded S&P positions predict a sell-off.",
+      "practice": "CFTC reports serve transparency and market monitoring. No verified use of this exact forecast by professional investors.",
+      "limitations": "Spread trades and hedging can obscure exposure. Positions generally reflect Tuesday holdings released on Friday.",
+      "data_gate": "Use actual CFTC Traders in Financial Futures releases, E-mini S&P futures-only net leveraged-fund longs divided by open interest. Freeze mapping, missing reports and release timestamps.",
+      "target": "Probability of a loss of at least 5% at any close in the four calendar weeks after the first tradable SPY open following publication.",
+      "kpi": "Brier skill versus historical loss frequency at weekly origins, with episode counts and sensitivity to release delays.",
+      "sources": [
+        "cftc",
+        "sent"
+      ]
+    },
+    {
+      "rank": 16,
+      "id": "BREAK-01",
+      "area": "Market trend",
+      "indicator": "Break above a prior range",
+      "stage": "Defer",
+      "evidence_fit": "Related",
+      "horizon": "20 sessions",
+      "rationale": "Breakouts may reflect persistent repricing after new information.",
+      "evidence": "Brock et al. found support for range rules on the Dow from 1897–1986. Sullivan et al. show why the entire family of tested rules matters for inference.",
+      "practice": "Range breaks are described in academic work as popular trading rules. Current institutional use of a particular window is unverified.",
+      "limitations": "Testing many ranges favors luck. This study overlaps the momentum question, so prioritize one trend test first.",
+      "data_gate": "SPY adjusted closes available. Candidate definition is today above the highest close of the preceding 63 sessions. Freeze a single lookback before scoring.",
+      "target": "Probability of a gain from next open through session 20 on all eligible dates, conditional on breakout state.",
+      "kpi": "Brier skill versus historical up frequency. Count distinct breakouts and report both states.",
+      "sources": [
+        "brock",
+        "snoop"
+      ]
+    },
+    {
+      "rank": 17,
+      "id": "STRUCT-01",
+      "area": "Market trend",
+      "indicator": "Higher confirmed swing highs and lows",
+      "stage": "Defer",
+      "evidence_fit": "Indirect",
+      "horizon": "20 sessions",
+      "rationale": "Persistent buying pressure may lift both local peaks and troughs.",
+      "evidence": "Lo et al. found incremental information in some algorithmically detected chart patterns. This gives no direct result for a higher-highs rule.",
+      "practice": "Chart analysis has a documented practitioner history. This specific pivot convention has no verified adoption.",
+      "limitations": "Pivots can appear predictive if backdated. Their confirmation delay may consume any lead.",
+      "data_gate": "Check SPY high/low adjustment basis. Specify strict extrema, two bars each side and ties. Use only the last two confirmed peaks and troughs, starting on confirmation day.",
+      "target": "Probability SPY gains from the next open through session 20.",
+      "kpi": "Brier skill versus expanding up frequency plus a mandatory replay proving no backdated pivots.",
+      "sources": [
+        "lo",
+        "snoop"
+      ]
+    },
+    {
+      "rank": 18,
+      "id": "REV-01",
+      "area": "Market trend",
+      "indicator": "Short-term reversal",
+      "stage": "Defer",
+      "evidence_fit": "Indirect",
+      "horizon": "5 sessions",
+      "rationale": "Temporary selling pressure may unwind after liquidity returns.",
+      "evidence": "Lehmann found weekly reversals among individual winners and losers. This cross-sectional result may not transfer to a broad index.",
+      "practice": "The study concerns a long–short trading idea. No direct evidence for use of the proposed index signal.",
+      "limitations": "A sharp market decline can continue through a crisis. Choosing extreme thresholds retrospectively introduces selection bias.",
+      "data_gate": "SPY adjusted closes available. Use sign of trailing five-session return as a single state and predeclare the expected reversal direction.",
+      "target": "Probability of a positive return from next open through session five after each state.",
+      "kpi": "Brier skill versus historical up frequency. Require the forecast difference to agree with the reversal hypothesis before interpreting a gain as reversal.",
+      "sources": [
+        "rev",
+        "snoop"
+      ]
+    },
+    {
+      "rank": 19,
+      "id": "DIR-SPY-001",
+      "area": "Market trend",
+      "indicator": "200-session average and direction",
+      "stage": "Prior finding",
+      "evidence_fit": "Mixed",
+      "horizon": "20 sessions",
+      "rationale": "Trend persistence might change the probability of a gain.",
+      "evidence": "The frozen test reduced probability error by 0.0665% with a 95% interval of −1.63% to +1.85%. Two of four periods improved. The primary verdict is inconclusive.",
+      "practice": "Moving-average rules have extensive published history. Both PulseWave classifiers always called up, matching the 67.85% always-up accuracy.",
+      "limitations": "The registered 1% improvement floor was missed. The interval still includes worthwhile effects. Do not tune the window on these dates.",
+      "data_gate": "Completed on the registered SPY archive. Reuse the result and preserve the original run identity.",
+      "target": "Probability of a positive return from next open through session 20 given close at or above versus below the 200-session mean.",
+      "kpi": "Brier skill versus historical up frequency. Keep this as a historical record, outside the active queue.",
+      "sources": [
+        "direction",
+        "brock"
+      ]
+    },
+    {
+      "rank": 20,
+      "id": "SIZE-01",
+      "area": "Volatility and risk",
+      "indicator": "200-session average and move size",
+      "stage": "Prior finding",
+      "evidence_fit": "Exploratory",
+      "horizon": "20 sessions",
+      "rationale": "Prices below a long trend may accompany larger moves in either direction.",
+      "evidence": "In the same study, absolute-move error fell 7.54% and all four periods improved. Median moves were 5.33% below the average and 2.30% at or above it.",
+      "practice": "Internal follow-up lead only. No external validation of this particular magnitude forecast was established.",
+      "limitations": "One of 14 secondary comparisons, without multiplicity adjustment. Endpoint size misses losses that recover before the final close.",
+      "data_gate": "Reserve fresh SPY dates only. Freeze the new primary claim, sample size and minimum useful effect before examining them.",
+      "target": "Median absolute return from next open through session 20, conditional on the original moving-average state.",
+      "kpi": "Mean absolute error in percentage points versus the historical median absolute move. Count disjoint windows.",
+      "sources": [
+        "direction"
+      ]
+    }
+  ],
+  "sources": {
+    "aqr": {
+      "label": "Moskowitz, Ooi & Pedersen (2012) · Time Series Momentum",
+      "type": "Research",
+      "url": "https://www.aqr.com/Insights/Research/Journal-Article/Time-Series-Momentum"
+    },
+    "long": {
+      "label": "Hurst, Ooi & Pedersen (2017) · A Century of Evidence on Trend-Following Investing",
+      "type": "Research",
+      "url": "https://www.aqr.com/Insights/Research/Journal-Article/A-Century-of-Evidence-on-Trend-Following-Investing"
+    },
+    "cta": {
+      "label": "Hurst, Ooi & Pedersen (2013) · Demystifying Managed Futures",
+      "type": "Research",
+      "url": "https://www.aqr.com/Insights/Research/Journal-Article/Demystifying-Managed-Futures"
+    },
+    "brock": {
+      "label": "Brock, Lakonishok & LeBaron (1992) · Simple Technical Trading Rules",
+      "type": "Research",
+      "url": "https://doi.org/10.1111/j.1540-6261.1992.tb04681.x"
+    },
+    "snoop": {
+      "label": "Sullivan, Timmermann & White (1999) · Data-snooping and rule selection",
+      "type": "Research",
+      "url": "https://doi.org/10.1111/0022-1082.00163"
+    },
+    "lo": {
+      "label": "Lo, Mamaysky & Wang (2000) · Foundations of Technical Analysis",
+      "type": "Research",
+      "url": "https://www.nber.org/papers/w7613"
+    },
+    "rev": {
+      "label": "Lehmann (1990) · Fads, Martingales, and Market Efficiency",
+      "type": "Research",
+      "url": "https://www.nber.org/papers/w2533"
+    },
+    "welch": {
+      "label": "Goyal & Welch · Equity premium prediction out of sample",
+      "type": "Research",
+      "url": "https://www.nber.org/papers/w10483"
+    },
+    "rv": {
+      "label": "Andersen et al. · Modeling and Forecasting Realized Volatility",
+      "type": "Research",
+      "url": "https://www.nber.org/papers/w8160"
+    },
+    "vm": {
+      "label": "Moreira & Muir · Volatility Managed Portfolios",
+      "type": "Research",
+      "url": "https://www.nber.org/papers/w22208"
+    },
+    "gz": {
+      "label": "Gilchrist & Zakrajšek (2012) · Credit Spreads and Business Cycle Fluctuations",
+      "type": "Research",
+      "url": "https://doi.org/10.1257/aer.102.4.1692"
+    },
+    "stock": {
+      "label": "Stock & Watson (2006) · Why Has U.S. Inflation Become Harder to Forecast?",
+      "type": "Research",
+      "url": "https://www.nber.org/papers/w12324"
+    },
+    "sent": {
+      "label": "Baker & Wurgler · Investor Sentiment and the Cross-Section of Stock Returns",
+      "type": "Research",
+      "url": "https://www.nber.org/papers/w10449"
+    },
+    "cape": {
+      "label": "Campbell & Shiller (2001) · Valuation Ratios and the Long-Run Stock Market Outlook",
+      "type": "Research",
+      "url": "https://www.nber.org/papers/w8221"
+    },
+    "put": {
+      "label": "Pan & Poteshman · The Information of Option Volume for Future Stock Prices",
+      "type": "Research",
+      "url": "https://www.nber.org/papers/w10925"
+    },
+    "hm": {
+      "label": "Huang et al. (2020) · Time Series Momentum, Is It There?",
+      "type": "Research",
+      "url": "https://ideas.repec.org/a/eee/jfinec/v135y2020i3p774-794.html"
+    },
+    "sw": {
+      "label": "Stock & Watson (1992) · Real-time experience with leading indicators",
+      "type": "Research",
+      "url": "https://www.nber.org/papers/w4014"
+    },
+    "cv": {
+      "label": "Cederburg et al. (2020) · Performance of volatility-managed portfolios",
+      "type": "Research",
+      "url": "https://ideas.repec.org/a/eee/jfinec/v138y2020i1p95-117.html"
+    },
+    "br": {
+      "label": "Zaremba et al. (2021) · Market breadth and global equity returns",
+      "type": "Research",
+      "url": "https://ideas.repec.org/a/eee/ecmode/v97y2021icp348-364.html"
+    },
+    "ycp": {
+      "label": "New York Fed · Estrella & Mishkin (1996), yield curve and recessions",
+      "type": "Institutional or practitioner",
+      "url": "https://www.newyorkfed.org/research/current_issues/ci2-7.html"
+    },
+    "near": {
+      "label": "Federal Reserve Board · Engstrom & Sharpe (2018), near-term forward spread",
+      "type": "Institutional or practitioner",
+      "url": "https://www.federalreserve.gov/econres/notes/feds-notes/dont-fear-the-yield-curve-20180628.html"
+    },
+    "ebp": {
+      "label": "Federal Reserve Board (2016) · Recession risk and the excess bond premium",
+      "type": "Institutional or practitioner",
+      "url": "https://www.federalreserve.gov/econresdata/notes/feds-notes/2016/recession-risk-and-the-excess-bond-premium-20160408.html"
+    },
+    "fin": {
+      "label": "Federal Reserve Board (2023) · Financial conditions and growth",
+      "type": "Institutional or practitioner",
+      "url": "https://www.federalreserve.gov/econres/notes/feds-notes/a-new-index-to-measure-us-financial-conditions-20230630.html"
+    },
+    "b1": {
+      "label": "BIS Quarterly Review (Dec 2023) · Box A, equity and bond correlation",
+      "type": "Institutional or practitioner",
+      "url": "https://www.bis.org/publ/qtrpdf/r_qt2312a.htm"
+    },
+    "f": {
+      "label": "Federal Reserve Board · How policymakers assess inflation",
+      "type": "Institutional or practitioner",
+      "url": "https://www.federalreserve.gov/faqs/economy_14419.htm"
+    },
+    "raa": {
+      "label": "Research Affiliates · Arnott, Masturzo & Kalesnik (2018), CAPE Fear, publication listing",
+      "type": "Institutional or practitioner",
+      "url": "https://www.researchaffiliates.com/publications/articles/645-cape-fear-why-cape-naysayers-are-wrong"
+    },
+    "breadth": {
+      "label": "StockCharts ChartSchool · Percent above moving average",
+      "type": "Institutional or practitioner",
+      "url": "https://chartschool.stockcharts.com/table-of-contents/market-indicators/percent-above-moving-average"
+    },
+    "vix": {
+      "label": "Cboe · VIX uses and volatility risk premium",
+      "type": "Institutional or practitioner",
+      "url": "https://www.cboe.com/tradable_products/vix/"
+    },
+    "v4": {
+      "label": "Cboe · VIX horizon and options",
+      "type": "Institutional or practitioner",
+      "url": "https://www.cboe.com/tradable_products/vix/vix_options/"
+    },
+    "fedw": {
+      "label": "CME Group · FedWatch calculation methodology",
+      "type": "Institutional or practitioner",
+      "url": "https://www.cmegroup.com/articles/2023/understanding-the-cme-group-fedwatch-tool-methodology.html"
+    },
+    "vixprem": {
+      "label": "Cboe · VIX history and methodology change",
+      "type": "Data or definition",
+      "url": "https://www.cboe.com/tradable_products/vix/vix_historical_data/"
+    },
+    "hy": {
+      "label": "ICE via FRED · US high-yield option-adjusted spread BAMLH0A0HYM2",
+      "type": "Data or definition",
+      "url": "https://fred.stlouisfed.org/series/BAMLH0A0HYM2"
+    },
+    "nfci": {
+      "label": "Chicago Fed · NFCI release schedule and revisions",
+      "type": "Data or definition",
+      "url": "https://www.chicagofed.org/research/data/nfci/current-data"
+    },
+    "vintage": {
+      "label": "St. Louis Fed · ALFRED vintage data",
+      "type": "Data or definition",
+      "url": "https://alfred.stlouisfed.org/help"
+    },
+    "cftc": {
+      "label": "CFTC · Commitments of Traders release conventions",
+      "type": "Data or definition",
+      "url": "https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm"
+    },
+    "t10": {
+      "label": "Federal Reserve via FRED · T10Y3M Treasury spread",
+      "type": "Data or definition",
+      "url": "https://fred.stlouisfed.org/series/T10Y3M"
+    },
+    "new": {
+      "label": "Census via FRED · AMTMNO manufacturing orders",
+      "type": "Data or definition",
+      "url": "https://fred.stlouisfed.org/series/AMTMNO"
+    },
+    "ip": {
+      "label": "Federal Reserve via FRED · INDPRO industrial production",
+      "type": "Data or definition",
+      "url": "https://fred.stlouisfed.org/series/INDPRO"
+    },
+    "core": {
+      "label": "BEA via FRED · PCEPILFE core price index",
+      "type": "Data or definition",
+      "url": "https://fred.stlouisfed.org/series/PCEPILFE"
+    },
+    "cme": {
+      "label": "CME Group · FedWatch market expectations",
+      "type": "Data or definition",
+      "url": "https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html"
+    },
+    "usrec": {
+      "label": "NBER · US expansions and contractions",
+      "type": "Data or definition",
+      "url": "https://www.nber.org/research/data/us-business-cycle-expansions-and-contractions"
+    },
+    "nm": {
+      "label": "NBER · Dating procedure and announcement timing",
+      "type": "Data or definition",
+      "url": "https://www.nber.org/research/business-cycle-dating/business-cycle-dating-procedure-frequently-asked-questions"
+    },
+    "cop": {
+      "label": "Cboe · Daily put/call ratios by category",
+      "type": "Data or definition",
+      "url": "https://www.cboe.com/us/options/market_statistics/daily/"
+    },
+    "pilot": {
+      "label": "PulseWave · Earlier market risk screen",
+      "type": "Internal",
+      "url": "https://github.com/maslouppyramid/pulsewave/blob/c15aed3/docs/MARKET_3A_RESULTS.md"
+    },
+    "direction": {
+      "label": "PulseWave · Frozen SPY direction result",
+      "type": "Internal",
+      "url": "https://github.com/maslouppyramid/pulsewave/blob/c15aed3/docs/DIR-SPY-001.md"
+    }
+  }
+}
