@@ -1,11 +1,13 @@
 # PulseWave Macro Research Master Plan
 
-**Phase 3A · Review 1.3 · US markets · 21 December 2026**
+**Phase 3A · Review 1.4 · US markets · 21 December 2026**
 [Research catalog for agents](macro_research_catalog.json) · [Evaluation framework](MACRO_RESEARCH_FRAMEWORK.md) · [Run ledger](../backend/research/registry/market/ledger.jsonl)
 
 **[RISK-01 is complete](RISK-01.md).** The probability test was inconclusive. Keep volatility descriptive. [MOM-01](MOM-01.md) also finished inconclusive. Momentum increased probability error in all four periods, with insufficient months following flat or negative years.
 
-**[CURVE-01](CURVE-01.md) passed the historical development screen.** Its 27.31% error reduction fell to 2.27% including provisional expansion months. Keep it in research. Next, check data coverage for [IV-01](#iv-01), the VIX forecast of 30-day realized volatility.
+**[CURVE-01](CURVE-01.md) passed the historical development screen.** Its 27.31% error reduction fell to 2.27% including provisional expansion months. Keep it in research. [IV-01](IV-01.md) was promising for typical 30-day volatility after calibration. The calibrated forecast underestimated the average in volatile periods. Neither result enables a trading rule.
+
+**Next data priority.** Verify point-in-time excess bond premium releases for [CREDIT-01](#credit-01).
 
 The research order below supersedes the provisional queue in the original framework. Existing results and frozen specifications retain their original meanings. Original ranks are retained for traceability. Skip prior findings when choosing the next study.
 
@@ -41,7 +43,7 @@ Rank is a recommendation about research effort. It combines the relevance of the
 | 1 | [SPY realized volatility](#risk-01) | 20 sessions | Prior finding | Related |
 | 2 | [Twelve-month absolute momentum](#mom-01) | 1 month | Prior finding | Mixed |
 | 3 | [10-year minus 3-month Treasury yield](#curve-01) | 12 months | Prior finding | Close |
-| 4 | [VIX implied volatility](#iv-01) | 30 calendar days | Prepare data | Close |
+| 4 | [VIX implied volatility](#iv-01) | 30 calendar days | Prior finding | Close |
 | 5 | [Excess bond premium](#credit-01) | 12 months | Prepare data | Close |
 | 6 | [Share above the 50-session average](#breadth-01) | 20 sessions | Prepare data | Related |
 | 7 | [Chicago Fed NFCI](#fci-01) | 1 quarter | Prepare data | Related |
@@ -140,7 +142,9 @@ Each entry lists the relevant sources, the closest documented use and where the 
 
 ### IV-01
 
-**VIX implied volatility** · Volatility and risk · 30 calendar days · Prepare data · Close
+[Promising in development](IV-01.md) · Calibration reduced error by 22.84% versus trailing volatility. Raw VIX increased error by 9.18%. No live forecast.
+
+**VIX implied volatility** · Volatility and risk · 30 calendar days · Prior finding · Close
 
 - **Rationale.** Option prices reflect the cost of insuring against future variation.
 - **Evidence.** Cboe defines VIX over 30 days. Implied volatility has tended to exceed realized volatility. A risk premium can make a raw level forecast systematically high.

@@ -1,5 +1,5 @@
 {
-  "version": "1.3",
+  "version": "1.4",
   "basis_commit": "c15aed3",
   "scope": "US market research priorities. Check recorded outcomes before planning a trial. Rank gives reading order within stages, never a performance score. Prior findings are outside the queue.",
   "review": "Targeted evidence review. Grade measures fit to the forecast question, not effectiveness. See MACRO_RESEARCH_MASTER_PLAN.md for methods and safeguards.",
@@ -144,7 +144,7 @@
       "id": "IV-01",
       "area": "Volatility and risk",
       "indicator": "VIX implied volatility",
-      "stage": "Prepare data",
+      "stage": "Prior finding",
       "evidence_fit": "Close",
       "horizon": "30 calendar days",
       "rationale": "Option prices reflect the cost of insuring against future variation.",
@@ -159,7 +159,30 @@
         "vix",
         "vixprem",
         "rv"
-      ]
+      ],
+      "result": {
+        "study": "IV-01",
+        "run_id": "6e56437168afd0d136fb075fe3f07b35bed9cab6975e2c46d8067e02c787e474",
+        "plan_id": "61f8562070bf281e30fb8c65ac2b81a4963d478d6b7a0f766bd53aaaf542c93b",
+        "code_revision": "38e2ef42ebdfe668e8c66d564fa4ed20d5249c40",
+        "verdict": "PROMISING",
+        "primary_horizon": "30 calendar days",
+        "evaluated_holdout": false,
+        "plan": "IV-01-v1.plan.json",
+        "result": "IV-01-v1.result.json",
+        "summary": "../../../../docs/IV-01.md",
+        "metric": "MAE reduction vs matched trailing volatility",
+        "skill": 0.22839539999714475,
+        "ci95": [
+          0.13272405025385214,
+          0.3118923913734335
+        ],
+        "improved_blocks": 4,
+        "raw_skill": -0.0917565598925203,
+        "reason": "Calibrated VIX improved all four periods. Raw VIX increased error. Mean underestimation in stress remains.",
+        "next_hypothesis": "CREDIT-01 excess bond premium and recession onset within 12 months"
+      },
+      "report": "IV-01.md"
     },
     {
       "rank": 5,
