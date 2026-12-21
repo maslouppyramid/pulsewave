@@ -1,9 +1,11 @@
+import type {HistoryChart} from '../chart/history';
 import { DrawingTools } from './DrawingTools';
 import type { Attach } from '../chart/drawings';
 import { Indicators, StudyReadout, useStudies } from './Indicators';
 import { packageIds, packages } from '../market';
 import { CandleReadout, ChartNavigation, type Cursor, type Panels } from './ChartNavigation';
-import { periodRange, periods, rememberView } from '../chart/navigation';
+import { futureDates } from '../chart/projection';
+import { fitHistory, withSpace, periodRange, periods, rememberView } from '../chart/navigation';
 import type { Study } from '../chart/indicators';
 import { mountRelativeStrength, mountStudies } from '../chart/layers';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -75,7 +77,7 @@ export interface ChartFocusRange {
 
 interface ChartWorkbenchProps {
   panels: Panels;
-  tickerData: TickerPayload | null;
+  tickerData: TickerPayload | HistoryChart | null;
   directPage?: string;
   loading: boolean;
   timeframe: TimeframeKey;
@@ -125,9 +127,11 @@ export function ChartWorkbench({
   const section = useRef<HTMLElement>(null);
   const cursor = useRef<Cursor>(null);
   const selectedRange = useRef<(period: string) => void>(null);
-  const [clean, setClean] = useState(false);
+  const [manualClean, setClean] = useState(false);
+  const priceOnly=!!tickerData&&!activeVariant;
+  const clean=priceOnly||manualClean;
   useEffect(() => { if (focusRange) setClean(false); }, [focusRange]);
-  const toggleClean = () => setClean(v => !v);
+  const toggleClean = () => {if(!priceOnly)setClean(v => !v)};
   const chartApiRef = useRef<IChartApi | null>(null);
   const gannLabPrimRef = useRef<GannLabPrimitive | null>(null);
 
@@ -288,6 +292,8 @@ export function ChartWorkbench({
 
   const tfData = tickerData?.timeframes[timeframe] ?? null;
   const candles = tfData?.candles ?? [];
+  const future=useMemo(()=>futureDates(tfData?.candles.at(-1)?.time??'',timeframe==='weekly'),[tfData,timeframe]);
+  const timeline=useMemo(() => [...candles,...future],[candles,future]);
   const custom = useStudies(tfData);
   candlesRef.current = candles;
   const macroGeometry = tfData?.shared_overlays?.macro_geometry ?? null;
@@ -366,14 +372,14 @@ export function ChartWorkbench({
         to: (gannSquareData.anchor.idx + gannSquareData.widthBars + padRight) as Logical,
       });
     } catch {
-      chart.timeScale().fitContent();
+      fitHistory(chart,candles.length);
     }
   };
 
   // Main Candlestick + Volume + Shared Macro Geometry + Package Overlays Chart
   useEffect(() => {
     const container = mainContainerRef.current;
-    if (!container || !tfData || !activeVariant) return;
+    if (!container || !tfData) return;
 
     const useLog = effectiveUseLog;
     const chart: IChartApi = createChart(container, {
@@ -393,7 +399,7 @@ export function ChartWorkbench({
         horzLine: { color: '#475569', labelBackgroundColor: '#1e2433' },
       },
       leftPriceScale: {
-        visible: Boolean(isPkg6 && !clean && activeVariant.overlays.rs_line?.length),
+        visible: Boolean(isPkg6 && !clean && activeVariant?.overlays.rs_line?.length),
         borderColor: '#252a38',
       },
       rightPriceScale: {
@@ -422,17 +428,18 @@ export function ChartWorkbench({
     });
 
     const candleTimes = tfData.candles.map((c) => c.time);
-    candleSeries.setData(
-      tfData.candles.map((c) => ({
+    candleSeries.setData([
+      ...tfData.candles.map((c) => ({
         time: c.time as Time,
         open: c.open,
         high: c.high,
         low: c.low,
         close: c.close,
       })),
-    );
+      ...future,
+    ]);
 
-    const overlays = activeVariant.overlays;
+    const overlays = activeVariant?.overlays??{};
 
     // Shared Long-Term Macro Geometry Layer (Macro Fibs & Gann Fan — Gann Square moved to interactive GannLabPrimitive)
     if ((showMacroFibs || showGannFan) && macroGeometry?.available) {
@@ -580,7 +587,7 @@ export function ChartWorkbench({
           showPastCycles,
           isolatedCycleId,
           showBacktestSignals,
-          backtestSignals: activeVariant.backtest?.signals ?? [],
+          backtestSignals: activeVariant?.backtest?.signals ?? [],
           selectedTrade,
         },
         candleTimes,
@@ -604,12 +611,12 @@ export function ChartWorkbench({
     attachDrawings.current?.(chart,candleSeries);
     const indexByDate = new Map(candleTimes.map((date, i) => [date, i]));
     chart.subscribeCrosshairMove(({time}) => {
-      const index = typeof time === 'string' ? indexByDate.get(time) ?? null : null;
+      const index = typeof time === 'string' ? indexByDate.get(time) ?? -1 : null;
       cursor.current?.(index);
       studyCursor.current?.(index);
     });
     const axis = chart.timeScale();
-    const targets = periods.map(label => ({ label, range: periodRange(tfData.candles, label, timeframe === 'weekly') }));
+    const targets = periods.map(label => ({ label, range: withSpace(periodRange(tfData.candles, label, timeframe === 'weekly')) }));
     const showRange = () => {
       const view = axis.getVisibleLogicalRange();
       if (view && view.from <= 0 && view.to >= candleTimes.length - 1) {
@@ -621,7 +628,7 @@ export function ChartWorkbench({
     };
     axis.subscribeVisibleLogicalRangeChange(showRange);
     // A temporary backtest jump must never replace the user's own viewport.
-    const save = !focusRange ? rememberView(chart, viewKey) : null;
+    const save = !focusRange ? rememberView(chart, viewKey,candleTimes.length) : null;
     if (focusRange) {
       const pad = timeframe === 'weekly' ? 8 : 22;
       const first = candleTimes.findIndex(t => t >= focusRange.from);
@@ -629,7 +636,7 @@ export function ChartWorkbench({
       const from = Math.max(0, first - pad);
       const to = last < 0 ? candleTimes.length - 1 : Math.min(candleTimes.length - 1, last + pad);
       if (from < to) axis.setVisibleRange({from: candleTimes[from], to: candleTimes[to]});
-      else axis.fitContent();
+      else fitHistory(chart,candleTimes.length);
     }
 
     return () => {
@@ -751,7 +758,8 @@ export function ChartWorkbench({
 
         {/* Eligible Package Tabs */}
         <div className="flex flex-wrap items-center gap-1">
-          <button id="chart-clean" title="Toggle Package overlays (C). Your own studies stay visible." aria-pressed={clean} onClick={toggleClean}
+          {priceOnly?<span className="rounded-md bg-sky-500/10 text-sky-200 text-xs px-2 py-1">{tickerData.data_source} · {tickerData.last_bar_date} · Chart only</span>:<>
+          <button id="chart-clean"  title="Toggle Package overlays (C). Your own studies stay visible." aria-pressed={clean} onClick={toggleClean}
             className="flex items-center gap-1 rounded-md border border-[#30394a] px-2 py-1 text-xs text-slate-400 hover:text-white aria-pressed:border-sky-500/50 aria-pressed:bg-sky-500/15 aria-pressed:text-sky-300 cursor-pointer">
             <EyeOff size={14}/> Clean
           </button>
@@ -769,7 +777,7 @@ export function ChartWorkbench({
               <Icon className="h-3.5 w-3.5" />
               <span>{pkg.shortcut} · {pkg.name}</span>
             </button>;
-          })}
+          })}</>}
         </div>
           {/* Shared Cross-Package Macro Geometry & Gann Lab Toggles */}
           <div className="flex flex-wrap items-center gap-1">
@@ -1043,7 +1051,7 @@ export function ChartWorkbench({
           </div>
         ) : (
           <>
-            <DrawingTools key={viewKey} attach={attachDrawings} bars={candles}
+            <DrawingTools key={viewKey} attach={attachDrawings} bars={timeline}
               storage={`pulsewave.drawings.v1.${tickerData.ticker}.${timeframe}`} busy={!!pickMode||!!openPopover}/>
             <div
               ref={mainContainerRef}
@@ -1105,7 +1113,7 @@ export function ChartWorkbench({
           </>
         )}
       </div>
-      <ChartNavigation {...panels} section={section} chartRef={chartApiRef} selectedRange={selectedRange}
+      <ChartNavigation {...panels} priceOnly={priceOnly} section={section} chartRef={chartApiRef} selectedRange={selectedRange}
         toggleClean={toggleClean} bars={candles} timeframe={timeframe} onTimeframeChange={onTimeframeChange}/>
     </section>
   );

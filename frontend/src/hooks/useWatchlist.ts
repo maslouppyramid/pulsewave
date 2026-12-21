@@ -1,3 +1,4 @@
+import { moveSymbol, moveGroup } from '../chart/lists';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { WatchlistGroup } from '../types';
 
@@ -13,37 +14,71 @@ function slugify(name: string): string {
 }
 
 export function useWatchlist(defaultGroups: WatchlistGroup[]) {
-  const [groups, setGroups] = useState<WatchlistGroup[]>(() => {
+  type Book = {
+    active: string;
+    lists: { id: string; name: string; groups: WatchlistGroup[] }[];
+    favorites: string[];
+    portfolio: string[];
+    flags: Record<string, string>;
+  };
+  const bookKey = 'pulsewave.lists.v1';
+  const [failed, setFailed] = useState(false);
+  const [book, setBook] = useState<Book>(() => {
+    let groups: WatchlistGroup[] = [];
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed;
-        }
-      }
+      const saved = JSON.parse(localStorage.getItem(bookKey) ?? 'null');
+      if (saved?.lists?.some((l: { id: string }) => l.id === saved.active)) return saved;
+      const legacy = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]');
+      if (Array.isArray(legacy) && legacy.length) groups = legacy;
     } catch {
-      // ignore storage errors
+      /* use defaults */
     }
-    return defaultGroups;
+    return {
+      active: 'main',
+      lists: [{ id: 'main', name: 'Watchlist', groups }],
+      favorites: [],
+      portfolio: [],
+      flags: {},
+    };
   });
-
-  // Sync defaults on initial load when localStorage has no saved v2 groups yet
+  const list = book.lists.find((l) => l.id === book.active)!;
+  const groups = list.groups.length ? list.groups : defaultGroups;
   useEffect(() => {
-    if (groups.length === 0 && defaultGroups.length > 0) {
-      setGroups(defaultGroups);
-    }
-  }, [defaultGroups, groups.length]);
-
-  const persist = useCallback((next: WatchlistGroup[]) => {
-    setGroups(next);
+    if (!book.lists[0].groups.length && !defaultGroups.length) return;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      localStorage.setItem(bookKey, JSON.stringify(book));
+      setFailed(false);
     } catch {
-      // ignore storage errors
+      setFailed(true);
     }
-  }, []);
-
+  }, [book, defaultGroups]);
+  const patch = useCallback((changes: Partial<Book>) => setBook((b) => ({ ...b, ...changes })), []);
+  const persist = useCallback(
+    (groups: WatchlistGroup[]) =>
+      setBook((b) => ({ ...b, lists: b.lists.map((l) => (l.id === b.active ? { ...l, groups } : l)) })),
+    [],
+  );
+  function newList(name: string) {
+    const id = crypto.randomUUID?.() ?? String(Date.now());
+    patch({
+      active: id,
+      lists: [...book.lists, { id, name, groups: [{ id: 'general', name: 'General', tickers: [] }] }],
+    });
+  }
+  function renameList(name: string) {
+    patch({ lists: book.lists.map((l) => (l === list ? { ...l, name } : l)) });
+  }
+  function deleteList() {
+    if (list.id !== 'main') patch({ active: 'main', lists: book.lists.filter((l) => l !== list) });
+  }
+  function toggle(key: 'favorites' | 'portfolio', sym: string) {
+    const old = book[key];
+    if (key === 'portfolio' && old.length >= 50 && !old.includes(sym)) return;
+    patch({ [key]: old.includes(sym) ? old.filter((x) => x !== sym) : [...old, sym] });
+  }
+  function reorder(id: string, target: string) {
+    persist(moveGroup(groups, id, target));
+  }
   const tickers = useMemo(() => {
     const seen = new Set<string>();
     const flat: string[] = [];
@@ -93,11 +128,13 @@ export function useWatchlist(defaultGroups: WatchlistGroup[]) {
 
   const addTicker = useCallback(
     (raw: string, targetGroupId?: string): string | null => {
-      const sym = raw.trim().toUpperCase().replace(/[^A-Z0-9.-]/g, '');
+      const sym = raw
+        .trim()
+        .toUpperCase()
+        .replace(/[^A-Z0-9.-]/g, '');
       if (!sym || groups.length === 0) return null;
-      const gid = targetGroupId && groups.some((g) => g.id === targetGroupId)
-        ? targetGroupId
-        : groups[0].id;
+      const gid =
+        targetGroupId && groups.some((g) => g.id === targetGroupId) ? targetGroupId : groups[0].id;
       const next = groups.map((g) => {
         if (g.id !== gid) return g;
         if (g.tickers.includes(sym)) return g;
@@ -121,19 +158,8 @@ export function useWatchlist(defaultGroups: WatchlistGroup[]) {
   );
 
   const moveTicker = useCallback(
-    (sym: string, fromGroupId: string, toGroupId: string) => {
-      if (fromGroupId === toGroupId) return;
-      const next = groups.map((g) => {
-        if (g.id === fromGroupId) {
-          return { ...g, tickers: g.tickers.filter((t) => t !== sym) };
-        }
-        if (g.id === toGroupId) {
-          return g.tickers.includes(sym) ? g : { ...g, tickers: [...g.tickers, sym] };
-        }
-        return g;
-      });
-      persist(next);
-    },
+    (sym: string, from: string, to: string, before?: string) =>
+      persist(moveSymbol(groups, sym, from, to, before)),
     [groups, persist],
   );
 
@@ -156,6 +182,15 @@ export function useWatchlist(defaultGroups: WatchlistGroup[]) {
 
   return {
     groups,
+    book,
+    list,
+    patch,
+    newList,
+    renameList,
+    deleteList,
+    toggle,
+    reorder,
+    failed,
     tickers,
     createGroup,
     renameGroup,

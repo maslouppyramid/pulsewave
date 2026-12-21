@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import type { IChartApi } from 'lightweight-charts';
 import type { CandlePoint, TimeframeKey } from '../types';
-import { moveView, periods, periodRange } from '../chart/navigation';
+import { fitHistory, withSpace, moveView, periods, periodRange } from '../chart/navigation';
 
 const volume = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 2 });
 export type Cursor = (index: number | null) => void;
@@ -24,6 +24,15 @@ export function CandleReadout({ bars, cursor }: { bars: CandlePoint[]; cursor: R
   const i = hovered !== null && bars[hovered] ? hovered : bars.length - 1;
   const b = bars[i];
   if (!b) return null;
+  if (hovered === -1)
+    return (
+      <div
+        id="candle-readout"
+        className="px-3 py-1.5 border-b border-[#252a38] text-[11px] font-mono-num text-slate-400"
+      >
+        Projection area · No price data
+      </div>
+    );
   const prev = bars[i - 1]?.close;
   const pct = prev ? (100 * (b.close - prev)) / prev : null;
   const color = b.close >= b.open ? 'text-emerald-400' : 'text-red-400';
@@ -53,6 +62,7 @@ export function CandleReadout({ bars, cursor }: { bars: CandlePoint[]; cursor: R
 
 export interface Panels {
   railCollapsed: boolean;
+  priceOnly?: boolean;
   inspectorCollapsed: boolean;
   toggleRail: () => void;
   toggleInspector: () => void;
@@ -77,6 +87,7 @@ export function ChartNavigation({
   onTimeframeChange,
   railCollapsed,
   inspectorCollapsed,
+  priceOnly,
   toggleRail,
   toggleInspector,
 }: NavigationProps) {
@@ -105,7 +116,7 @@ export function ChartNavigation({
   }
   function reset() {
     auto();
-    chartRef.current?.timeScale().fitContent();
+    if (chartRef.current) fitHistory(chartRef.current, bars.length);
   }
   useEffect(() => {
     const el = section.current;
@@ -138,7 +149,9 @@ export function ChartNavigation({
         '0': reset,
         a: auto,
         '[': toggleRail,
-        ']': toggleInspector,
+        ']': () => {
+          if (!priceOnly) toggleInspector();
+        },
       };
       if (full && e.key === 'Escape') {
         setFull(false);
@@ -182,7 +195,7 @@ export function ChartNavigation({
             onClick={() => {
               if (range) {
                 auto();
-                chartRef.current?.timeScale().setVisibleLogicalRange(range);
+                chartRef.current?.timeScale().setVisibleLogicalRange(withSpace(range)!);
               }
             }}
           >
@@ -211,14 +224,16 @@ export function ChartNavigation({
             >
               <PanelLeft size={15} />
             </button>
-            <button
-              title="Toggle inspector (])"
-              aria-label="Toggle inspector"
-              aria-pressed={!inspectorCollapsed}
-              onClick={toggleInspector}
-            >
-              <PanelRight size={15} />
-            </button>
+            {!priceOnly && (
+              <button
+                title="Toggle inspector (])"
+                aria-label="Toggle inspector"
+                aria-pressed={!inspectorCollapsed}
+                onClick={toggleInspector}
+              >
+                <PanelRight size={15} />
+              </button>
+            )}
           </>
         )}
         <button title="Fullscreen (F)" aria-label="Fullscreen" aria-pressed={full} onClick={fullscreen}>

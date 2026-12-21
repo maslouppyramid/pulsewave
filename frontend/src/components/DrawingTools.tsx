@@ -1,3 +1,4 @@
+import { PenButton, PenSettings, penOf, readPen, penKey, type Pen } from './PenSettings';
 import { useEffect, useImperativeHandle, useRef, useState, type Ref, type PointerEvent } from 'react';
 import {
   MousePointer2,
@@ -25,7 +26,7 @@ import {
   Pencil,
   List,
 } from 'lucide-react';
-import type { CandlePoint } from '../types';
+import type { DrawingBar } from '../chart/drawings';
 import {
   observeChart,
   tools,
@@ -55,9 +56,9 @@ const icons = {
   long: TrendingUp,
   short: TrendingDown,
 };
-const defaultColor = '#38bdf8';
+
 type Drag = { start: XY; source?: Drawing; handle?: number; pointer: number };
-type Props = { attach: Ref<Attach>; bars: CandlePoint[]; storage: string; busy: boolean };
+type Props = { attach: Ref<Attach>; bars: DrawingBar[]; storage: string; busy: boolean };
 const distance = (p: XY, q: XY) => Math.hypot(p.x - q.x, p.y - q.y);
 function read(key: string): Drawing[] {
   try {
@@ -107,7 +108,8 @@ export function DrawingTools({ attach, bars, storage, busy }: Props) {
   const [list, setList] = useState(false),
     [warning, warn] = useState(''),
     [failed, setFailed] = useState(false);
-  const [color, setColor] = useState(defaultColor);
+  const [pen, setPen] = useState(() => readPen('trend'));
+  const [editing, edit] = useState<Pen | null>(null);
   const [note, write] = useState<Drawing | null>(null);
   const drag = useRef<Drag | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -131,6 +133,7 @@ export function DrawingTools({ attach, bars, storage, busy }: Props) {
     commit(items.map((item) => (item.id === d.id ? d : item)));
   }
   function cancel() {
+    edit(null);
     drag.current = null;
     setTool(null);
     setPending([]);
@@ -165,10 +168,19 @@ export function DrawingTools({ attach, bars, storage, busy }: Props) {
     function key(e: KeyboardEvent) {
       if (
         document.querySelector('dialog[open]') ||
-        (e.target instanceof HTMLElement &&
+        (e.key !== 'Escape' &&
+          e.target instanceof HTMLElement &&
           e.target.closest('input,textarea,select,[contenteditable=true]'))
       )
         return;
+      if (editing) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopPropagation();
+          edit(null);
+        }
+        return;
+      }
       if (e.key === 'Escape' && (tool || selected || list)) {
         e.preventDefault();
         e.stopPropagation();
@@ -195,6 +207,7 @@ export function DrawingTools({ attach, bars, storage, busy }: Props) {
   function start(kind: Tool | null) {
     cancel();
     hide(false);
+    if (kind) setPen(readPen(kind));
     setTool(kind);
   }
   function place(points: Anchor[]) {
@@ -212,7 +225,7 @@ export function DrawingTools({ attach, bars, storage, busy }: Props) {
       return;
     }
     if (tool === 'long' || tool === 'short') points[1] = { ...points[1], date: points[0].date };
-    const item: Drawing = { tool, points, color, id: crypto.randomUUID?.() ?? String(Date.now()) };
+    const item: Drawing = { tool, points, ...pen, id: crypto.randomUUID?.() ?? String(Date.now()) };
     cancel();
     if (tool === 'text') write(item);
     else {
@@ -225,6 +238,10 @@ export function DrawingTools({ attach, bars, storage, busy }: Props) {
     return { x: e.clientX - rect.left, y: e.clientY - rect.top };
   }
   function down(e: PointerEvent<SVGSVGElement>) {
+    if (editing) {
+      edit(null);
+      return;
+    }
     if (!map || e.button !== 0 || busy || drag.current) return;
     const el = e.target as SVGElement;
     const id = el.closest('[data-drawing]')?.getAttribute('data-drawing');
@@ -322,6 +339,8 @@ export function DrawingTools({ attach, bars, storage, busy }: Props) {
       <Icon size={16} />
     </button>
   );
+  const firstFuture = bars.findIndex((b) => !('open' in b));
+  const edge = view && firstFuture >= 0 ? view.x0 + (firstFuture - 0.5) * view.dx : Infinity;
   const clipped = focused && map && focused.points.some((p) => map.index(p.date) < 0);
   return (
     <>
@@ -367,10 +386,33 @@ export function DrawingTools({ attach, bars, storage, busy }: Props) {
             if (!drag.current) show(null);
           }}
         >
+          {edge < view.width && (
+            <g pointerEvents="none">
+              <rect
+                x={edge}
+                width={view.width - edge}
+                height={view.height}
+                fill="#77aefa"
+                opacity=".035"
+              />
+              <path
+                d={`M${edge} 0 V${view.height}`}
+                stroke="#95a9ce"
+                strokeOpacity=".32"
+                strokeDasharray="3 5"
+              />
+            </g>
+          )}
           {items.map((item) => (
             <DrawingShape
               key={item.id}
-              drawing={moving?.id === item.id ? moving : item}
+              drawing={
+                moving?.id === item.id
+                  ? moving
+                  : editing && focused === item
+                    ? { ...item, ...editing }
+                    : item
+              }
               active={selected === item.id}
               bars={bars}
               view={view}
@@ -379,7 +421,7 @@ export function DrawingTools({ attach, bars, storage, busy }: Props) {
           {tool && draft.length > 0 && (
             <DrawingShape
               draft
-              drawing={{ id: 'draft', tool, points: draft, color }}
+              drawing={{ id: 'draft', tool, points: draft, ...(editing ?? pen) }}
               bars={bars}
               view={view}
               active
@@ -442,22 +484,37 @@ export function DrawingTools({ attach, bars, storage, busy }: Props) {
         </div>
       )}
       {(tool || focused) && !moving && (
-        <div className="pw-draw-options">
+        <div
+          className="pw-draw-options"
+          style={{ '--available': (view?.height ?? 500) - 68 + 'px' } as React.CSSProperties}
+        >
           <span>{tool ? tools[tool][0] : focused && tools[focused.tool][0]}</span>
           {tool && <span className="text-slate-400">{promptFor(tool, pending.length)}</span>}
           {!focused?.locked && (
-            <input
-              type="color"
-              title="Drawing color"
-              aria-label="Drawing color"
-              value={focused?.color ?? color}
-              onChange={(e) => {
-                if (focused) update({ ...focused, color: e.target.value });
-                else setColor(e.target.value);
+            <PenButton
+              pen={editing ?? focused ?? pen}
+              onClick={() => edit(editing ? null : penOf(focused ?? pen))}
+            />
+          )}
+          {editing && (tool || focused) && (
+            <PenSettings
+              pen={editing}
+              tool={tool ?? focused!.tool}
+              change={edit}
+              cancel={() => edit(null)}
+              apply={() => {
+                if (focused) update({ ...focused, ...editing });
+                setPen(editing);
+                try {
+                  localStorage.setItem(penKey(tool ?? focused!.tool), JSON.stringify(editing));
+                } catch {
+                  setFailed(true);
+                }
+                edit(null);
               }}
             />
           )}
-          {focused && (
+          {focused && !editing && (
             <>
               {focused.tool === 'text' &&
                 !focused.locked &&

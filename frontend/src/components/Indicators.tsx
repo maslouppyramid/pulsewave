@@ -16,7 +16,7 @@ import type { RenderStudy } from '../chart/layers';
 import type { Cursor } from './ChartNavigation';
 
 const key = 'pulsewave.studies.v2';
-export function useStudies(frame: TimeframeDataset | null) {
+export function useStudies(frame: Pick<TimeframeDataset,'candles'> & Partial<Pick<TimeframeDataset,'packages'>> | null) {
   const [studies, setStudies] = useState<Study[]>(() => {
     const volume = defaults('Volume');
     try {
@@ -40,7 +40,7 @@ export function useStudies(frame: TimeframeDataset | null) {
       studies.map((study) => {
         const plots =
           frame && study.visible
-            ? compute(frame.candles, study, frame.packages.pkg6_relative_strength.overlays.rs_line)
+            ? compute(frame.candles, study, frame.packages?.pkg6_relative_strength.overlays.rs_line)
             : [];
         const missing = plots.filter((p) => !p.values.some(Number.isFinite));
         const warning = !missing.length

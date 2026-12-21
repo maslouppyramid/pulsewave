@@ -168,3 +168,18 @@
 .pw-note { margin:auto; padding:18px; border-radius:8px; width:min(360px,90vw); }
 .pw-note::backdrop { background:#03071299; }
 .pw-note input { display:block; width:100%; margin:10px 0; background:#0f1117; padding:8px; border:1px solid #3b4d62; border-radius:5px; }
+.pw-draw-options {border-radius:10px;padding:5px 9px;box-shadow:0 6px 24px #03071177;border-color:#364256;background:#171e2bf7}
+.pw-draw-options .pw-style-button,.pw-pen header,.pw-pen label,.pw-pen footer,.pw-palette {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pw-draw-options .pw-style-button {background:#0e1521;border-radius:6px}
+.pw-pen {position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);padding:14px;width:min(292px,88vw);border-radius:12px;background:#171e2b;border:1px solid #364256;box-shadow:0 14px 40px #03071180;max-height:clamp(145px, var(--available), 60vh);overflow:auto}
+.pw-pen header {color:#f1f5f9;font-size:13px}
+.pw-pen label,.pw-palette {margin:13px 0}
+.pw-pen label>span:has(button){display:flex;gap:2px;background:#0e1420;padding:3px;border-radius:7px;flex:0 0 178px}
+.pw-pen label button {flex:1; padding:5px 4px;font-size:11px;text-transform:capitalize}
+.pw-pen label button[aria-pressed=true]{background:#28435a;color:#91d5ff;box-shadow:0 1px 3px #0004}
+.pw-pen input[type=range]{width:126px;accent-color:#67c4fe;margin-left:auto}
+.pw-pen output {width:34px;text-align:right;font-variant-numeric:tabular-nums}
+.pw-pen .pw-palette button {width:20px;height:20px;padding:0;border-radius:50%}
+.pw-pen footer {padding-top:12px;border-top:1px solid #30394a}
+.pw-pen .pw-apply {color:#05251e;padding:6px 15px}
+.pw-pen .pw-apply:hover{background:#87efdb;color:#06241b}

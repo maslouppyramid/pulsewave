@@ -1,6 +1,7 @@
 // Keep the dashboard small. Each direct chart URL also works if the browser
 // can only load the document and subsequent data requests are blocked.
 import { readFileSync, writeFileSync } from 'node:fs';
+import { resolve, sep } from 'node:path';
 import { Script } from 'node:vm';
 import { deepStrictEqual } from 'node:assert';
 
@@ -38,5 +39,26 @@ for (const symbol of index.watchlist) {
   const page = start.replace('<body ', `<body data-ticker="${symbol}" `) + block + end;
   writeFileSync('dist/' + symbol + '.html', page);
   if (offline) blocks.push(block);
+}
+// Optional private data must never be added to dist or any deployable page.
+if (offline && process.env.PULSEWAVE_PRIVATE_HISTORY) {
+  if (resolve(offline).startsWith(resolve('..') + sep))
+    throw Error('Private offline build must be outside the repository');
+  const archive = JSON.parse(readFileSync(process.env.PULSEWAVE_PRIVATE_HISTORY, 'utf8'));
+  const quotes = [];
+  for (const [ticker, rows] of Object.entries(archive)) {
+    if (!/^[A-Z0-9.-]+$/.test(ticker) || index.watchlist.includes(ticker))
+      throw Error('Unexpected archived symbol');
+    const [last_bar_date, , , , price] = rows.at(-1);
+    quotes.push({
+      ticker,
+      price,
+      last_bar_date,
+      change_pct: (price / rows.at(-2)[4] - 1) * 100,
+      data_source: 'Archive',
+    });
+    blocks.push(jsonBlock('archive-' + ticker, rows));
+  }
+  blocks.push(jsonBlock('archive-index', quotes));
 }
 if (offline) writeFileSync(offline, start + blocks.join('') + end);

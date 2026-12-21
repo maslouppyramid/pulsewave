@@ -1,7 +1,8 @@
+import { dash } from './PenSettings';
 import { levels, project, rewardRatio, type Drawing, type View, type XY } from '../chart/drawings';
-import type { CandlePoint } from '../types';
+import type { DrawingBar } from '../chart/drawings';
 
-type Props = { drawing: Drawing; bars: CandlePoint[]; view: View; active: boolean; draft?: boolean };
+type Props = { drawing: Drawing; bars: DrawingBar[]; view: View; active: boolean; draft?: boolean };
 const money = (n: number) => n.toFixed(Math.abs(n) < 1 ? 4 : 2);
 export function DrawingShape({ drawing: d, view, bars, active, draft = false }: Props) {
   const { index, y, screen } = project(view, bars);
@@ -10,6 +11,11 @@ export function DrawingShape({ drawing: d, view, bars, active, draft = false }: 
   const [a, b, c] = pts,
     [start, end, third] = d.points;
   const { width, height } = view;
+  const pen = d.width ?? 1,
+    font = d.font ?? 12;
+  const pattern = dash(d.style, pen);
+  const leftward = d.extend === 'left' || d.extend === 'both',
+    rightward = d.extend === 'right' || d.extend === 'both';
   const line = (p: XY, q: XY, color = d.color, dashed = false) => (
     <>
       <line
@@ -27,20 +33,22 @@ export function DrawingShape({ drawing: d, view, bars, active, draft = false }: 
         x2={q.x}
         y2={q.y}
         stroke={color}
-        strokeWidth={active ? 2 : 1.5}
-        strokeDasharray={dashed ? '5 4' : undefined}
+        strokeWidth={pen}
+        strokeLinecap="round"
+        strokeDasharray={dashed && d.tool !== 'ruler' ? '5 4' : pattern}
       />
     </>
   );
   const label = (p: XY, str: string, color = d.color) => {
-    const w = Math.min(width, Math.max(38, str.length * 6.6 + 12));
+    if (d.labels === false && d.tool !== 'text') return null;
+    const w = Math.min(width, Math.max(38, str.length * font * 0.612 + 12));
     return (
       <g
-        transform={`translate(${Math.max(0, Math.min(width - w, p.x))},${Math.max(0, Math.min(height - 19, p.y - 10))})`}
+        transform={`translate(${Math.max(0, Math.min(width - w, p.x))},${Math.max(0, Math.min(height - font - 8, p.y - font / 2 - 4))})`}
         className="hit-label"
       >
-        <rect width={w} height={19} rx={4} fill="#101724" stroke={color} strokeOpacity=".52" />
-        <text x={6} y={13} fill={color} fontSize="11" fontFamily="monospace">
+        <rect width={w} height={font + 8} rx={4} fill="#101724" stroke={color} strokeOpacity=".52" />
+        <text x={6} y={font + 2} fill={color} fontSize={font} fontFamily="monospace">
           {str}
         </text>
       </g>
@@ -54,14 +62,17 @@ export function DrawingShape({ drawing: d, view, bars, active, draft = false }: 
       width={Math.abs(q.x - p.x)}
       height={Math.abs(q.y - p.y)}
       fill={color}
-      fillOpacity=".15"
+      fillOpacity={(d.fill ?? 15) / 100}
+      strokeWidth={pen}
+      strokeDasharray={pattern}
+      strokeLinecap="round"
       stroke={color}
-      strokeOpacity=".68"
     />
   );
   function shape() {
     if (pts.every((p) => p.x < 0) || pts.every((p) => p.x > width)) {
-      if (!['ray', 'horizontal', 'extension', 'channel'].includes(d.tool)) return null;
+      if (!leftward && !rightward && !['ray', 'horizontal', 'extension', 'channel'].includes(d.tool))
+        return null;
     }
     if (d.tool === 'text') return label(a, d.note || 'Text');
     if (d.tool === 'horizontal' && (a.y < 0 || a.y > height)) return null;
@@ -82,7 +93,16 @@ export function DrawingShape({ drawing: d, view, bars, active, draft = false }: 
     if (!b) return null;
     const dx = b.x - a.x,
       dy = b.y - a.y;
+    function extend(p: XY, q: XY) {
+      const [l, r] = p.x <= q.x ? [p, q] : [q, p];
+      const at = (x: number) => ({ x, y: l.y + ((x - l.x) * dy) / dx });
+      return [leftward && dx && l.x > 0 ? at(0) : l, rightward && dx && r.x < width ? at(width) : r];
+    }
     switch (d.tool) {
+      case 'trend': {
+        const [l, r] = extend(a, b);
+        return line(l, r);
+      }
       case 'ray': {
         const factor =
           (2 * (width + height + Math.abs(a.x) + Math.abs(a.y))) / (Math.hypot(dx, dy) || 1);
@@ -92,20 +112,21 @@ export function DrawingShape({ drawing: d, view, bars, active, draft = false }: 
         return box(a, b, d.color);
       case 'channel': {
         if (!c) return line(a, b);
-        const q = { x: c.x + dx, y: c.y + dy };
+        const [l, r] = extend(a, b),
+          [u, v] = extend(c, { x: c.x + dx, y: c.y + dy });
         return (
           <>
             <polygon
               className="hit-fill"
-              points={[a, b, q, c].map((p) => p.x + ',' + p.y).join(' ')}
+              points={[l, r, v, u].map((p) => p.x + ',' + p.y).join(' ')}
               fill={d.color}
-              fillOpacity=".08"
+              fillOpacity={(d.fill ?? 8) / 100}
             />
-            {line(a, b)}
-            {line(c, q)}
+            {line(l, r)}
+            {line(u, v)}
             {line(
-              { x: (a.x + c.x) / 2, y: (a.y + c.y) / 2 },
-              { x: (b.x + q.x) / 2, y: (b.y + q.y) / 2 },
+              { x: (l.x + u.x) / 2, y: (l.y + u.y) / 2 },
+              { x: (r.x + v.x) / 2, y: (r.y + v.y) / 2 },
               d.color,
               true,
             )}
@@ -130,8 +151,8 @@ export function DrawingShape({ drawing: d, view, bars, active, draft = false }: 
       case 'fib':
       case 'extension': {
         if (d.tool === 'extension' && !c) return line(a, b);
-        const left = c ? c.x : Math.min(a.x, b.x),
-          right = c ? width : Math.max(a.x, b.x);
+        const left = c ? c.x : leftward ? 0 : Math.min(a.x, b.x),
+          right = c || rightward ? width : Math.max(a.x, b.x);
         return (
           <>
             {line(a, b, d.color, true)}
@@ -142,11 +163,11 @@ export function DrawingShape({ drawing: d, view, bars, active, draft = false }: 
               return (
                 <g key={ratio}>
                   {line({ x: left, y: py }, { x: right, y: py }, color)}
-                  {py >= 0 && py <= height && (
+                  {d.labels !== false && py >= 0 && py <= height && (
                     <text
                       x={left + 3}
                       y={py - 4}
-                      fontSize={10}
+                      fontSize={font}
                       fontFamily="monospace"
                       fill={color}
                       stroke="#0f1117"
@@ -173,7 +194,7 @@ export function DrawingShape({ drawing: d, view, bars, active, draft = false }: 
             {box(a, { x, y: b.y }, bad)}
             {c && box(a, c, good)}
             {line({ x: a.x, y: b.y }, { x, y: b.y }, bad)}
-            {line(a, { x, y: a.y }, '#cbd5e1')}
+            {line(a, { x, y: a.y })}
             {c && label(c, 'Target ' + money(third.price), good)}
             {label({ x: a.x, y: b.y }, 'Stop ' + money(end.price), bad)}
             {label(
@@ -196,7 +217,7 @@ export function DrawingShape({ drawing: d, view, bars, active, draft = false }: 
       data-kind={d.tool}
       className={draft ? 'draft' : d.locked ? 'locked' : 'editable'}
     >
-      {shape()}
+      <g opacity={(d.opacity ?? 100) / 100}>{shape()}</g>
       {(active || draft) &&
         pts.map((p, i) => (
           <circle

@@ -23,6 +23,7 @@ import type {
 } from '../types';
 
 interface ConfluenceMatrixProps {
+  extras: {ticker:string;last_bar_date:string;data_source:string}[];
   rows: IndexTickerRow[];
   groups: WatchlistGroup[];
   backtestAggregates?: {
@@ -60,7 +61,7 @@ function statusPillClasses(status: StatusType, aPlus?: boolean): string {
 }
 
 export function ConfluenceMatrix({
-  rows,
+  rows,extras,
   groups,
   backtestAggregates,
   timeframe,
@@ -644,6 +645,7 @@ export function ConfluenceMatrix({
                         ) : (
                           items.map(({ sym, row }) => {
                             if (!row) {
+                              const chart=extras.find(x=>x.ticker===sym);
                               return (
                                 <tr
                                   key={`${group.id}-${sym}`}
@@ -653,9 +655,9 @@ export function ConfluenceMatrix({
                                     {sym}
                                   </td>
                                   <td colSpan={6} className="py-2.5 px-3 text-xs text-slate-500">
-                                    Pending next EOD sync — export{' '}
+                                    {chart?<button onClick={()=>onSelectTicker(sym)} className="text-sky-300">{chart.data_source} · {chart.last_bar_date} · Open chart →</button>:<>Pending next EOD sync — export{' '}
                                     <span className="font-mono-num text-slate-400">watchlist.json</span>{' '}
-                                    and run pipeline to fetch Tiingo history.
+                                    and run pipeline to fetch Tiingo history.</>}
                                   </td>
                                   <td className="py-2.5 pl-2 pr-4 text-right">
                                     <button

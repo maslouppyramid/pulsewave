@@ -10,6 +10,7 @@ interface TopNavProps {
   dataSource: string;
   tickerCount: number;
   selectedTicker: string;
+  chartOnly?: {data_source:string;last_bar_date:string};
 }
 
 export function TopNav({
@@ -19,7 +20,7 @@ export function TopNav({
   generatedAt,
   dataSource,
   tickerCount,
-  selectedTicker,
+  selectedTicker,chartOnly,
 }: TopNavProps) {
   const formattedDate = generatedAt
     ? new Date(generatedAt).toLocaleString(undefined, {
@@ -36,8 +37,8 @@ export function TopNav({
     return () => window.clearInterval(interval);
   }, []);
   const snap = index?.snapshot;
-  const through = snap?.through ?? index?.tickers.map(t => t.last_bar_date).sort()[0];
-  const status = !index ? 'Loading' : !snap ? 'Unverified' :
+  const through = chartOnly?.last_bar_date ?? snap?.through ?? index?.tickers.map(t => t.last_bar_date).sort()[0];
+  const status = chartOnly?chartOnly.data_source:!index ? 'Loading' : !snap ? 'Unverified' :
     now >= Date.parse(snap.next_close) ? 'Stale' : 'EOD';
   const isDemo = dataSource === 'demo_synthetic';
 
@@ -122,15 +123,15 @@ export function TopNav({
             <span className="text-slate-200">{tickerCount}</span>
             <span className="text-[#252a38]">|</span>
             <span className={status === 'EOD' ? 'text-emerald-300' : 'text-amber-300'}
-              title={`Generated ${formattedDate} · ${dataSource} · ${snap?.revision ?? 'No manifest'}`}>
+              title={chartOnly?'Historical prices only':`Generated ${formattedDate} · ${dataSource} · ${snap?.revision ?? 'No manifest'}`}>
               {status} {through}
             </span>
-            <span className="text-slate-300">P1 {snap?.packages.pkg1_elliott_wave.version ?? 'legacy'}</span>
+            {!chartOnly&&<span className="text-slate-300">P1 {snap?.packages.pkg1_elliott_wave.version ?? 'legacy'}</span>}
           </div>
         </div>
       </div>
       {index && <div className="sm:hidden px-3 pb-2 text-xs text-amber-300">
-        {status} {through} · P1 {snap?.packages.pkg1_elliott_wave.version ?? 'legacy'}
+        {status} {through} {!chartOnly&&<>· P1 {snap?.packages.pkg1_elliott_wave.version ?? 'legacy'}</>}
       </div>}
     </header>
   );

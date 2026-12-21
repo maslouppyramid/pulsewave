@@ -1,3 +1,4 @@
+import {localHistory,historyIndex,type HistoryChart} from './chart/history';
 import { market, chartRoute, packageIds, packages } from './market';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChartWorkbench, type ChartFocusRange } from './components/ChartWorkbench';
@@ -51,7 +52,8 @@ export default function App() {
   const [isolatedCycleId, setIsolatedCycleId] = useState<number | null>(null);
   const [selectedTrade, setSelectedTrade] = useState<BacktestSignal | null>(null);
 
-  const [tickerCache, setTickerCache] = useState<Record<string, TickerPayload>>({});
+  const [tickerCache, setTickerCache] = useState<Record<string, TickerPayload|HistoryChart>>({});
+  const [extras,setExtras]=useState(historyIndex);
   const [retry, setRetry] = useState(0);
   const activeTickerData = tickerCache[selectedTicker] ?? null;
   const directPage = indexData?.watchlist.includes(selectedTicker) && document.getElementById('market-index')
@@ -66,9 +68,11 @@ export default function App() {
     return [];
   }, [indexData]);
 
+  const lists=useWatchlist(defaultGroups);
+  const [visible,setVisible]=useState<string[]|null>(null);
   const {
     groups,
-    tickers: watchlist,
+    tickers,
     createGroup,
     renameGroup,
     deleteGroup,
@@ -77,7 +81,8 @@ export default function App() {
     moveTicker,
     resetWatchlist,
     exportWatchlistJson,
-  } = useWatchlist(defaultGroups);
+  } = lists;
+  const watchlist=visible??tickers;
 
   // Auto-sync Backtest overlay visibility with Inspector tab (clean Live view by default!)
   const handleInspectorTabChange = useCallback((nextTab: InspectorTab) => {
@@ -146,7 +151,11 @@ export default function App() {
     setTickerError('');
     if (view !== 'workbench' || !indexData || activeTickerData) return;
     if (!indexData.watchlist.includes(selectedTicker)) {
-      setTickerError(selectedTicker + ' is outside the published universe.');
+      try{
+        const chart=localHistory(selectedTicker);
+        if(chart)setTickerCache(prev=>({...prev,[selectedTicker]:chart}));
+        else setTickerError('No saved history. Search for the symbol to import a daily CSV.');
+      }catch(e){setTickerError(e instanceof Error?e.message:'Unable to open local history.')}
       return;
     }
     const controller = new AbortController();
@@ -158,7 +167,7 @@ export default function App() {
         if (!controller.signal.aborted) setTickerError(error.message);
       });
     return () => controller.abort();
-  }, [indexData, view, selectedTicker, activeTickerData, retry]);
+  }, [indexData, view, selectedTicker, activeTickerData, retry,extras]);
 
   const handleOpenTicker = useCallback((ticker: string, pkg?: PackageId) => {
     setSelectedTicker(ticker);
@@ -227,7 +236,7 @@ export default function App() {
         e.preventDefault();
         const idx = watchlist.indexOf(selectedTicker);
         const delta = e.key === 'ArrowDown' ? 1 : -1;
-        const nextIdx = (idx + delta + watchlist.length) % watchlist.length;
+        const nextIdx = idx<0?(delta===1?0:watchlist.length-1):(idx + delta + watchlist.length) % watchlist.length;
         setSelectedTicker(watchlist[nextIdx]);
       }
     };
@@ -239,7 +248,7 @@ export default function App() {
 
   const activeVariant: PackageVariantData | null = useMemo(() => {
     if (!activeTickerData) return null;
-    const pkg = activeTickerData.timeframes[timeframe].packages[activePackage];
+    const pkg = activeTickerData.timeframes[timeframe].packages?.[activePackage];
     if (!pkg) return null;
     if (activePackage === 'pkg1_elliott_wave' && pkg.variants) {
       const key = `${sensitivity}_${allowDiagonalOverlap ? 'diag' : 'strict'}`;
@@ -270,7 +279,8 @@ export default function App() {
         index={indexData}
         generatedAt={indexData?.generated_at ?? ''}
         dataSource={indexData?.data_source ?? ''}
-        tickerCount={watchlist.length}
+        tickerCount={tickers.length}
+        chartOnly={view==='workbench'&&activeTickerData&&!activeVariant?activeTickerData:undefined}
         selectedTicker={selectedTicker}
       />
 
@@ -285,6 +295,7 @@ export default function App() {
       )}
       {view === 'matrix' ? (
         <ConfluenceMatrix
+          extras={extras}
           rows={indexData?.tickers ?? []}
           groups={groups}
           backtestAggregates={indexData?.backtest_aggregates?.[timeframe]}
@@ -306,23 +317,16 @@ export default function App() {
         <div className="flex min-h-0 flex-1 overflow-hidden relative">
           <div className={railCollapsed ? 'hidden' : 'flex max-lg:absolute max-lg:inset-y-0 max-lg:left-0 max-lg:z-50'}>
           <WatchlistRail
-            groups={groups}
+            lists={lists} extras={extras} onOrder={setVisible}
+            onImport={q=>setExtras(old=>[...old.filter(x=>x.ticker!==q.ticker),q])}
             rows={indexData?.tickers ?? []}
             selectedTicker={selectedTicker}
             timeframe={timeframe}
-            collapsed={railCollapsed}
             onToggleCollapse={toggleRail}
             onSelectTicker={(sym) => {
               setSelectedTicker(sym);
               if (window.innerWidth < 1024) setRailCollapsed(true);
             }}
-            onCreateGroup={createGroup}
-            onAddTicker={(sym, gid) => {
-              const added = addTicker(sym, gid);
-              if (added) setSelectedTicker(added);
-            }}
-            onRemoveTicker={removeTicker}
-            onResetWatchlist={resetWatchlist}
           />
           </div>
           <ChartWorkbench
@@ -348,7 +352,7 @@ export default function App() {
             focusRange={focusRange}
             onClearFocus={handleClearFocus}
           />
-          {!inspectorCollapsed && <div className="flex max-lg:absolute max-lg:inset-y-0 max-lg:right-0 max-lg:z-50 max-lg:w-[min(100%,410px)] max-lg:pt-7 max-lg:bg-[#151821]">
+          {!inspectorCollapsed && (!activeTickerData||activeVariant) && <div className="flex max-lg:absolute max-lg:inset-y-0 max-lg:right-0 max-lg:z-50 max-lg:w-[min(100%,410px)] max-lg:pt-7 max-lg:bg-[#151821]">
             <button onClick={toggleInspector} className="lg:hidden absolute top-1 right-3 text-xs text-sky-300">Close inspector</button>
           <SignalInspector
             through={activeTickerData?.timeframes[timeframe].candles.at(-1)?.time}

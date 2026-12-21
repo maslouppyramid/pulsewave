@@ -17,7 +17,17 @@ export const tools = {
 } as const;
 export type Tool = keyof typeof tools;
 export type Anchor = { date: string; price: number };
-export type Drawing = {
+export type DrawingStyle = {
+  width?: number;
+  style?: 'solid' | 'dashed' | 'dotted';
+  opacity?: number;
+  fill?: number;
+  extend?: 'none' | 'left' | 'right' | 'both';
+  labels?: boolean;
+  font?: number;
+};
+export type DrawingBar = CandlePoint | { time: string };
+export type Drawing = DrawingStyle & {
   id: string;
   tool: Tool;
   points: Anchor[];
@@ -63,7 +73,7 @@ export function snapPrice(bar: CandlePoint, price: number) {
 }
 export function translate(
   points: Anchor[],
-  bars: CandlePoint[],
+  bars: DrawingBar[],
   shift: number,
   delta: number,
   log: boolean,
@@ -139,14 +149,14 @@ export function observeChart(
   });
 }
 export type Attach = (chart: IChartApi, series: ISeriesApi<'Candlestick'>) => void;
-export function project(view: View, bars: CandlePoint[]) {
+export function project(view: View, bars: DrawingBar[]) {
   const { x0, dx, pixelAt: y, priceAt } = view;
   const index = (date: string) => bars.findIndex((b) => b.time === date);
   const screen = (p: Anchor) => ({ x: x0 + dx * index(p.date), y: y(p.price) });
   const anchor = (p: XY, snap = false): Anchor => {
     const bar = bars[Math.max(0, Math.min(bars.length - 1, Math.round((p.x - x0) / dx)))];
     const price = priceAt(p.y);
-    return { date: bar.time, price: snap ? snapPrice(bar, price) : price };
+    return { date: bar.time, price: snap && 'open' in bar ? snapPrice(bar, price) : price };
   };
   return { index, y, screen, anchor };
 }
