@@ -1,13 +1,15 @@
 # PulseWave Macro Research Master Plan
 
-**Phase 3A · Review 1.4 · US markets · 21 December 2026**
+**Phase 3A · Review 1.5 · US markets · 21 December 2026**
 [Research catalog for agents](macro_research_catalog.json) · [Evaluation framework](MACRO_RESEARCH_FRAMEWORK.md) · [Run ledger](../backend/research/registry/market/ledger.jsonl)
 
 **[RISK-01 is complete](RISK-01.md).** The probability test was inconclusive. Keep volatility descriptive. [MOM-01](MOM-01.md) also finished inconclusive. Momentum increased probability error in all four periods, with insufficient months following flat or negative years.
 
 **[CURVE-01](CURVE-01.md) passed the historical development screen.** Its 27.31% error reduction fell to 2.27% including provisional expansion months. Keep it in research. [IV-01](IV-01.md) was promising for typical 30-day volatility after calibration. The calibrated forecast underestimated the average in volatile periods. Neither result enables a trading rule.
 
-**Next data priority.** Verify point-in-time excess bond premium releases for [CREDIT-01](#credit-01).
+**[CREDIT-01](CREDIT-01.md) failed the minimum improvement test.** Recession-onset probability error increased 15.43% on revised data. No alert adopted.
+
+**Next data priority.** Verify historical membership and exit coverage for [BREADTH-01](#breadth-01).
 
 The research order below supersedes the provisional queue in the original framework. Existing results and frozen specifications retain their original meanings. Original ranks are retained for traceability. Skip prior findings when choosing the next study.
 
@@ -44,7 +46,7 @@ Rank is a recommendation about research effort. It combines the relevance of the
 | 2 | [Twelve-month absolute momentum](#mom-01) | 1 month | Prior finding | Mixed |
 | 3 | [10-year minus 3-month Treasury yield](#curve-01) | 12 months | Prior finding | Close |
 | 4 | [VIX implied volatility](#iv-01) | 30 calendar days | Prior finding | Close |
-| 5 | [Excess bond premium](#credit-01) | 12 months | Prepare data | Close |
+| 5 | [Excess bond premium](#credit-01) | 12 months | Prior finding | Close |
 | 6 | [Share above the 50-session average](#breadth-01) | 20 sessions | Prepare data | Related |
 | 7 | [Chicago Fed NFCI](#fci-01) | 1 quarter | Prepare data | Related |
 | 8 | [Manufacturing new orders](#orders-01) | 3 months | Prepare data | Indirect |
@@ -158,7 +160,9 @@ Each entry lists the relevant sources, the closest documented use and where the 
 
 ### CREDIT-01
 
-**Excess bond premium** · Credit conditions · 12 months · Prepare data · Close
+[Rejected for the stated minimum](CREDIT-01.md) · Retrospective study only. Forecast error increased in every period. No complete real-time history was verified.
+
+**Excess bond premium** · Credit conditions · 12 months · Prior finding · Close
 
 - **Rationale.** Less appetite to hold risky corporate debt may tighten financing ahead of a downturn.
 - **Evidence.** Gilchrist and Zakrajšek separate expected default losses from the residual premium. A Fed study linked the latter to recession entry and documented a false alarm around corporate scandals in 2002.

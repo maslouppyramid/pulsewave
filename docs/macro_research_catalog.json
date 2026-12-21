@@ -1,5 +1,5 @@
 {
-  "version": "1.4",
+  "version": "1.5",
   "basis_commit": "c15aed3",
   "scope": "US market research priorities. Check recorded outcomes before planning a trial. Rank gives reading order within stages, never a performance score. Prior findings are outside the queue.",
   "review": "Targeted evidence review. Grade measures fit to the forecast question, not effectiveness. See MACRO_RESEARCH_MASTER_PLAN.md for methods and safeguards.",
@@ -189,7 +189,7 @@
       "id": "CREDIT-01",
       "area": "Credit conditions",
       "indicator": "Excess bond premium",
-      "stage": "Prepare data",
+      "stage": "Prior finding",
       "evidence_fit": "Close",
       "horizon": "12 months",
       "rationale": "Less appetite to hold risky corporate debt may tighten financing ahead of a downturn.",
@@ -204,7 +204,30 @@
         "ebp",
         "nm",
         "usrec"
-      ]
+      ],
+      "result": {
+        "study": "CREDIT-01",
+        "run_id": "dfe44d54fc5a118dccd6e8632e4765221f0ab49b85b2d14ceb766a2740c36acb",
+        "plan_id": "5e4b76e50cf895e13c6d2140f1285a3c2e2b6c1b947274fe15b905d39b5ea125",
+        "code_revision": "4dc5177c9a2f67b21bbbb9793ab2a827822a96b1",
+        "verdict": "REJECTED_FOR_MINIMUM",
+        "primary_horizon": "next 12 calendar months",
+        "evaluated_holdout": false,
+        "plan": "CREDIT-01-v1.plan.json",
+        "result": "CREDIT-01-v1.result.json",
+        "summary": "../../../../docs/CREDIT-01.md",
+        "metric": "Brier skill vs settled onset frequency",
+        "skill": -0.15431452712749194,
+        "ci95": [
+          -0.3844449735774885,
+          -0.005791832461774977
+        ],
+        "improved_blocks": 0,
+        "vintages": "Revised history only. One-month modeled release lag, two-month sensitivity.",
+        "reason": "Upper bound below 1% skill. All four periods deteriorated. Two of four onsets warned.",
+        "next_hypothesis": "BREADTH-01 participation and a majority advancing over 20 sessions"
+      },
+      "report": "CREDIT-01.md"
     },
     {
       "rank": 6,
