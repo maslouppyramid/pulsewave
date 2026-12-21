@@ -1,5 +1,5 @@
 {
-  "version": "1.1",
+  "version": "1.2",
   "basis_commit": "c15aed3",
   "scope": "US market research priorities. Check recorded outcomes before planning a trial. Rank gives reading order within stages, never a performance score. Prior findings are outside the queue.",
   "review": "Targeted evidence review. Grade measures fit to the forecast question, not effectiveness. See MACRO_RESEARCH_MASTER_PLAN.md for methods and safeguards.",
@@ -54,7 +54,7 @@
       "id": "MOM-01",
       "area": "Market trend",
       "indicator": "Twelve-month absolute momentum",
-      "stage": "Design next",
+      "stage": "Prior finding",
       "evidence_fit": "Mixed",
       "horizon": "1 month",
       "rationale": "Slow adjustment to information may allow recent gains or losses to persist.",
@@ -69,7 +69,29 @@
         "long",
         "cta",
         "hm"
-      ]
+      ],
+      "result": {
+        "study": "MOM-01",
+        "run_id": "df05a1192056b1a074540f7b1f8ef0edd08875cee8095e950efca79db09e73c1",
+        "plan_id": "cac3867dbff89ef479dd7ba6f62c2079a814c44f16c3b74f33adf028c9794e21",
+        "code_revision": "96290bf56c1b01b41e49fe9f8d783e98608171ab",
+        "verdict": "INCONCLUSIVE",
+        "primary_horizon": "1 calendar month",
+        "evaluated_holdout": false,
+        "plan": "MOM-01-v1.plan.json",
+        "result": "MOM-01-v1.result.json",
+        "summary": "../../../../docs/MOM-01.md",
+        "metric": "Brier skill vs monthly expanding up rate",
+        "skill": -0.003576052356803361,
+        "ci95": [
+          -0.008798946551104646,
+          0.0014762914144506893
+        ],
+        "improved_blocks": 0,
+        "reason": "17 nonpositive observations below required 20. Error increased in every period.",
+        "next_hypothesis": "CURVE-01 Treasury spread and US recession status in 12 months"
+      },
+      "report": "MOM-01.md"
     },
     {
       "rank": 3,

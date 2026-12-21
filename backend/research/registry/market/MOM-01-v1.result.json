@@ -1,0 +1,423 @@
+{
+  "study": "MOM-01",
+  "run_id": "df05a1192056b1a074540f7b1f8ef0edd08875cee8095e950efca79db09e73c1",
+  "plan_id": "cac3867dbff89ef479dd7ba6f62c2079a814c44f16c3b74f33adf028c9794e21",
+  "code_revision": "96290bf56c1b01b41e49fe9f8d783e98608171ab",
+  "engine_sha256": "7a033c7332d91bb7170f60046465ad604e72e342884cf1538f2562d12aa48ceb",
+  "audit_sha256": "011c708b419e01c5064ced7055de52c1028df354cbc824cbd4331b2f7972ba72",
+  "verdict": "INCONCLUSIVE",
+  "evaluated_holdout": false,
+  "primary_horizon": "1 calendar month",
+  "scores": {
+    "pooled": {
+      "n": 167,
+      "up": 117,
+      "non_up": 50,
+      "observed": 0.7005988023952096,
+      "forecast": 0.6614727110182967,
+      "baseline": 0.6587670702679554,
+      "forecast_error": 0.21560195993063025,
+      "baseline_error": 0.21483370335941102,
+      "skill": -0.003576052356803361,
+      "by_state": {
+        "positive": {
+          "n": 150,
+          "up": 105,
+          "non_up": 45,
+          "observed": 0.7,
+          "forecast": 0.664041133538417,
+          "baseline": 0.6585643027654766
+        },
+        "nonpositive": {
+          "n": 17,
+          "up": 12,
+          "non_up": 5,
+          "observed": 0.7058823529411765,
+          "forecast": 0.6388101593701772,
+          "baseline": 0.660556195289827
+        }
+      },
+      "spread": -0.005882352941176561,
+      "unsupported": 0,
+      "classification": {
+        "indicator": {
+          "tp": 117,
+          "tn": 0,
+          "fp": 50,
+          "fn": 0,
+          "accuracy": 0.7005988023952096,
+          "balanced_accuracy": 0.5
+        },
+        "baseline": {
+          "tp": 117,
+          "tn": 0,
+          "fp": 50,
+          "fn": 0,
+          "accuracy": 0.7005988023952096,
+          "balanced_accuracy": 0.5
+        },
+        "always_up": {
+          "tp": 117,
+          "tn": 0,
+          "fp": 50,
+          "fn": 0,
+          "accuracy": 0.7005988023952096,
+          "balanced_accuracy": 0.5
+        },
+        "literal_sign": {
+          "tp": 105,
+          "tn": 5,
+          "fp": 45,
+          "fn": 12,
+          "accuracy": 0.6586826347305389,
+          "balanced_accuracy": 0.4987179487179487
+        }
+      }
+    },
+    "blocks": {
+      "2013": {
+        "n": 48,
+        "up": 35,
+        "non_up": 13,
+        "observed": 0.7291666666666666,
+        "forecast": 0.6345771730014399,
+        "baseline": 0.627594073001805,
+        "forecast_error": 0.2120277280856271,
+        "baseline_error": 0.21103371911268617,
+        "skill": -0.004710190282009474,
+        "by_state": {
+          "positive": {
+            "n": 45,
+            "up": 32,
+            "non_up": 13,
+            "observed": 0.7111111111111111,
+            "forecast": 0.6363355457996913,
+            "baseline": 0.6278953760601578
+          },
+          "nonpositive": {
+            "n": 3,
+            "up": 3,
+            "non_up": 0,
+            "observed": 1.0,
+            "forecast": 0.608201581027668,
+            "baseline": 0.6230745271265149
+          }
+        },
+        "spread": -0.28888888888888886,
+        "unsupported": 0,
+        "classification": {
+          "indicator": {
+            "tp": 35,
+            "tn": 0,
+            "fp": 13,
+            "fn": 0,
+            "accuracy": 0.7291666666666666,
+            "balanced_accuracy": 0.5
+          },
+          "baseline": {
+            "tp": 35,
+            "tn": 0,
+            "fp": 13,
+            "fn": 0,
+            "accuracy": 0.7291666666666666,
+            "balanced_accuracy": 0.5
+          },
+          "always_up": {
+            "tp": 35,
+            "tn": 0,
+            "fp": 13,
+            "fn": 0,
+            "accuracy": 0.7291666666666666,
+            "balanced_accuracy": 0.5
+          },
+          "literal_sign": {
+            "tp": 32,
+            "tn": 0,
+            "fp": 13,
+            "fn": 3,
+            "accuracy": 0.6666666666666666,
+            "balanced_accuracy": 0.45714285714285713
+          }
+        }
+      },
+      "2017": {
+        "n": 48,
+        "up": 36,
+        "non_up": 12,
+        "observed": 0.75,
+        "forecast": 0.6728715310157884,
+        "baseline": 0.6705928050919212,
+        "forecast_error": 0.1969728115260304,
+        "baseline_error": 0.19641626192577952,
+        "skill": -0.002833520986471161,
+        "by_state": {
+          "positive": {
+            "n": 45,
+            "up": 33,
+            "non_up": 12,
+            "observed": 0.7333333333333333,
+            "forecast": 0.6741626815165561,
+            "baseline": 0.6705028619116238
+          },
+          "nonpositive": {
+            "n": 3,
+            "up": 3,
+            "non_up": 0,
+            "observed": 1.0,
+            "forecast": 0.6535042735042734,
+            "baseline": 0.6719419527963831
+          }
+        },
+        "spread": -0.2666666666666667,
+        "unsupported": 0,
+        "classification": {
+          "indicator": {
+            "tp": 36,
+            "tn": 0,
+            "fp": 12,
+            "fn": 0,
+            "accuracy": 0.75,
+            "balanced_accuracy": 0.5
+          },
+          "baseline": {
+            "tp": 36,
+            "tn": 0,
+            "fp": 12,
+            "fn": 0,
+            "accuracy": 0.75,
+            "balanced_accuracy": 0.5
+          },
+          "always_up": {
+            "tp": 36,
+            "tn": 0,
+            "fp": 12,
+            "fn": 0,
+            "accuracy": 0.75,
+            "balanced_accuracy": 0.5
+          },
+          "literal_sign": {
+            "tp": 33,
+            "tn": 0,
+            "fp": 12,
+            "fn": 3,
+            "accuracy": 0.6875,
+            "balanced_accuracy": 0.4583333333333333
+          }
+        }
+      },
+      "2021": {
+        "n": 36,
+        "up": 22,
+        "non_up": 14,
+        "observed": 0.6111111111111112,
+        "forecast": 0.6666090144284706,
+        "baseline": 0.6726871704350627,
+        "forecast_error": 0.24396371917805285,
+        "baseline_error": 0.24249484444432332,
+        "skill": -0.00605734417610182,
+        "by_state": {
+          "positive": {
+            "n": 25,
+            "up": 16,
+            "non_up": 9,
+            "observed": 0.64,
+            "forecast": 0.6769307749491101,
+            "baseline": 0.6748932902201557
+          },
+          "nonpositive": {
+            "n": 11,
+            "up": 6,
+            "non_up": 5,
+            "observed": 0.5454545454545454,
+            "forecast": 0.6431504677906535,
+            "baseline": 0.6676732618325786
+          }
+        },
+        "spread": 0.0945454545454546,
+        "unsupported": 0,
+        "classification": {
+          "indicator": {
+            "tp": 22,
+            "tn": 0,
+            "fp": 14,
+            "fn": 0,
+            "accuracy": 0.6111111111111112,
+            "balanced_accuracy": 0.5
+          },
+          "baseline": {
+            "tp": 22,
+            "tn": 0,
+            "fp": 14,
+            "fn": 0,
+            "accuracy": 0.6111111111111112,
+            "balanced_accuracy": 0.5
+          },
+          "always_up": {
+            "tp": 22,
+            "tn": 0,
+            "fp": 14,
+            "fn": 0,
+            "accuracy": 0.6111111111111112,
+            "balanced_accuracy": 0.5
+          },
+          "literal_sign": {
+            "tp": 16,
+            "tn": 5,
+            "fp": 9,
+            "fn": 6,
+            "accuracy": 0.5833333333333334,
+            "balanced_accuracy": 0.5422077922077922
+          }
+        }
+      },
+      "2024": {
+        "n": 35,
+        "up": 24,
+        "non_up": 11,
+        "observed": 0.6857142857142857,
+        "forecast": 0.6774422979372475,
+        "baseline": 0.6709826414453555,
+        "forecast_error": 0.2168802147613082,
+        "baseline_error": 0.21685185631941847,
+        "skill": -0.00013077334163069665,
+        "by_state": {
+          "positive": {
+            "n": 35,
+            "up": 24,
+            "non_up": 11,
+            "observed": 0.6857142857142857,
+            "forecast": 0.6774422979372475,
+            "baseline": 0.6709826414453555
+          },
+          "nonpositive": {
+            "n": 0,
+            "up": 0,
+            "non_up": 0,
+            "observed": null,
+            "forecast": null,
+            "baseline": null
+          }
+        },
+        "spread": null,
+        "unsupported": 0,
+        "classification": {
+          "indicator": {
+            "tp": 24,
+            "tn": 0,
+            "fp": 11,
+            "fn": 0,
+            "accuracy": 0.6857142857142857,
+            "balanced_accuracy": 0.5
+          },
+          "baseline": {
+            "tp": 24,
+            "tn": 0,
+            "fp": 11,
+            "fn": 0,
+            "accuracy": 0.6857142857142857,
+            "balanced_accuracy": 0.5
+          },
+          "always_up": {
+            "tp": 24,
+            "tn": 0,
+            "fp": 11,
+            "fn": 0,
+            "accuracy": 0.6857142857142857,
+            "balanced_accuracy": 0.5
+          },
+          "literal_sign": {
+            "tp": 24,
+            "tn": 0,
+            "fp": 11,
+            "fn": 0,
+            "accuracy": 0.6857142857142857,
+            "balanced_accuracy": 0.5
+          }
+        }
+      }
+    },
+    "runs": {
+      "positive": 6,
+      "nonpositive": 5
+    },
+    "bootstrap": {
+      "valid": 5000,
+      "ci95": [
+        -0.008798946551104646,
+        0.0014762914144506893
+      ]
+    },
+    "leave_year_out": {
+      "2013": {
+        "forecast_error": 0.21764929569071523,
+        "baseline_error": 0.21665026410443236,
+        "skill": -0.004611264105366164
+      },
+      "2014": {
+        "forecast_error": 0.21675351396369838,
+        "baseline_error": 0.21574177763828425,
+        "skill": -0.004689570728903636
+      },
+      "2015": {
+        "forecast_error": 0.21081931086999564,
+        "baseline_error": 0.2105163961301759,
+        "skill": -0.0014389128133869278
+      },
+      "2016": {
+        "forecast_error": 0.2182925780920483,
+        "baseline_error": 0.21760314487986634,
+        "skill": -0.003168305368760116
+      },
+      "2017": {
+        "forecast_error": 0.22134870408570803,
+        "baseline_error": 0.22035086609454085,
+        "skill": -0.004528405124303303
+      },
+      "2018": {
+        "forecast_error": 0.2149240313989046,
+        "baseline_error": 0.21413382408380843,
+        "skill": -0.0036902498635007497
+      },
+      "2019": {
+        "forecast_error": 0.21938438161895826,
+        "baseline_error": 0.21875361976739818,
+        "skill": -0.0028834350363242667
+      },
+      "2020": {
+        "forecast_error": 0.2125197492216649,
+        "baseline_error": 0.21179996922618247,
+        "skill": -0.0033983951844382965
+      },
+      "2021": {
+        "forecast_error": 0.2172870236142661,
+        "baseline_error": 0.21647488868191234,
+        "skill": -0.003751635754607685
+      },
+      "2022": {
+        "forecast_error": 0.208247417143679,
+        "baseline_error": 0.20742764199380404,
+        "skill": -0.00395210176423566
+      },
+      "2023": {
+        "forecast_error": 0.2146841917248668,
+        "baseline_error": 0.21417405631182732,
+        "skill": -0.002381873051406247
+      },
+      "2024": {
+        "forecast_error": 0.21723645653339724,
+        "baseline_error": 0.2163501820131651,
+        "skill": -0.004096481509676675
+      },
+      "2025": {
+        "forecast_error": 0.2172998774981826,
+        "baseline_error": 0.2164097792373919,
+        "skill": -0.004113022359374607
+      },
+      "2026": {
+        "forecast_error": 0.21200411944682748,
+        "baseline_error": 0.21130818216698025,
+        "skill": -0.003293470573218382
+      }
+    }
+  }
+}

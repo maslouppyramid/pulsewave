@@ -1,9 +1,11 @@
 # PulseWave Macro Research Master Plan
 
-**Phase 3A · Review 1.1 · US markets · 21 December 2026**
+**Phase 3A · Review 1.2 · US markets · 21 December 2026**
 [Research catalog for agents](macro_research_catalog.json) · [Evaluation framework](MACRO_RESEARCH_FRAMEWORK.md) · [Run ledger](../backend/research/registry/market/ledger.jsonl)
 
-**[RISK-01 is complete](RISK-01.md).** The probability test was inconclusive. Keep volatility descriptive. The next independent question, MOM-01, asks whether SPY’s own 12-month return improves the probability forecast of a gain next month.
+**[RISK-01 is complete](RISK-01.md).** The probability test was inconclusive. Keep volatility descriptive. [MOM-01](MOM-01.md) also finished inconclusive. Momentum increased probability error in all four periods, with insufficient months following flat or negative years.
+
+**Next data priority.** For [CURVE-01](#curve-01), verify Treasury history and the publication dates of US recession decisions before testing economic conditions twelve months ahead.
 
 The research order below supersedes the provisional queue in the original framework. Existing results and frozen specifications retain their original meanings. Original ranks are retained for traceability. Skip prior findings when choosing the next study.
 
@@ -37,7 +39,7 @@ Rank is a recommendation about research effort. It combines the relevance of the
 | Order | Candidate | Horizon | Stage | Evidence fit |
 |---:|---|---|---|---|
 | 1 | [SPY realized volatility](#risk-01) | 20 sessions | Prior finding | Related |
-| 2 | [Twelve-month absolute momentum](#mom-01) | 1 month | Design next | Mixed |
+| 2 | [Twelve-month absolute momentum](#mom-01) | 1 month | Prior finding | Mixed |
 | 3 | [10-year minus 3-month Treasury yield](#curve-01) | 12 months | Prepare data | Close |
 | 4 | [VIX implied volatility](#iv-01) | 30 calendar days | Prepare data | Close |
 | 5 | [Excess bond premium](#credit-01) | 12 months | Prepare data | Close |
@@ -106,7 +108,9 @@ Each entry lists the relevant sources, the closest documented use and where the 
 
 ### MOM-01
 
-**Twelve-month absolute momentum** · Market trend · 1 month · Design next · Mixed
+[Inconclusive](MOM-01.md) · Forecast error increased by 0.36%. Only 17 months followed a flat or negative year, below the required 20.
+
+**Twelve-month absolute momentum** · Market trend · 1 month · Prior finding · Mixed
 
 - **Rationale.** Slow adjustment to information may allow recent gains or losses to persist.
 - **Evidence.** Moskowitz et al. report continuation across 58 futures and forwards. Hurst et al. extend a diversified simulation to 1880. Huang et al. find little reliable individual-asset predictability and similar profits using historical means.
