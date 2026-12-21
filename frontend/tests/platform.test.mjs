@@ -62,59 +62,43 @@ test('reader accepts legacy data but never combines releases', async (t) => {
   await assert.rejects(market.index());
 });
 
-test('chart cancellation stops the active request without downloading the fallback', async (t) => {
-  const controller = new AbortController();
-  const request = t.mock.method(
-    globalThis,
-    'fetch',
-    (_, { signal }) =>
-      new Promise((_, reject) => signal.addEventListener('abort', () => reject(Error('aborted')))),
-  );
-  const result = market.chart('NASA', {}, 'weekly', 'medium_strict', controller.signal);
-  controller.abort();
-  await assert.rejects(result);
-  assert.equal(request.mock.callCount(), 1);
-});
-
-test('a stalled chart stops loading and can be retried', async (t) => {
+test('a slow ticker is still accepted after all former timeouts', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
-  t.mock.method(
-    globalThis,
-    'fetch',
-    (_, { signal }) =>
-      new Promise((_, reject) => signal.addEventListener('abort', () => reject(Error('aborted')))),
+  const packages = { pkg1_elliott_wave: {}, pkg6_relative_strength: {} };
+  const frame = { packages, candles: [{ time: '2026-12-18' }] };
+  const data = {
+    ticker: 'AMD', last_bar_date: '2026-12-18', data_source: 'tiingo',
+    timeframes: { daily: frame, weekly: frame },
+  };
+  const index = { tickers: [data], data_source: 'tiingo' };
+  let finish;
+  const request = t.mock.method(globalThis, 'fetch', (url, { signal }) =>
+    new Promise((resolve, reject) => {
+      assert.equal(url, './data/AMD.json');
+      signal.addEventListener('abort', () => reject(Error('aborted')));
+      finish = () => resolve({ ok: true, json: async () => data });
+    }),
   );
-  const result = market.chart('NASA', {}, 'weekly', 'medium_strict', new AbortController().signal);
-  t.mock.timers.tick(9000);
-  await assert.rejects(result, /timed out/);
+  const result = market.ticker('AMD', index, new AbortController().signal);
+  t.mock.timers.tick(15000);
+  finish();
+  assert.deepEqual(await result, data);
+  assert.equal(request.mock.callCount(), 1);
+  const controller = new AbortController();
+  const cancelled = market.ticker('AMD', index, controller.signal);
+  controller.abort();
+  await assert.rejects(cancelled, /aborted/);
+  assert.equal(request.mock.callCount(), 2);
 });
 
-test('all default charts load from the page without fetching JSON', async (t) => {
-  const { gzipSync } = await import('node:zlib');
-  const snapshot = { id: 'release' };
-  const ticker = 'AMD';
-  const packages = { pkg1_elliott_wave: {}, pkg6_relative_strength: {} };
-  const view = { packages, candles: [{ time: '2026-12-18' }] };
-  const data = {
-    snapshot,
-    ticker,
-    last_bar_date: '2026-12-18',
-    data_source: 'tiingo',
-    timeframes: { daily: view, weekly: view },
-  };
-  const index = { snapshot, tickers: [data], data_source: 'tiingo' };
-  const block = { textContent: gzipSync(JSON.stringify(data)).toString('base64'), dataset: { ready: '1' } };
-  globalThis.document = { getElementById: (id) => (id === 'bars-AMD' ? block : { textContent: '{}' }) };
-  t.after(() => {
-    delete globalThis.document;
-  });
-  const fetch = t.mock.method(globalThis, 'fetch', () => {
-    throw Error('offline');
-  });
-  for (const tf of ['daily', 'weekly']) {
-    const result = await market.chart(ticker, index, tf, 'medium_strict', new AbortController().signal);
-    assert.equal(result.ticker, ticker);
-    assert.deepEqual(result.frame, view);
-  }
+test('a direct page works offline with both timeframes and every Elliott setting', async (t) => {
+  const { readFileSync } = await import('node:fs');
+  const read = (name) => readFileSync(new URL('../public/data/' + name + '.json', import.meta.url), 'utf8');
+  const data = { 'market-index': read('index'), 'market-AAPL': read('AAPL') };
+  globalThis.document = { getElementById: (id) => ({ textContent: data[id] }) };
+  t.after(() => { delete globalThis.document; });
+  const fetch = t.mock.method(globalThis, 'fetch', () => { throw Error('offline'); });
+  const result = await market.ticker('AAPL', await market.index());
+  assert.deepEqual(result, JSON.parse(data['market-AAPL']));
   assert.equal(fetch.mock.callCount(), 0);
 });

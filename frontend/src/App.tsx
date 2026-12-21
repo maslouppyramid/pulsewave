@@ -1,4 +1,4 @@
-import { type ChartData, market, chartRoute, packageIds, packages } from './market';
+import { market, chartRoute, packageIds, packages } from './market';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChartWorkbench, type ChartFocusRange } from './components/ChartWorkbench';
 import { ConfluenceMatrix } from './components/ConfluenceMatrix';
@@ -13,6 +13,7 @@ import type {
   PackageId,
   PackageVariantData,
   SensitivityKey,
+  TickerPayload,
   TimeframeKey,
   ViewMode,
   WaveCycleItem,
@@ -21,7 +22,10 @@ import type {
 export default function App() {
   const [indexData, setIndexData] = useState<IndexPayload | null>(null);
   const [indexError, setIndexError] = useState<string | null>(null);
-  const [initial] = useState(() => chartRoute(location.hash));
+  const [initial] = useState(() => {
+    const symbol = document.body.dataset.ticker;
+    return chartRoute(location.hash || (symbol ? '#/chart/' + symbol + '?tf=weekly' : ''));
+  });
   const [tickerError, setTickerError] = useState('');
   const [view, setView] = useState<ViewMode>(initial ? 'workbench' : 'matrix');
   const [timeframe, setTimeframe] = useState<TimeframeKey>(initial?.timeframe ?? 'daily');
@@ -38,12 +42,12 @@ export default function App() {
   const [isolatedCycleId, setIsolatedCycleId] = useState<number | null>(null);
   const [selectedTrade, setSelectedTrade] = useState<BacktestSignal | null>(null);
 
-  const [tickerCache, setTickerCache] = useState<Record<string, ChartData>>({});
+  const [tickerCache, setTickerCache] = useState<Record<string, TickerPayload>>({});
   const [retry, setRetry] = useState(0);
-  const variantKey = activePackage === 'pkg1_elliott_wave'
-    ? `${sensitivity}_${allowDiagonalOverlap ? 'diag' : 'strict'}` : 'medium_strict';
-  const cacheKey = [selectedTicker, timeframe, variantKey].join('/');
-  const activeTickerData = tickerCache[cacheKey] ?? null;
+  const activeTickerData = tickerCache[selectedTicker] ?? null;
+  const directPage = indexData?.watchlist.includes(selectedTicker) && document.getElementById('market-index')
+    ? `./${selectedTicker}.html#/chart/${selectedTicker}?tf=${timeframe}&pkg=${packages[activePackage].shortcut}`
+    : undefined;
 
   const defaultGroups = useMemo(() => {
     if (indexData?.groups && indexData.groups.length > 0) return indexData.groups;
@@ -137,15 +141,15 @@ export default function App() {
       return;
     }
     const controller = new AbortController();
-    market.chart(selectedTicker, indexData, timeframe, variantKey, controller.signal)
+    market.ticker(selectedTicker, indexData, controller.signal)
       .then(data => {
-        if (!controller.signal.aborted) setTickerCache(prev => ({...prev, [cacheKey]:data}));
+        if (!controller.signal.aborted) setTickerCache(prev => ({...prev, [selectedTicker]:data}));
       })
       .catch((error: Error) => {
         if (!controller.signal.aborted) setTickerError(error.message);
       });
     return () => controller.abort();
-  }, [indexData, view, selectedTicker, activeTickerData, timeframe, variantKey, cacheKey, retry]);
+  }, [indexData, view, selectedTicker, activeTickerData, retry]);
 
   const handleOpenTicker = useCallback((ticker: string, pkg?: PackageId) => {
     setSelectedTicker(ticker);
@@ -226,7 +230,7 @@ export default function App() {
 
   const activeVariant: PackageVariantData | null = useMemo(() => {
     if (!activeTickerData) return null;
-    const pkg = activeTickerData.frame.packages[activePackage];
+    const pkg = activeTickerData.timeframes[timeframe].packages[activePackage];
     if (!pkg) return null;
     if (activePackage === 'pkg1_elliott_wave' && pkg.variants) {
       const key = `${sensitivity}_${allowDiagonalOverlap ? 'diag' : 'strict'}`;
@@ -309,6 +313,7 @@ export default function App() {
           />
           <ChartWorkbench
             tickerData={activeTickerData}
+            directPage={directPage}
             loading={!activeTickerData && !tickerError}
             timeframe={timeframe}
             onTimeframeChange={setTimeframe}
@@ -329,7 +334,7 @@ export default function App() {
             onClearFocus={handleClearFocus}
           />
           <SignalInspector
-            through={activeTickerData?.frame.candles.at(-1)?.time}
+            through={activeTickerData?.timeframes[timeframe].candles.at(-1)?.time}
             version={activeTickerData?.snapshot?.packages[activePackage].version}
             ticker={selectedTicker}
             activePackage={activePackage}

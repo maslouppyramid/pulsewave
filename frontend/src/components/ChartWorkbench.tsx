@@ -1,5 +1,5 @@
 import { Indicators, useStudies } from './Indicators';
-import { type ChartData, packageIds, packages } from '../market';
+import { packageIds, packages } from '../market';
 import { mountStudies } from '../chart/layers';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -46,6 +46,7 @@ import type {
   PackageId,
   PackageVariantData,
   SensitivityKey,
+  TickerPayload,
   TimeframeKey,
 } from '../types';
 import { GannSquarePopover, SquareOf9Popover } from './GannLabPopovers';
@@ -68,7 +69,8 @@ export interface ChartFocusRange {
 }
 
 interface ChartWorkbenchProps {
-  tickerData: ChartData | null;
+  tickerData: TickerPayload | null;
+  directPage?: string;
   loading: boolean;
   timeframe: TimeframeKey;
   onTimeframeChange: (tf: TimeframeKey) => void;
@@ -91,6 +93,7 @@ interface ChartWorkbenchProps {
 
 export function ChartWorkbench({
   tickerData,
+  directPage,
   loading,
   timeframe,
   onTimeframeChange,
@@ -270,7 +273,7 @@ export function ChartWorkbench({
     }
   };
 
-  const tfData = tickerData?.frame ?? null;
+  const tfData = tickerData?.timeframes[timeframe] ?? null;
   const candles = tfData?.candles ?? [];
   candlesRef.current = candles;
   const macroGeometry = tfData?.shared_overlays?.macro_geometry ?? null;
@@ -1105,8 +1108,9 @@ export function ChartWorkbench({
       {/* Chart Canvas Area */}
       <div className="relative flex min-h-0 flex-1 flex-col">
         {loading || !tickerData ? (
-          <div className="flex flex-1 items-center justify-center text-xs text-slate-400">
-            {loading ? 'Loading EOD chart data...' : 'Select a synced ticker from the watchlist.'}
+          <div className="flex flex-1 flex-col gap-2 items-center justify-center text-xs text-slate-400">
+            {loading ? 'Loading EOD chart data...' : directPage ? 'Unable to load this chart.' : 'Select a synced ticker from the watchlist.'}
+            {directPage && <a href={directPage} className="text-sky-300 underline">Open chart directly</a>}
           </div>
         ) : (
           <>
