@@ -526,6 +526,8 @@ def _evaluate_spec_on_tapes(
     sidecars: dict[str, Any],
     tf: str,
     spec: dict[str, Any],
+    *,
+    trade_log: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     is_weekly = tf == "weekly"
     long_horizon = 26 if is_weekly else 60
@@ -674,6 +676,9 @@ def _evaluate_spec_on_tapes(
             tr["era"] = _era_for_date(cp["date"])
             trades.append(tr)
             next_allowed = tr["exit_idx"] + cooldown
+
+    if trade_log is not None:
+        trade_log.extend(trades)
 
     is_trades = [tr for tr in trades if tr["signal_date"] <= "2016-12-31"]
     oos_trades = [tr for tr in trades if tr["signal_date"] >= "2017-01-01"]
