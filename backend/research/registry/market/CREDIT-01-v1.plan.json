@@ -1,0 +1,67 @@
+{
+  "study": "CREDIT-01",
+  "version": 1,
+  "basis": "dd5d15a",
+  "spec": "docs/CREDIT-01_SPEC.md",
+  "snapshot": "2026-12-21",
+  "source_files": {
+    "ebp.csv": {
+      "url": "https://www.federalreserve.gov/econresdata/notes/feds-notes/2016/files/ebp_csv.csv",
+      "sha256": "99de1986c02484dbe21e2918f358a8d1a1d59ae4973ed4584b952575629f8d71"
+    },
+    "nber.html": {
+      "url": "https://www.nber.org/research/data/us-business-cycle-expansions-and-contractions",
+      "sha256": "360c7aeacd6164220008b5a0fd6cccd1d6e5216962b1a8cf1aa3ad5f739a827c"
+    },
+    "announce.html": {
+      "url": "https://www.nber.org/research/business-cycle-dating/business-cycle-dating-committee-announcements",
+      "sha256": "8913cb0fe10e408e80e1af44022ce69af995d3970f7c554115c1399d4f792086"
+    }
+  },
+  "input_sha256": "c8f7879e00ba4595a3820ff8c9aad06cf66b6106b7cab0678092e9b123116032",
+  "environment": {
+    "python": "3.12.14",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1"
+  },
+  "primary_horizon": "next 12 calendar months",
+  "primary_metric": "Brier skill vs settled onset frequency",
+  "blocks": [
+    [
+      "1984-01",
+      "1992-12"
+    ],
+    [
+      "1993-01",
+      "2002-12"
+    ],
+    [
+      "2003-01",
+      "2012-12"
+    ],
+    [
+      "2013-01",
+      "2025-11"
+    ]
+  ],
+  "months": 503,
+  "settled": 424,
+  "min_train": 100,
+  "min_train_events": 2,
+  "min_events": 4,
+  "min_positive": 36,
+  "min_negative": 120,
+  "trial_budget": 1,
+  "min_skill": 0.01,
+  "min_positive_blocks": 3,
+  "resamples": 5000,
+  "block_months": 24,
+  "seed": 3107,
+  "min_valid": 4950,
+  "vintages": "Revised history only. One-month modeled release lag, two-month sensitivity.",
+  "spec_sha256": "edf992990f9c6e46af05dca236d94a3e2a20fbfa2056738b28ad6320a354779e",
+  "data_sha256": "b153c12246399f73d5e8f7011bbb8ef77b225ab925d3a401477135d9cee92778",
+  "chronology_sha256": "93d1f88c7b9faeb2fdac969a4a2d162cc308fa76fbeed87174bf92f7799aba0c",
+  "tools_sha256": "4d6809c60c3440a73099f84db2f4d6f40104352a935d0af90f481fb053c818ef",
+  "plan_id": "5e4b76e50cf895e13c6d2140f1285a3c2e2b6c1b947274fe15b905d39b5ea125"
+}
