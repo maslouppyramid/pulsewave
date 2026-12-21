@@ -1,0 +1,74 @@
+{
+  "study": "IV-01",
+  "version": 1,
+  "basis": "c9e5cec",
+  "spec": "docs/IV-01_SPEC.md",
+  "snapshot": "2026-12-21",
+  "first": "2004-01-02",
+  "last": "2026-11-30",
+  "sessions": 5764,
+  "calendar": "XNYS",
+  "normalized_sha256": "63bcafcaf477ee820a14c68d16d6d603b185ea6be6032977ca39084693378758",
+  "source_files": {
+    "VIX": {
+      "url": "https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv",
+      "sha256": "f54fe722794a70702b1bce883bdf1abf827fb88d4123acf2cf8f7ed06408f586"
+    },
+    "SPX": {
+      "url": "https://cdn.cboe.com/api/global/us_indices/daily_prices/SPX_History.csv",
+      "sha256": "79d602e548d875ed2ded54cd313a4b7fd9757b86ffa4d1c7800f38a979bfb3d2"
+    }
+  },
+  "environment": {
+    "python": "3.12.14",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "exchange_calendars": "4.13.4"
+  },
+  "primary_horizon": "30 calendar days",
+  "primary_metric": "Relative MAE reduction vs trailing matched volatility",
+  "blocks": [
+    [
+      "2007-01-01",
+      "2011-12-31"
+    ],
+    [
+      "2012-01-01",
+      "2016-12-31"
+    ],
+    [
+      "2017-01-01",
+      "2021-12-31"
+    ],
+    [
+      "2022-01-01",
+      "2026-11-30"
+    ]
+  ],
+  "expected_origins": [
+    1240,
+    1238,
+    1238,
+    1212
+  ],
+  "expected_disjoint": [
+    59,
+    59,
+    59,
+    58
+  ],
+  "trial_budget": 1,
+  "min_train": 500,
+  "min_disjoint": 200,
+  "min_high": 100,
+  "min_valid": 4950,
+  "min_skill": 0.01,
+  "min_positive_blocks": 3,
+  "resamples": 5000,
+  "segment": 63,
+  "seed": 3106,
+  "spec_sha256": "2bd05edb1c8308bd231a3ddb55a49fcf7500e2a881e703b8eb789e0b0199deca",
+  "normalizer_sha256": "5eb8105d8c394fb4f7994b3ec02520da2eb49103db6f1038b0a7bcf461b6535c",
+  "helper_sha256": "e22018a01a902ffa19c0788f43eb2c758676fd9842d9ee96fa31d137658fc28e",
+  "plan_id": "61f8562070bf281e30fb8c65ac2b81a4963d478d6b7a0f766bd53aaaf542c93b"
+}
