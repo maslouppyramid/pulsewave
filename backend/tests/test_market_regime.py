@@ -60,9 +60,9 @@ def test_breadth_eligibility_and_missing_sessions():
 
 
 def test_return_and_costs_include_liquidation():
-    sim = simulate([0.05], [1.0], 5)
+    sim = simulate([0.05, 0.0], [1.0, 1.0], 5)
     end = 1.05 * (1 - 0.0005) / (1 + 0.0005)
-    assert sim["cagr_pct"] == pytest.approx(100 * (end**252 - 1))
+    assert sim["cagr_pct"] == pytest.approx(100 * (end**126 - 1))
     assert simulate([-0.05, 0.1], [1.0, 0.0], 0)["max_dd_pct"] == pytest.approx(-5.0)
     assert simulate([-0.05, 0.1], [0.5, 0.5], 0)["one_way_turnover_per_year"] > 126
 
