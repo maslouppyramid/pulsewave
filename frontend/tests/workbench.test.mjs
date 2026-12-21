@@ -60,3 +60,48 @@ test('chart-only history sorts rows, aggregates price and volume, and supplies n
   assert.throws(() => historyChart('TEST', [rows[0], ['2026-10-12', 3, 1, 2, 4, 2]], 'CSV'));
   assert.throws(() => csvRows('date,close'));
 });
+
+import { readBook, addToPortfolio, mergePortfolio, portfolioSymbols } from '../src/chart/lists.ts';
+
+test('Portfolio migration preserves v1 membership and separates same-named custom lists', () => {
+  const saved = {
+    active: 'manual',
+    lists: [
+      { id: 'main', name: 'Main', groups: [] },
+      { id: 'manual', name: 'Portfolio', groups: [{ id: 'x', name: 'X', tickers: ['MU'] }] },
+    ],
+    favorites: ['TSLA'],
+    portfolio: ['AMD', 'AMD', 'MSFT'],
+    flags: { AMD: 'blue' },
+  };
+  const book = readBook(saved);
+  assert.equal(book.active, 'manual');
+  assert.deepEqual(
+    book.lists.map((l) => l.name),
+    ['Main', 'Portfolio', 'Portfolio (custom)'],
+  );
+  assert.deepEqual(book.lists[1].groups[0].tickers, ['AMD', 'MSFT']);
+  assert.deepEqual(book.lists[2].groups, saved.lists[1].groups);
+  assert.deepEqual(book.favorites, ['TSLA']);
+  assert.equal('portfolio' in book, false);
+  assert.deepEqual(readBook(book), book);
+  assert.equal(readBook(null).lists[1].groups[0].tickers.length, 0);
+});
+test('Portfolio enforces unique membership across groups and supports moves at capacity', () => {
+  const groups = [
+    { id: 'a', name: 'Daily', tickers: Array.from({ length: 49 }, (_, i) => 'T' + i) },
+    { id: 'b', name: 'Other', tickers: [] },
+  ];
+  const full = addToPortfolio(groups, 'AMD', 'b');
+  assert.equal(portfolioSymbols(full).size, 50);
+  assert.equal(addToPortfolio(full, 'NVDA', 'a'), full);
+  assert.equal(addToPortfolio(groups, 'T1', 'b'), groups);
+  const moved = moveSymbol(full, 'AMD', 'b', 'a', 'T0');
+  assert.equal(moved[0].tickers[0], 'AMD');
+  assert.equal(moved[1].tickers.length, 0);
+  assert.equal(groups[1].tickers.length, 0);
+  assert.deepEqual(mergePortfolio(groups, { groups: full }), full);
+  assert.throws(() => mergePortfolio(groups, { groups: [{ name: 'More', tickers: ['NVDA', 'AMD'] }] }));
+  assert.throws(() => mergePortfolio(groups, { groups: [{ name: 'Invalid', tickers: [''] }] }));
+  assert.equal(portfolioSymbols(groups).size, 49);
+});

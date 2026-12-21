@@ -1,3 +1,4 @@
+import {PORTFOLIO_ID,PORTFOLIO_LIMIT,type Watchlist} from '../chart/lists';
 import { useMemo, useState } from 'react';
 import {
   ArrowUpDown,
@@ -23,6 +24,9 @@ import type {
 } from '../types';
 
 interface ConfluenceMatrixProps {
+  activeList: string;
+  watchlists: Watchlist[];
+  onListChange:(id:string)=>void;
   extras: {ticker:string;last_bar_date:string;data_source:string}[];
   rows: IndexTickerRow[];
   groups: WatchlistGroup[];
@@ -36,7 +40,7 @@ interface ConfluenceMatrixProps {
   onCreateGroup: (name: string) => string | null;
   onRenameGroup: (groupId: string, newName: string) => void;
   onDeleteGroup: (groupId: string) => void;
-  onAddTicker: (sym: string, groupId?: string) => void;
+  onAddTicker: (sym: string, groupId?: string) => string|null;
   onRemoveTicker: (sym: string, groupId?: string) => void;
   onMoveTicker: (sym: string, fromGroupId: string, toGroupId: string) => void;
   onResetWatchlist: () => void;
@@ -61,7 +65,7 @@ function statusPillClasses(status: StatusType, aPlus?: boolean): string {
 }
 
 export function ConfluenceMatrix({
-  rows,extras,
+  rows,extras,activeList,watchlists,onListChange,
   groups,
   backtestAggregates,
   timeframe,
@@ -82,6 +86,8 @@ export function ConfluenceMatrix({
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState<SortKey>('confluence');
 
+  const isPortfolio=activeList===PORTFOLIO_ID;
+  const [addError,setAddError]=useState('');
   const [newTicker, setNewTicker] = useState('');
   const [targetGroupId, setTargetGroupId] = useState<string>('');
   const [creatingGroup, setCreatingGroup] = useState(false);
@@ -198,7 +204,12 @@ export function ConfluenceMatrix({
   const handleAddTicker = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTicker.trim()) return;
-    onAddTicker(newTicker, effectiveTargetGroup);
+    if(!/^[A-Z0-9][A-Z0-9.-]*$/.test(newTicker.trim())){setAddError('Enter one ticker symbol.');return}
+    if(!onAddTicker(newTicker,effectiveTargetGroup)){
+      setAddError(isPortfolio && groups.some(g=>g.tickers.includes(newTicker.trim()))?'Already in Portfolio.':'Portfolio full. Remove a ticker first.');
+      return;
+    }
+    setAddError('');
     setNewTicker('');
   };
 
@@ -233,10 +244,13 @@ export function ConfluenceMatrix({
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <h1 className="text-lg font-semibold tracking-tight text-slate-100">
-              Confluence Matrix &amp; Watchlist Categories
+              Confluence Matrix
+              <select className="ml-3 rounded-md border border-[#30394a] bg-[#151821] px-2 py-1 text-sm" aria-label="Watchlist" value={activeList} onChange={e=>onListChange(e.target.value)}>
+              {watchlists.map(l=><option key={l.id} value={l.id}>{l.name}</option>)}
+              </select>
             </h1>
             <p className="text-xs text-slate-400 mt-0.5">
-              Organize tickers into custom categories, evaluate Package 1 walk-forward performance by sector, and click any row to inspect charts.
+              {isPortfolio?`${totalUniqueTickers} / ${PORTFOLIO_LIMIT} tickers · Package 1 statistics cover displayed symbols with backtests.`:'Organize tickers into categories and click a row to inspect the chart.'}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 font-mono-num text-xs">
@@ -464,7 +478,7 @@ export function ConfluenceMatrix({
                 id="matrix-add-ticker-input"
                 type="text"
                 value={newTicker}
-                onChange={(e) => setNewTicker(e.target.value.toUpperCase())}
+                onChange={(e) => {setAddError('');setNewTicker(e.target.value.toUpperCase())}}
                 placeholder="+ Ticker"
                 maxLength={10}
                 className="w-24 rounded-md border border-[#252a38] bg-[#0f1117] px-2.5 py-1.5 text-xs font-mono-num uppercase text-slate-200 placeholder-slate-500 focus:border-emerald-500/60 focus:outline-none"
@@ -490,7 +504,8 @@ export function ConfluenceMatrix({
                 Add
               </button>
             </form>
-            <button
+            {addError&&<span role="alert" className="text-xs text-amber-300">{addError}</span>}
+            {activeList==='main'&&<button
               type="button"
               onClick={onResetWatchlist}
               title="Reset to default categorized watchlist"
@@ -498,15 +513,15 @@ export function ConfluenceMatrix({
             >
               <RotateCcw className="h-3.5 w-3.5" />
               Reset
-            </button>
+            </button>}
             <button
               type="button"
               onClick={onExportWatchlist}
-              title="Download grouped watchlist.json for the next Tiingo EOD pipeline run"
+              title="Download this list and its groups"
               className="inline-flex items-center gap-1 rounded-md border border-[#252a38] bg-[#0f1117] px-2.5 py-1.5 text-xs text-slate-300 hover:text-white cursor-pointer"
             >
               <Download className="h-3.5 w-3.5" />
-              Export watchlist.json
+              Export {isPortfolio?'portfolio.json':'watchlist.json'}
             </button>
           </div>
         </div>

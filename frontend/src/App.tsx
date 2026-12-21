@@ -295,19 +295,21 @@ export default function App() {
       )}
       {view === 'matrix' ? (
         <ConfluenceMatrix
+          key={lists.list.id}
+          activeList={lists.list.id}
+          watchlists={lists.book.lists}
+          onListChange={active=>lists.patch({active})}
           extras={extras}
           rows={indexData?.tickers ?? []}
           groups={groups}
-          backtestAggregates={indexData?.backtest_aggregates?.[timeframe]}
+          backtestAggregates={lists.list.id==='main' ? indexData?.backtest_aggregates?.[timeframe] : undefined}
           timeframe={timeframe}
           onTimeframeChange={setTimeframe}
           onSelectTicker={handleOpenTicker}
           onCreateGroup={createGroup}
           onRenameGroup={renameGroup}
           onDeleteGroup={deleteGroup}
-          onAddTicker={(sym, gid) => {
-            addTicker(sym, gid);
-          }}
+          onAddTicker={addTicker}
           onRemoveTicker={removeTicker}
           onMoveTicker={moveTicker}
           onResetWatchlist={resetWatchlist}

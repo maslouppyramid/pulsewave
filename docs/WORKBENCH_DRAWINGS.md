@@ -1,4 +1,4 @@
-# Chart Workbench · 2D
+# Chart Workbench · 2E
 
 ## Indicator styles
 
@@ -38,11 +38,14 @@ The divider marks the end of real prices. Place or drag anchors to the right of 
 
 ## Watchlists
 
-Use **+** next to the list name to create a list. The folder button creates a group. The three-dot menus manage lists, groups and symbols. The first launch picks up existing saved groups. The matrix uses the selected list. Package performance aggregates still refer to the published universe.
+Use **+** next to the list name to create a list. The folder button creates a group. The three-dot menus manage lists, groups and symbols. The first launch picks up existing saved groups. The matrix uses the selected list. Portfolio and custom lists calculate the summary from displayed symbols with backtests. The default watchlist retains the published aggregates.
 
 - Search by symbol to open a chart. Use the plus on the result to add it to the selected group.
 - In **Custom order**, drag symbols before another symbol or onto a group header to append them. Drag a group header onto another to reorder categories. Sorting by day change or name applies within each group. Up and down arrows follow the displayed order.
-- Favorites and the 50-symbol portfolio shortlist are shared across lists. Use the star and the symbol menu. These collections are local and do not trigger data updates or place trades.
+- Favorites are shared across lists. The Portfolio shortcut and the list selectors in Workbench and Matrix open one permanent list. **All** returns to the previous ordinary list in the Workbench.
+- In Portfolio, choose **Add tickers**, choose the destination group, then use **+** beside each symbol. **Done** returns to the list. An empty group also offers the current chart symbol. Use **×** to remove just the Portfolio membership. Use the row menu to move a ticker or add one from another list. Portfolio holds up to 50 distinct symbols across all groups.
+- Use **Manage list → Export portfolio.json** for a portable copy. **Import portfolio JSON** adds missing tickers without moving existing ones and refuses an import that would exceed the limit. The upgrade reads older shortlist entries when accessible in the same browser storage.
+- Portfolio is a private browser list for daily attention. It does not trigger a refresh, scheduled analysis or orders. See [Market and industry context](MARKET_CONTEXT_PILOT.md) for the proposed first analysis.
 - Export JSON from the list menu to save the active groups and symbols. Browser storage also holds your other lists, flags, favorites and portfolio. Keep the same browser and file location to reuse them. Browser behavior for local HTML files can vary.
 
 ## Historical data for the private preview

@@ -17,6 +17,7 @@ import {
 import type { IndexTickerRow, TimeframeKey } from '../types';
 import type { useWatchlist } from '../hooks/useWatchlist';
 import { importCsv, type Quote } from '../chart/history';
+import { PORTFOLIO_ID, PORTFOLIO_LIMIT, isPortfolioName } from '../chart/lists';
 import './watchlist.css';
 
 type Props = {
@@ -65,7 +66,14 @@ export function WatchlistRail({
 }: Props) {
   const { book, groups, list, patch, toggle } = lists;
   const [query, search] = useState('');
-  const [tab, view] = useState<(typeof tabs)[number][0]>('all');
+  const [tab, view] = useState<'all' | 'favorites'>('all');
+  const { isPortfolio, portfolio: members } = lists;
+  const full = members.size >= PORTFOLIO_LIMIT;
+  const [browse, browsing] = useState(false);
+  const lastList = useRef('main');
+  const input = useRef<HTMLInputElement>(null);
+  const [notice, notify] = useState('');
+  const [menuError, setMenuError] = useState('');
   const [sort, order] = useState<'manual' | 'gainers' | 'losers' | 'name'>('manual');
   const [collapsed, fold] = useState<string[]>([]);
   const [target, to] = useState('');
@@ -89,18 +97,20 @@ export function WatchlistRail({
         .sort((a, b) => Number(b.startsWith(q)) - Number(a.startsWith(q)) || a.localeCompare(b)),
     [q, quotes, lists.tickers],
   );
-  const sections = q
+  const picking = isPortfolio && (browse || !!q);
+  const searching = picking || !!q;
+  const sections = searching
     ? [{ id: 'search', name: 'Search results', tickers: matches }]
     : tab === 'all'
       ? groups
       : [
           {
             id: tab,
-            name: tab === 'favorites' ? 'Favorites' : 'Portfolio · 50 max',
+            name: 'Favorites',
             tickers: book[tab],
           },
         ];
-  const manual = !q && tab === 'all' && sort === 'manual';
+  const manual = !searching && tab === 'all' && sort === 'manual';
   function sorted(syms: string[]) {
     if (sort === 'manual') return syms;
     if (sort === 'name') return [...syms].sort();
@@ -114,7 +124,7 @@ export function WatchlistRail({
   const visible = sections.map((g) => ({
     ...g,
     tickers: sorted(g.tickers),
-    closed: !q && tab === 'all' && collapsed.includes(g.id),
+    closed: !searching && tab === 'all' && collapsed.includes(g.id),
   }));
   const sequence = [...new Set(visible.flatMap((g) => (g.closed ? [] : g.tickers)))].join(',');
   useEffect(() => {
@@ -125,6 +135,7 @@ export function WatchlistRail({
     el?.scrollIntoView({ block: 'nearest' });
   }, [selectedTicker, tab, list.id]);
   useEffect(() => {
+    setMenuError('');
     const el = dialog.current;
     if (menu) {
       el?.showModal();
@@ -132,17 +143,44 @@ export function WatchlistRail({
     } else el?.close();
   }, [menu]);
   function choose(sym: string) {
+    browsing(false);
     onSelectTicker(sym);
     search('');
     report('');
   }
   function add(sym: string) {
-    lists.addTicker(sym, gid);
+    if (!lists.addTicker(sym, gid)) return;
     view('all');
     fold(collapsed.filter((x) => x !== gid));
-    choose(sym);
+    if (picking) {
+      search('');
+      input.current?.focus();
+      rail.current?.scrollTo(0, 0);
+    } else choose(sym);
+  }
+  function switchList(id: string) {
+    if (!isPortfolio) lastList.current = list.id;
+    patch({ active: id });
+    resetView();
+  }
+  function changeTab(key: (typeof tabs)[number][0]) {
+    if (key === 'portfolio') {
+      switchList(PORTFOLIO_ID);
+      return;
+    }
+    if (isPortfolio)
+      switchList(book.lists.some((l) => l.id === lastList.current) ? lastList.current : 'main');
+    view(key);
+  }
+  function finishPicking() {
+    browsing(false);
+    search('');
+    report('');
+    input.current?.blur();
   }
   function resetView() {
+    browsing(false);
+    notify('');
     view('all');
     search('');
     fold([]);
@@ -183,11 +221,15 @@ export function WatchlistRail({
   }
   const selected = menu?.ticker ?? '';
   const favorite = book.favorites.includes(selected),
-    portfolio = book.portfolio.includes(selected);
+    portfolio = members.has(selected);
   const group = groups.find((g) => g.id === menu?.group);
   const confirm = menu?.name.startsWith('Delete') || menu?.name === 'Reset list';
   function submit(name: string) {
     if (!confirm && !name) return;
+    if ((menu?.name === 'New list' || menu?.name === 'Rename list') && isPortfolioName(name)) {
+      setMenuError('Portfolio is already available in the list menu.');
+      return;
+    }
     switch (menu?.name) {
       case 'New list':
         lists.newList(name);
@@ -225,8 +267,7 @@ export function WatchlistRail({
           aria-label="Watchlist"
           value={list.id}
           onChange={(e) => {
-            patch({ active: e.target.value });
-            resetView();
+            switchList(e.target.value);
           }}
         >
           {book.lists.map((l) => (
@@ -252,16 +293,21 @@ export function WatchlistRail({
       <div className="pw-search">
         <Search size={15} />
         <input
+          ref={input}
           aria-label="Find symbol"
-          placeholder="Find or add a symbol"
+          placeholder={isPortfolio ? 'Find a ticker for Portfolio' : 'Find or add a symbol'}
           value={query}
           onChange={(e) => {
             search(e.target.value);
+            notify('');
             report('');
           }}
           onKeyDown={(e) => {
-            if (e.key === 'Escape') search('');
-            if (e.key === 'Enter' && q && matches.length) choose(matches[0]);
+            if (e.key === 'Escape') finishPicking();
+            if (e.key === 'Enter' && q && matches.length) {
+              if (picking && matches[0] === q && !members.has(q) && !full) add(q);
+              else choose(matches[0]);
+            }
           }}
         />
         {q && (
@@ -270,7 +316,46 @@ export function WatchlistRail({
           </button>
         )}
       </div>
-      {q ? (
+      {isPortfolio && (
+        <div className="pw-portfolio">
+          <div>
+            <strong>
+              {members.size} / {PORTFOLIO_LIMIT}
+            </strong>{' '}
+            tickers
+          </div>
+          {picking ? (
+            <button onClick={finishPicking}>
+              <Check size={14} />
+              Done
+            </button>
+          ) : (
+            <button
+              onClick={() => {
+                browsing(true);
+                notify('');
+                input.current?.focus();
+                rail.current?.scrollTo(0, 0);
+              }}
+              disabled={full}
+            >
+              <Plus size={14} />
+              Add tickers
+            </button>
+          )}
+        </div>
+      )}
+      {notice && (
+        <div role="status" className="pw-notice">
+          {notice}
+        </div>
+      )}
+      {isPortfolio && full && (
+        <div role="status" className="pw-notice">
+          Portfolio full. Remove a ticker to add another.
+        </div>
+      )}
+      {searching ? (
         <div className="pw-target">
           Add to
           <select aria-label="Add to group" value={gid} onChange={(e) => to(e.target.value)}>
@@ -284,14 +369,18 @@ export function WatchlistRail({
       ) : (
         <nav>
           {tabs.map(([key, label, Icon]) => (
-            <button key={key} aria-pressed={tab === key} onClick={() => view(key)}>
+            <button
+              key={key}
+              aria-pressed={isPortfolio ? key === 'portfolio' : tab === key}
+              onClick={() => changeTab(key)}
+            >
               <Icon size={12} />
               {label}
             </button>
           ))}
         </nav>
       )}
-      {q && !quotes.has(q) && /^[A-Z0-9][A-Z0-9.-]{0,14}$/.test(q) && (
+      {q && !(picking && full) && !quotes.has(q) && /^[A-Z0-9][A-Z0-9.-]{0,14}$/.test(q) && (
         <div className="pw-import">
           <label>
             Import daily CSV for {q}
@@ -336,7 +425,7 @@ export function WatchlistRail({
           <option value="losers">Top losers</option>
           <option value="name">Symbol A–Z</option>
         </select>
-        {!q && tab === 'all' && (
+        {!searching && tab === 'all' && (
           <button onClick={() => open({ name: 'New group' })} aria-label="New group" title="New group">
             <FolderPlus size={14} />
           </button>
@@ -352,18 +441,18 @@ export function WatchlistRail({
               title={manual ? 'Drag to reorder groups or drop a ticker here' : ''}
             >
               <button
-                disabled={!!q || tab !== 'all'}
+                disabled={searching || tab !== 'all'}
                 onClick={() =>
                   fold(g.closed ? collapsed.filter((x) => x !== g.id) : [...collapsed, g.id])
                 }
               >
-                {!q && tab === 'all' && (
+                {!searching && tab === 'all' && (
                   <ChevronDown size={13} style={{ transform: g.closed ? 'rotate(-90deg)' : '' }} />
                 )}
                 <span>{g.name}</span>
                 <small>{g.tickers.length}</small>
               </button>
-              {!q && tab === 'all' && (
+              {!searching && tab === 'all' && (
                 <button
                   aria-label={'Manage ' + g.name}
                   onClick={() => open({ name: 'Rename group', group: g.id, value: g.name })}
@@ -377,7 +466,9 @@ export function WatchlistRail({
                 const r = quotes.get(sym),
                   tf = market.get(sym)?.timeframes[timeframe],
                   fav = book.favorites.includes(sym);
-                const added = groups.find((item) => item.id === gid)?.tickers.includes(sym);
+                const added = picking
+                  ? members.has(sym)
+                  : groups.find((item) => item.id === gid)?.tickers.includes(sym);
                 const badge =
                   tf?.packages.pkg1_elliott_wave.badge ??
                   (r && 'data_source' in r ? r.data_source + ' · ' + r.last_bar_date : 'Import CSV');
@@ -416,38 +507,103 @@ export function WatchlistRail({
                         </small>
                       )}
                     </button>
-                    {q ? (
+                    {searching ? (
                       <button
-                        title={added ? 'Already in group' : 'Add to group'}
-                        aria-label={'Add ' + sym}
-                        disabled={added}
+                        className={picking ? 'pw-pick' : ''}
+                        title={
+                          picking
+                            ? added
+                              ? 'Already in Portfolio'
+                              : full
+                                ? 'Portfolio full'
+                                : 'Add to Portfolio'
+                            : added
+                              ? 'Already in group'
+                              : 'Add to group'
+                        }
+                        aria-label={
+                          picking
+                            ? added
+                              ? sym + ' in Portfolio'
+                              : 'Add ' + sym + ' to Portfolio'
+                            : 'Add ' + sym
+                        }
+                        disabled={added || (picking && full)}
                         onClick={() => add(sym)}
                       >
                         {added ? <Check size={14} /> : <Plus size={16} />}
                       </button>
                     ) : (
-                      <button
-                        title="Flag, portfolio or move"
-                        aria-label={'Manage ' + sym}
-                        onClick={() =>
-                          open({ name: 'Symbol', group: tab === 'all' ? g.id : undefined, ticker: sym })
-                        }
-                      >
-                        <Ellipsis size={14} />
-                      </button>
+                      <>
+                        {isPortfolio && (
+                          <button
+                            className="pw-remove"
+                            aria-label={'Remove ' + sym + ' from Portfolio'}
+                            title="Remove from Portfolio"
+                            onClick={() => {
+                              lists.removeTicker(sym, g.id);
+                              notify('');
+                            }}
+                          >
+                            <X size={14} />
+                          </button>
+                        )}
+                        <button
+                          title="Flag, portfolio or move"
+                          aria-label={'Manage ' + sym}
+                          onClick={() =>
+                            open({
+                              name: 'Symbol',
+                              group: tab === 'all' ? g.id : undefined,
+                              ticker: sym,
+                            })
+                          }
+                        >
+                          <Ellipsis size={14} />
+                        </button>
+                      </>
                     )}
                   </div>
                 );
               })}
             {!g.closed && !g.tickers.length && (
               <div className="pw-empty">
-                {q
-                  ? 'No saved charts match.'
-                  : tab === 'portfolio'
-                    ? 'Use the ••• menu on a symbol to add it to your portfolio.'
-                    : tab === 'favorites'
-                      ? 'Star a symbol to keep it here.'
-                      : 'Search above to add symbols.'}
+                {q ? (
+                  'No saved charts match.'
+                ) : isPortfolio ? (
+                  <div className="pw-empty-portfolio">
+                    <BriefcaseBusiness size={21} />
+                    <strong>{members.size ? 'Empty group' : 'Your daily review list'}</strong>
+                    {!full && (
+                      <>
+                        {!members.has(selectedTicker) && quotes.has(selectedTicker) && (
+                          <button
+                            onClick={() => {
+                              lists.addTicker(selectedTicker, g.id);
+                              notify('');
+                            }}
+                          >
+                            <Plus size={13} />
+                            Add {selectedTicker}
+                          </button>
+                        )}
+                        <button
+                          onClick={() => {
+                            to(g.id);
+                            browsing(true);
+                            input.current?.focus();
+                          }}
+                        >
+                          Browse tickers
+                        </button>
+                      </>
+                    )}
+                  </div>
+                ) : tab === 'favorites' ? (
+                  'Star a symbol to keep it here.'
+                ) : (
+                  'Search above to add symbols.'
+                )}
               </div>
             )}
           </div>
@@ -469,7 +625,46 @@ export function WatchlistRail({
                 <X size={16} />
               </button>
             </header>
-            {menu.name === 'Manage list' ? (
+            {menuError && <p role="alert">{menuError}</p>}
+            {menu.name === 'Manage list' && isPortfolio ? (
+              <>
+                <button onClick={() => open({ name: 'New group' })}>New group</button>
+                <button
+                  onClick={() => {
+                    lists.exportWatchlistJson();
+                    open(null);
+                  }}
+                >
+                  Export portfolio.json
+                </button>
+                <label className="pw-restore">
+                  Import portfolio JSON
+                  <input
+                    type="file"
+                    className="sr-only"
+                    accept=".json,application/json"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = '';
+                      if (!file) return;
+                      try {
+                        const count = lists.importPortfolio(JSON.parse(await file.text()));
+                        notify(
+                          count ? 'Added ' + count + ' tickers.' : 'All tickers already in Portfolio.',
+                        );
+                        open(null);
+                      } catch (err) {
+                        setMenuError(err instanceof Error ? err.message : 'Invalid portfolio file.');
+                      }
+                    }}
+                  />
+                </label>
+                <small>
+                  Import adds missing tickers and keeps existing groups. Save an export to move your list
+                  to another download or browser.
+                </small>
+              </>
+            ) : menu.name === 'Manage list' ? (
               <>
                 <button onClick={() => open({ name: 'Rename list', value: list.name })}>
                   Rename list
@@ -516,12 +711,15 @@ export function WatchlistRail({
                   {favorite ? 'Remove from favorites' : 'Add to favorites'}
                 </button>
                 <button
-                  disabled={!portfolio && book.portfolio.length >= 50}
-                  onClick={() => toggle('portfolio', selected)}
+                  disabled={!portfolio && full}
+                  onClick={() => {
+                    toggle('portfolio', selected);
+                    open(null);
+                  }}
                 >
                   {portfolio
                     ? 'Remove from portfolio'
-                    : book.portfolio.length >= 50
+                    : full
                       ? 'Portfolio full (50)'
                       : 'Add to portfolio'}
                 </button>
@@ -546,7 +744,7 @@ export function WatchlistRail({
                       ))}
                   </select>
                 )}
-                {group && (
+                {group && !isPortfolio && (
                   <button
                     className="danger"
                     onClick={() => {

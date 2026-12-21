@@ -1,4 +1,14 @@
-import { moveSymbol, moveGroup } from '../chart/lists';
+import {
+  moveSymbol,
+  moveGroup,
+  PORTFOLIO_ID,
+  addToPortfolio,
+  portfolioSymbols,
+  readBook,
+  type Book,
+  isPortfolioName,
+  mergePortfolio,
+} from '../chart/lists';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { WatchlistGroup } from '../types';
 
@@ -14,33 +24,24 @@ function slugify(name: string): string {
 }
 
 export function useWatchlist(defaultGroups: WatchlistGroup[]) {
-  type Book = {
-    active: string;
-    lists: { id: string; name: string; groups: WatchlistGroup[] }[];
-    favorites: string[];
-    portfolio: string[];
-    flags: Record<string, string>;
-  };
-  const bookKey = 'pulsewave.lists.v1';
+  const bookKey = 'pulsewave.lists.v2';
   const [failed, setFailed] = useState(false);
   const [book, setBook] = useState<Book>(() => {
-    let groups: WatchlistGroup[] = [];
     try {
-      const saved = JSON.parse(localStorage.getItem(bookKey) ?? 'null');
-      if (saved?.lists?.some((l: { id: string }) => l.id === saved.active)) return saved;
+      const saved = JSON.parse(
+        localStorage.getItem(bookKey) ?? localStorage.getItem('pulsewave.lists.v1') ?? 'null',
+      );
+      if (saved?.lists) return readBook(saved);
       const legacy = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]');
-      if (Array.isArray(legacy) && legacy.length) groups = legacy;
+      if (Array.isArray(legacy)) return readBook(null, legacy);
     } catch {
       /* use defaults */
     }
-    return {
-      active: 'main',
-      lists: [{ id: 'main', name: 'Watchlist', groups }],
-      favorites: [],
-      portfolio: [],
-      flags: {},
-    };
+    return readBook(null);
   });
+  const isPortfolio = book.active === PORTFOLIO_ID;
+  const portfolioGroups = book.lists.find((l) => l.id === PORTFOLIO_ID)!.groups;
+  const portfolio = useMemo(() => portfolioSymbols(portfolioGroups), [portfolioGroups]);
   const list = book.lists.find((l) => l.id === book.active)!;
   const groups = list.groups.length ? list.groups : defaultGroups;
   useEffect(() => {
@@ -59,6 +60,7 @@ export function useWatchlist(defaultGroups: WatchlistGroup[]) {
     [],
   );
   function newList(name: string) {
+    if (isPortfolioName(name)) return;
     const id = crypto.randomUUID?.() ?? String(Date.now());
     patch({
       active: id,
@@ -66,15 +68,29 @@ export function useWatchlist(defaultGroups: WatchlistGroup[]) {
     });
   }
   function renameList(name: string) {
+    if (isPortfolio || isPortfolioName(name)) return;
     patch({ lists: book.lists.map((l) => (l === list ? { ...l, name } : l)) });
   }
   function deleteList() {
-    if (list.id !== 'main') patch({ active: 'main', lists: book.lists.filter((l) => l !== list) });
+    if (!isPortfolio && list.id !== 'main')
+      patch({ active: 'main', lists: book.lists.filter((l) => l !== list) });
   }
   function toggle(key: 'favorites' | 'portfolio', sym: string) {
-    const old = book[key];
-    if (key === 'portfolio' && old.length >= 50 && !old.includes(sym)) return;
-    patch({ [key]: old.includes(sym) ? old.filter((x) => x !== sym) : [...old, sym] });
+    if (key === 'favorites') {
+      const old = book.favorites;
+      patch({ favorites: old.includes(sym) ? old.filter((t) => t !== sym) : [...old, sym] });
+      return;
+    }
+    const groups = portfolio.has(sym)
+      ? portfolioGroups.map((g) => ({ ...g, tickers: g.tickers.filter((t) => t !== sym) }))
+      : addToPortfolio(portfolioGroups, sym);
+    patch({ lists: book.lists.map((l) => (l.id === PORTFOLIO_ID ? { ...l, groups } : l)) });
+  }
+  function importPortfolio(data: unknown) {
+    if (!isPortfolio) return;
+    const next = mergePortfolio(portfolioGroups, data);
+    persist(next);
+    return portfolioSymbols(next).size - portfolio.size;
   }
   function reorder(id: string, target: string) {
     persist(moveGroup(groups, id, target));
@@ -135,6 +151,12 @@ export function useWatchlist(defaultGroups: WatchlistGroup[]) {
       if (!sym || groups.length === 0) return null;
       const gid =
         targetGroupId && groups.some((g) => g.id === targetGroupId) ? targetGroupId : groups[0].id;
+      if (isPortfolio) {
+        const next = addToPortfolio(groups, sym, gid);
+        if (next === groups) return null;
+        persist(next);
+        return sym;
+      }
       const next = groups.map((g) => {
         if (g.id !== gid) return g;
         if (g.tickers.includes(sym)) return g;
@@ -143,7 +165,7 @@ export function useWatchlist(defaultGroups: WatchlistGroup[]) {
       persist(next);
       return sym;
     },
-    [groups, persist],
+    [groups, persist, isPortfolio],
   );
 
   const removeTicker = useCallback(
@@ -164,8 +186,8 @@ export function useWatchlist(defaultGroups: WatchlistGroup[]) {
   );
 
   const resetWatchlist = useCallback(() => {
-    persist(defaultGroups);
-  }, [defaultGroups, persist]);
+    if (list.id === 'main') persist(defaultGroups);
+  }, [defaultGroups, persist, list.id]);
 
   const exportWatchlistJson = useCallback(() => {
     const payload = { groups };
@@ -175,13 +197,16 @@ export function useWatchlist(defaultGroups: WatchlistGroup[]) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'watchlist.json';
+    a.download = isPortfolio ? 'portfolio.json' : 'watchlist.json';
     a.click();
     URL.revokeObjectURL(url);
-  }, [groups]);
+  }, [groups, isPortfolio]);
 
   return {
     groups,
+    isPortfolio,
+    portfolio,
+    importPortfolio,
     book,
     list,
     patch,

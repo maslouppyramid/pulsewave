@@ -255,3 +255,75 @@
 .pw-rail .pw-apply {
   padding: 7px 14px;
 }
+.pw-portfolio {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 11px 0;
+  color: #93a5bf;
+  font-size: 11px;
+}
+.pw-portfolio strong {
+  color: #d5dfef;
+  font-size: 12px;
+}
+.pw-portfolio button,
+.pw-empty-portfolio button,
+.pw-rail .pw-symbol .pw-pick {
+  background: #183732;
+  color: #63e4c2;
+  border: 1px solid #23534b;
+  font-weight: 500;
+}
+.pw-portfolio button {
+  padding: 5px 11px;
+}
+.pw-portfolio button:disabled {
+  opacity: 0.55;
+}
+.pw-rail .pw-symbol .pw-pick {
+  margin-right: 7px;
+  padding: 4px;
+}
+.pw-rail .pw-symbol .pw-pick:disabled {
+  background: none;
+  border-color: transparent;
+  color: #91a8bd;
+}
+.pw-rail .pw-symbol .pw-remove {
+  color: #96a8bf;
+}
+.pw-rail .pw-symbol .pw-remove:hover {
+  background: #421f30;
+  color: #ff95aa;
+}
+.pw-empty-portfolio {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 14px 0;
+}
+.pw-empty-portfolio strong {
+  color: #dde6f4;
+  font-size: 13px;
+  font-weight: 500;
+}
+.pw-empty-portfolio button {
+  width: 100%;
+  padding: 6px 10px;
+}
+.pw-empty-portfolio button:last-child {
+  background: none;
+  color: #95caff;
+  border-color: #314159;
+}
+.pw-restore {
+  cursor: pointer;
+  color: #7fc5ff;
+  padding: 6px;
+}
+.pw-notice {
+  color: #89d8cc;
+  padding: 7px 12px 0;
+  font-size: 11px;
+}
