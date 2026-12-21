@@ -1,0 +1,57 @@
+{
+  "asset": "SPY",
+  "input_sha256": "90fed8f9bb488193754d552faba2728b6edf3d704a0bedba614fd177d4d3360b",
+  "calendar": "XNYS",
+  "calendar_sha256": "c77f989add782e4193bc18ad48814a4acf266f687ec3e005faec77a534092aa3",
+  "sessions": 5269,
+  "first": "2006-01-03",
+  "last": "2026-12-11",
+  "environment": {
+    "python": "3.12.14",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "exchange_calendars": "4.13.4"
+  },
+  "blocks": [
+    [
+      2013,
+      2016
+    ],
+    [
+      2017,
+      2020
+    ],
+    [
+      2021,
+      2023
+    ],
+    [
+      2024,
+      2026
+    ]
+  ],
+  "trial_budget": 1,
+  "min_skill": 0.01,
+  "min_positive_blocks": 3,
+  "min_training_per_state": 50,
+  "min_development_per_state": 200,
+  "min_disjoint": 40,
+  "resamples": 5000,
+  "min_valid": 4950,
+  "min_block_length": 63,
+  "study": "RISK-01",
+  "version": 1,
+  "parent": "4a8c5bf8bd0d6270",
+  "basis": "2e64c76",
+  "spec": "docs/RISK-01_SPEC.md",
+  "spec_sha256": "b15c24ca6c47230d0fac43f8eba0be6ef20f7477383dcad3d6e4de79f5fa4efc",
+  "helper_sha256": "e22018a01a902ffa19c0788f43eb2c758676fd9842d9ee96fa31d137658fc28e",
+  "parent_sha256": "42fb4fbf39ab77c54a341b82f5bc3d75eb718a2987d522ff905c332a03d81f0e",
+  "primary_horizon": 20,
+  "primary_metric": "Brier skill vs expanding historical event rate",
+  "expected_origins": 3428,
+  "expected_disjoint": 173,
+  "min_episodes": 12,
+  "seed": 3103,
+  "plan_id": "fa442b1bac3912d33042ff9b9e661fade411750d8653a4d3e29815d0a1fa5df5"
+}
