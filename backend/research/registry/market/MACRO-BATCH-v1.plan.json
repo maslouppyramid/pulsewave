@@ -1,0 +1,660 @@
+{
+  "version": 1,
+  "protocol": "87b0608",
+  "date": "2026-12-21",
+  "spec": "MACRO_BATCH_SPEC.md",
+  "spec_sha256": "33b922d21a268f1fba0ce16a7621235c78eafee303703c5761ddc023d110e2f9",
+  "environment": {
+    "python": "3.12.14",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "openpyxl": "3.1.5"
+  },
+  "trials": [
+    {
+      "id": "BREADTH-01",
+      "rank": 6,
+      "seed": 261227
+    },
+    {
+      "id": "FCI-01",
+      "rank": 7,
+      "seed": 261228
+    },
+    {
+      "id": "ORDERS-01",
+      "rank": 8,
+      "seed": 261229
+    },
+    {
+      "id": "INFL-01",
+      "rank": 9,
+      "seed": 261230
+    },
+    {
+      "id": "BOND-01",
+      "rank": 10,
+      "seed": 261231
+    },
+    {
+      "id": "POLICY-01",
+      "rank": 11,
+      "seed": 261232
+    },
+    {
+      "id": "HY-01",
+      "rank": 12,
+      "seed": 261233
+    },
+    {
+      "id": "VALUE-01",
+      "rank": 13,
+      "seed": 261234
+    },
+    {
+      "id": "PUT-01",
+      "rank": 14,
+      "seed": 261235
+    },
+    {
+      "id": "COT-01",
+      "rank": 15,
+      "seed": 261236
+    },
+    {
+      "id": "BREAK-01",
+      "rank": 16,
+      "seed": 261237
+    },
+    {
+      "id": "STRUCT-01",
+      "rank": 17,
+      "seed": 261238
+    },
+    {
+      "id": "REV-01",
+      "rank": 18,
+      "seed": 261239
+    }
+  ],
+  "sources": {
+    "SPY": {
+      "url": "private Tiingo · backend/.cache/hist20y/SPY.json",
+      "sha256": "90fed8f9bb488193754d552faba2728b6edf3d704a0bedba614fd177d4d3360b"
+    },
+    "fedcurve": {
+      "url": "https://www.federalreserve.gov/data/yield-curve-tables/feds200628.csv",
+      "received": "Mon, 21 Dec 2026 15:55:41 GMT",
+      "modified": "Tue, 15 Dec 2026 20:00:06 GMT",
+      "sha256": "cc9264cb2442fcfad2cce2dd17bc65e668c5a9374a0f9441e87e8e7236475253"
+    },
+    "ff.zip": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/49_Industry_Portfolios_daily_CSV.zip",
+      "received": "Mon, 21 Dec 2026 15:55:08 GMT",
+      "modified": "Tue, 08 Dec 2026 21:24:18 GMT",
+      "sha256": "40f34cf571d1f6ae4aed9474ef4445adfdd06a34f6bd826b5830853d50d68353"
+    },
+    "cape.csv": {
+      "url": "https://raw.githubusercontent.com/datasets/s-and-p-500/main/data/data.csv",
+      "received": "Mon, 21 Dec 2026 15:55:08 GMT",
+      "modified": null,
+      "sha256": "fbc16004c823bea62372940ca733ead0a84a1f24d8a55862ef059f63551ecf1d"
+    },
+    "put.csv": {
+      "url": "https://cdn.cboe.com/resources/options/volume_and_call_put_ratios/equitypc.csv",
+      "received": "Mon, 21 Dec 2026 15:55:08 GMT",
+      "modified": "Fri, 30 Oct 2020 12:31:08 GMT",
+      "sha256": "2e73b05586b558d6763c8ab110edf9ee8bc1989384bd2b568da93dc80aa29349"
+    },
+    "hydec": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=BAMLH0A0HYM2&vintage_date=2026-12-18",
+      "received": "Mon, 21 Dec 2026 15:57:32 GMT",
+      "modified": "Mon, 21 Dec 2026 15:10:42 GMT",
+      "sha256": "549f098699b33df8fc90d6edf2ea3650250ff1974a2e6bae522605fe379e50dc"
+    },
+    "DFEDTARU.recent": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=DFEDTARU&vintage_date=2026-12-01",
+      "received": "Mon, 21 Dec 2026 15:55:42 GMT",
+      "modified": "Tue, 01 Dec 2026 13:01:30 GMT",
+      "sha256": "cd4c6f72ce92feaf9f578838c557fea1af6592c098830fbee8e49da4f1afff8f"
+    },
+    "mpt.xlsx": {
+      "url": "https://www.atlantafed.org/-/media/Project/Atlanta/FRBA/Documents/research-and-data/data/market-probability-tracker/mpt_histdata.xlsx",
+      "received": "Mon, 21 Dec 2026 15:55:41 GMT",
+      "modified": "Fri, 18 Dec 2026 15:42:44 GMT",
+      "sha256": "561e0c378ad950468e4fd25a2bdc24771ac12041086469ba1f401d7b0ed1b2c9"
+    },
+    "policyfed": {
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+      "received": "Mon, 21 Dec 2026 15:55:41 GMT",
+      "modified": "Thu, 10 Dec 2026 13:54:30 GMT",
+      "sha256": "978cf9b6bee0b9e00556f83c7bba458245700eec5902bef74b58863f39b261a2"
+    },
+    "fomc2011": {
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomchistorical2011.htm",
+      "received": "Mon, 21 Dec 2026 15:57:32 GMT",
+      "modified": "Thu, 17 Sep 2026 14:53:49 GMT",
+      "sha256": "89340a82616ccbe7e0610dfcd2116678bae6c6f5b7332b0892920dde81e5a645"
+    },
+    "fomc2012": {
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomchistorical2012.htm",
+      "received": "Mon, 21 Dec 2026 15:57:32 GMT",
+      "modified": "Thu, 17 Sep 2026 14:53:49 GMT",
+      "sha256": "4a6fd2faa682287117ea5f0a601d7dea1706fae96ef502deb88302ad80e96a63"
+    },
+    "fomc2013": {
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomchistorical2013.htm",
+      "received": "Mon, 21 Dec 2026 15:57:32 GMT",
+      "modified": "Thu, 17 Sep 2026 14:53:50 GMT",
+      "sha256": "ec4551ae6323785805f57f1e7b05a451ef815fcc43e23a32c16dcb897c5ffcff"
+    },
+    "fomc2014": {
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomchistorical2014.htm",
+      "received": "Mon, 21 Dec 2026 15:57:32 GMT",
+      "modified": "Thu, 17 Sep 2026 14:53:50 GMT",
+      "sha256": "c03df4e2e54edb3495cc35a250896ae31de297381bba64b8306ddbc5cff4881b"
+    },
+    "fomc2015": {
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomchistorical2015.htm",
+      "received": "Mon, 21 Dec 2026 15:57:32 GMT",
+      "modified": "Thu, 17 Sep 2026 14:53:50 GMT",
+      "sha256": "604561cf57a0438d516e08a88b3975821dc56a057a2a9e4e6fc578ef96dd2d0b"
+    },
+    "fomc2016": {
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomchistorical2016.htm",
+      "received": "Mon, 21 Dec 2026 15:57:32 GMT",
+      "modified": "Thu, 17 Sep 2026 14:53:50 GMT",
+      "sha256": "d66cfcd9b211ba889eb43b13137b258e683661e69130ce814b0d8e0b62ca43b5"
+    },
+    "fomc2017": {
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomchistorical2017.htm",
+      "received": "Mon, 21 Dec 2026 15:57:32 GMT",
+      "modified": "Thu, 17 Sep 2026 14:53:49 GMT",
+      "sha256": "d6d1ae86fd64ed24f64e73bc7ccb0998181b0db58d7a8e76aea874df332f6154"
+    },
+    "fomc2018": {
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomchistorical2018.htm",
+      "received": "Mon, 21 Dec 2026 15:57:32 GMT",
+      "modified": "Thu, 17 Sep 2026 14:53:50 GMT",
+      "sha256": "6367e8263ce964a50cc96147fd016203a2c123f8267128396f518ee20c36120c"
+    },
+    "fomc2019": {
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomchistorical2019.htm",
+      "received": "Mon, 21 Dec 2026 15:57:32 GMT",
+      "modified": "Thu, 17 Sep 2026 14:53:49 GMT",
+      "sha256": "828a8c48aef4972a3fc75b0b61f2898772805bcd1694e231cc39094944c35610"
+    },
+    "fomc2020": {
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomchistorical2020.htm",
+      "received": "Mon, 21 Dec 2026 15:57:32 GMT",
+      "modified": "Thu, 17 Sep 2026 14:53:49 GMT",
+      "sha256": "340a433b5dec3d5e2b54540e65d8d2be18c62ec78f7151a7054aa3c6af642e0c"
+    },
+    "cot2010.zip": {
+      "url": "https://www.cftc.gov/files/dea/history/fut_fin_txt_2010.zip",
+      "received": "Mon, 21 Dec 2026 15:55:39 GMT",
+      "modified": "Thu, 04 Jan 2018 18:03:18 GMT",
+      "sha256": "5392a28735d28dcb8feb5e60282c7c686759df9954699b5bcdadcd90db6d7fad"
+    },
+    "cot2011.zip": {
+      "url": "https://www.cftc.gov/files/dea/history/fut_fin_txt_2011.zip",
+      "received": "Mon, 21 Dec 2026 15:55:39 GMT",
+      "modified": "Thu, 04 Jan 2018 18:03:17 GMT",
+      "sha256": "583a93474847f1070b213e2b12cfa73c48d9ba05f24f7d001a338de125468b57"
+    },
+    "cot2012.zip": {
+      "url": "https://www.cftc.gov/files/dea/history/fut_fin_txt_2012.zip",
+      "received": "Mon, 21 Dec 2026 15:55:39 GMT",
+      "modified": "Thu, 04 Jan 2018 18:03:17 GMT",
+      "sha256": "c5b65a8c3e0f597fae6b41eaba9246e2a995b14de3aa8fd12aabee8d05032a58"
+    },
+    "cot2013.zip": {
+      "url": "https://www.cftc.gov/files/dea/history/fut_fin_txt_2013.zip",
+      "received": "Mon, 21 Dec 2026 15:55:39 GMT",
+      "modified": "Thu, 04 Jan 2018 18:03:17 GMT",
+      "sha256": "682e643683c1ca36f723980544f4ff3bef7e0c3d299bc85c0904ef17b97f2780"
+    },
+    "cot2014.zip": {
+      "url": "https://www.cftc.gov/files/dea/history/fut_fin_txt_2014.zip",
+      "received": "Mon, 21 Dec 2026 15:55:39 GMT",
+      "modified": "Thu, 04 Jan 2018 18:03:16 GMT",
+      "sha256": "83893048e9a73e8b6e81d9ef7a737f9f86db6bdc28f17d393b8df2e87ab713d6"
+    },
+    "cot2015.zip": {
+      "url": "https://www.cftc.gov/files/dea/history/fut_fin_txt_2015.zip",
+      "received": "Mon, 21 Dec 2026 15:55:39 GMT",
+      "modified": "Wed, 21 Mar 2018 12:40:42 GMT",
+      "sha256": "a506b8ceb510fb49b8b21a1687fff35903698b8968d079b9e5f12ce92f96b68e"
+    },
+    "cot2016.zip": {
+      "url": "https://www.cftc.gov/files/dea/history/fut_fin_txt_2016.zip",
+      "received": "Mon, 21 Dec 2026 15:55:39 GMT",
+      "modified": "Thu, 04 Jan 2018 18:03:16 GMT",
+      "sha256": "e8570bcd83df5c3e25aca61a59985001db83a8299a25943525c8d109ffc94a15"
+    },
+    "cot2017.zip": {
+      "url": "https://www.cftc.gov/files/dea/history/fut_fin_txt_2017.zip",
+      "received": "Mon, 21 Dec 2026 15:55:39 GMT",
+      "modified": "Thu, 04 Jan 2018 18:03:14 GMT",
+      "sha256": "e6e2dd537efcc57cdd6cdcc4e45e567fd47e65d8afc8369d8383bf09195ae7f5"
+    },
+    "cot2018.zip": {
+      "url": "https://www.cftc.gov/files/dea/history/fut_fin_txt_2018.zip",
+      "received": "Mon, 21 Dec 2026 15:55:39 GMT",
+      "modified": "Fri, 08 Feb 2019 20:20:19 GMT",
+      "sha256": "6843d130a25a17c6248df67463810f02077ef4eeafdd629299d21c18f5125e40"
+    },
+    "cot2019.zip": {
+      "url": "https://www.cftc.gov/files/dea/history/fut_fin_txt_2019.zip",
+      "received": "Mon, 21 Dec 2026 15:55:40 GMT",
+      "modified": "Mon, 06 Jan 2020 20:34:06 GMT",
+      "sha256": "631b31880d513072aa50d63117c896184dd35db3cc8fcdd6debd80197ee7a661"
+    },
+    "cot2020.zip": {
+      "url": "https://www.cftc.gov/files/dea/history/fut_fin_txt_2020.zip",
+      "received": "Mon, 21 Dec 2026 15:55:40 GMT",
+      "modified": "Fri, 29 Oct 2021 19:28:15 GMT",
+      "sha256": "c90d98d94db708772d669f263fb8061c75f8a7f681ba231fb21247e5c9798e6b"
+    },
+    "cot2021.zip": {
+      "url": "https://www.cftc.gov/files/dea/history/fut_fin_txt_2021.zip",
+      "received": "Mon, 21 Dec 2026 15:55:40 GMT",
+      "modified": "Fri, 14 Jan 2022 20:27:12 GMT",
+      "sha256": "5c929991038c70ae2501661b6d442b9e784d3c29d3166ceac2e21b45ac93d56a"
+    },
+    "cot2022.zip": {
+      "url": "https://www.cftc.gov/files/dea/history/fut_fin_txt_2022.zip",
+      "received": "Mon, 21 Dec 2026 15:55:40 GMT",
+      "modified": "Thu, 15 Jan 2026 17:02:23 GMT",
+      "sha256": "94c9c1fdee9dfbe377a09923ddfe26b88d3460605dd076081f221ad367d88601"
+    },
+    "cot.zip": {
+      "url": "https://www.cftc.gov/files/dea/history/fut_fin_txt_2023.zip",
+      "received": "Mon, 21 Dec 2026 15:55:08 GMT",
+      "modified": "Thu, 15 Jan 2026 17:02:24 GMT",
+      "sha256": "43c3dbdd4d01fceefad5e457003751cdc0974c7cf46097b322e26e9e2fe44d7a"
+    },
+    "cot2024.zip": {
+      "url": "https://www.cftc.gov/files/dea/history/fut_fin_txt_2024.zip",
+      "received": "Mon, 21 Dec 2026 15:55:40 GMT",
+      "modified": "Thu, 15 Jan 2026 17:02:25 GMT",
+      "sha256": "3f00585741a7cf76c207df640951d644dd91ff22a1106b38ca37a2469c765637"
+    },
+    "AMTMNO_2011-06-24.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO&vintage_date=2011-06-24,2011-07-05,2011-08-03,2011-08-31,2011-10-04,2011-11-03,2011-12-05,2012-01-04,2012-02-03,2012-03-05&cosd=1998-01-01",
+      "sha256": "8a069317f4782df6b0c609d6bab0afcb8fb175bd2cb6d4934f18ca026217f0e5"
+    },
+    "AMTMNO_2012-04-03.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO&vintage_date=2012-04-03,2012-05-02,2012-05-18,2012-06-04,2012-07-03,2012-08-02,2012-08-31,2012-10-04,2012-11-02,2012-12-05&cosd=1998-01-01",
+      "sha256": "222263497b7f86e9af0e4523492fc405d136e54e37540b88a1fe64cbba8dd3b5"
+    },
+    "AMTMNO_2013-01-04.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO&vintage_date=2013-01-04,2013-02-04,2013-03-06,2013-04-02,2013-05-03,2013-05-17,2013-06-05,2013-07-02,2013-08-02,2013-09-05&cosd=1998-01-01",
+      "sha256": "b1d19448e76fe0fde1bb2dd4f117100fec28aa2158dff4144e843da165bb6955"
+    },
+    "AMTMNO_2013-11-04.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO&vintage_date=2013-11-04,2013-12-05,2014-01-06,2014-02-04,2014-03-06,2014-04-02,2014-05-02,2014-05-15,2014-06-03,2014-07-02&cosd=1998-01-01",
+      "sha256": "82337ff68a51140cdad016332dfbafba15193c6697c8b923680249f943eec0db"
+    },
+    "AMTMNO_2014-08-05.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO&vintage_date=2014-08-05,2014-09-03,2014-10-02,2014-11-04,2014-12-05,2015-01-06,2015-02-03,2015-03-05,2015-04-02,2015-05-04&cosd=1998-01-01",
+      "sha256": "3a8575a71ff5fabba1b1f9e1213b8cd9f986c821308c32632896ad5d31d7a573"
+    },
+    "AMTMNO_2015-06-02.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO&vintage_date=2015-06-02,2015-07-02,2015-08-04,2015-09-02,2015-10-02,2015-11-03,2015-12-03,2016-01-06,2016-02-04,2016-03-03&cosd=1998-01-01",
+      "sha256": "031166e85aad97d8b85961f6c623a6e8ae98e4f05b62a9b0ac6e0f3df1ed4217"
+    },
+    "AMTMNO_2016-04-04.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO&vintage_date=2016-04-04,2016-05-04,2016-06-03,2016-07-05,2016-08-04,2016-09-06,2016-10-05,2016-11-03,2016-12-06,2017-01-06&cosd=1998-01-01",
+      "sha256": "ee86fb67e72724afd46423f716f4f000ca9a2b9287d08a0b8859655082ee6c69"
+    },
+    "AMTMNO_2017-02-03.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO&vintage_date=2017-02-03,2017-03-06,2017-04-04,2017-05-04,2017-06-05,2017-07-05,2017-08-03,2017-09-05,2017-10-05,2017-11-03&cosd=1998-01-01",
+      "sha256": "b284570b12aa0e6323aae3d67935f3be31b6a9737e5f0ecf3c4cb134bb42d7dd"
+    },
+    "AMTMNO_2017-12-04.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO&vintage_date=2017-12-04,2018-01-05,2018-02-02,2018-03-06,2018-04-04,2018-05-03,2018-06-04,2018-07-03,2018-08-02,2018-09-06&cosd=1998-01-01",
+      "sha256": "e99f753ffa18f5fe2a3caa88beb12b0c09f5c2dd39153fbb13362eba6a1fb91f"
+    },
+    "AMTMNO_2018-10-04.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO&vintage_date=2018-10-04,2018-11-02,2018-12-06,2019-02-04,2019-02-27,2019-03-19,2019-04-08,2019-05-02,2019-06-04,2019-07-03&cosd=1998-01-01",
+      "sha256": "c78ecb7928917a429e0fa237d7c22420117598f176254f9fd524109d51ee8cde"
+    },
+    "AMTMNO_2019-08-02.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO&vintage_date=2019-08-02,2019-09-05,2019-10-03,2019-11-04,2019-12-05,2020-01-07,2020-02-04,2020-03-05,2020-04-02,2020-05-04&cosd=1998-01-01",
+      "sha256": "4f1c69815cd9e01735456e1ea48a1cd3d761ac8eb53971da23db3ff1ea402d33"
+    },
+    "AMTMNO_2020-06-03.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO&vintage_date=2020-06-03,2020-07-02,2020-08-04,2020-09-02,2020-10-02,2020-11-03,2020-12-04,2021-01-06,2021-02-04,2021-03-04&cosd=1998-01-01",
+      "sha256": "dfb552ad95ed4feb9336ea131c314498d732012bb9100826821af56b71236aad"
+    },
+    "AMTMNO_2021-04-05.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO&vintage_date=2021-04-05,2021-05-04,2021-05-14,2021-06-04,2021-07-02,2021-08-03,2021-09-02,2021-10-04,2021-11-03,2021-12-03&cosd=1998-01-01",
+      "sha256": "9dbed95c90b7b620785e2f887d8b08affe4213e5824290d737d7d8199a81afec"
+    },
+    "AMTMNO_2022-01-06.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO&vintage_date=2022-01-06,2022-02-03,2022-03-03,2022-04-04,2022-05-03,2022-05-13,2022-06-02,2022-07-05,2022-08-03,2022-09-02&cosd=1998-01-01",
+      "sha256": "21ccfa44bbaf9693a2c2c9d5be369ca4d47c33489add7e648f7cef38d08bc1e6"
+    },
+    "AMTMNO_2022-10-04.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO&vintage_date=2022-10-04,2022-11-03,2022-12-05,2023-01-06,2023-02-02,2023-03-06,2023-04-04,2023-05-02,2023-05-12,2023-06-05&cosd=1998-01-01",
+      "sha256": "a172c5a75b374c8861e4799ee90ccd7a4091c9900c5490da0d6f284d5432370c"
+    },
+    "AMTMNO_2023-07-05.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO&vintage_date=2023-07-05,2023-08-03,2023-09-05,2023-10-04,2023-11-02,2023-12-04,2024-01-05,2024-02-02,2024-03-05,2024-04-02&cosd=1998-01-01",
+      "sha256": "3b1b1453048c3ee667fea42b8b1b90784f1ca96f538400fc66243d0e7bae04c9"
+    },
+    "AMTMNO_2024-05-02.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO&vintage_date=2024-05-02,2024-05-14,2024-06-04,2024-07-03,2024-08-02,2024-09-04,2024-10-03,2024-11-04,2025-01-06,2025-02-04&cosd=1998-01-01",
+      "sha256": "9fb95619fcffc7a9effeaed508a0559b7a96dbc1adf51b1ce89bedc7c8b1e68b"
+    },
+    "AMTMNO_2025-03-05.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO&vintage_date=2025-03-05,2025-04-02,2025-05-02,2025-06-03,2025-07-03,2025-08-04,2025-09-03,2025-11-18,2025-12-04,2026-01-07&cosd=1998-01-01",
+      "sha256": "ea9dc7f59abacd1bd4f5439406fd5a52c211bdabaaee9b038ed3eaddc7f1ccaa"
+    },
+    "AMTMNO_2026-01-29.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO,AMTMNO&vintage_date=2026-01-29,2026-02-23,2026-03-18,2026-04-10,2026-05-04,2026-06-03,2026-07-02,2026-08-04,2026-09-02,2026-10-02&cosd=1998-01-01",
+      "sha256": "580e0091a790db3c40a6c8858565bd5a5336057ca28a85087eb02347689d4221"
+    },
+    "AMTMNO_2026-11-03.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=AMTMNO,AMTMNO&vintage_date=2026-11-03,2026-12-03&cosd=1998-01-01",
+      "sha256": "af43f9ceb1a78e77d8234fcc69aeaa5bf3f6b20e6ed0b10579e26ff00068af77"
+    },
+    "INDPRO_2000-01-14.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO&vintage_date=2000-01-14,2000-02-15,2000-03-15,2000-04-14,2000-05-15,2000-06-15,2000-07-14,2000-08-15,2000-09-15,2000-10-17&cosd=1998-01-01",
+      "sha256": "5211ba296cebcdc67b0ff357a811ed8d4bc4de5381d118ccfe1355d6c376085d"
+    },
+    "INDPRO_2000-11-15.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO&vintage_date=2000-11-15,2000-12-05,2000-12-15,2001-01-17,2001-02-16,2001-03-16,2001-04-17,2001-05-14,2001-06-15,2001-07-17&cosd=1998-01-01",
+      "sha256": "368d368e21faca744aa9814f4c9d88776120fd6bb016e9318a184842fb1afd00"
+    },
+    "INDPRO_2001-08-15.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO&vintage_date=2001-08-15,2001-09-14,2001-10-16,2001-11-16,2001-11-27,2001-12-14,2002-01-16,2002-02-15,2002-03-15,2002-04-16&cosd=1998-01-01",
+      "sha256": "6f7713491a148c6e0fbce4e868d02ad591b035574ceaffe31e2af7f7ea6c7788"
+    },
+    "INDPRO_2002-05-15.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO&vintage_date=2002-05-15,2002-06-14,2002-07-16,2002-08-15,2002-09-17,2002-10-17,2002-11-15,2002-12-05,2002-12-17,2003-01-17&cosd=1998-01-01",
+      "sha256": "3cdc0195cd352bf0037aa171bc8ac3004528a562291520c3dd74bfbf10ef22d5"
+    },
+    "INDPRO_2003-02-14.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO&vintage_date=2003-02-14,2003-03-14,2003-04-15,2003-05-15,2003-06-17,2003-07-16,2003-08-15,2003-09-15,2003-10-16,2003-11-10&cosd=1998-01-01",
+      "sha256": "2661bcdeb987592308616a3de8e5c61d2a1bc66dcfab115e379ae250360c116d"
+    },
+    "INDPRO_2003-11-14.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO&vintage_date=2003-11-14,2003-12-16,2004-01-16,2004-02-17,2004-03-15,2004-04-16,2004-05-14,2004-06-16,2004-07-15,2004-08-17&cosd=1998-01-01",
+      "sha256": "41fb177b3b353d5ff4849db9efdce7ca03e347d5b741cbe00f7d6c9e458eda47"
+    },
+    "INDPRO_2004-09-15.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO&vintage_date=2004-09-15,2004-10-15,2004-11-17,2004-12-14,2004-12-22,2005-01-14,2005-02-16,2005-03-16,2005-04-15,2005-05-17&cosd=1998-01-01",
+      "sha256": "abd3ff7889f7de142a151e1d90cc4f45962f167a296745f18c3b0cdd3c05d411"
+    },
+    "INDPRO_2005-06-15.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO&vintage_date=2005-06-15,2005-07-15,2005-08-16,2005-09-14,2005-10-14,2005-11-07,2005-11-17,2005-12-15,2006-01-17,2006-02-15&cosd=1998-01-01",
+      "sha256": "88be8558c4abc9bab12a5176769b77b11ac58242960a4bb09a88197939459258"
+    },
+    "INDPRO_2006-03-17.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO&vintage_date=2006-03-17,2006-04-14,2006-05-16,2006-06-15,2006-07-17,2006-08-16,2006-09-15,2006-10-17,2006-11-16,2006-12-11&cosd=1998-01-01",
+      "sha256": "01bd44d6b4d4e2f92d6fc788ed5b0926ba01ead04df2df5732902f52c473cc28"
+    },
+    "INDPRO_2006-12-15.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO&vintage_date=2006-12-15,2007-01-17,2007-02-15,2007-03-16,2007-04-17,2007-05-16,2007-06-15,2007-07-17,2007-08-15,2007-09-14&cosd=1998-01-01",
+      "sha256": "e4ba83a3648884e3fe2f9aae84174f53e7e3188c10d8da9d3979f9b5804794e9"
+    },
+    "INDPRO_2007-10-16.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO&vintage_date=2007-10-16,2007-11-16,2007-12-14,2008-01-16,2008-02-15,2008-03-17,2008-03-28,2008-04-16,2008-05-15,2008-06-17&cosd=1998-01-01",
+      "sha256": "6dc0c4badc56afa1749b7e5243c642ba1e98b7ee635305f55b243908fce93fbe"
+    },
+    "INDPRO_2008-07-16.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO&vintage_date=2008-07-16,2008-08-15,2008-09-15,2008-10-16,2008-11-17,2008-12-15,2009-01-16,2009-02-18,2009-03-16,2009-03-27&cosd=1998-01-01",
+      "sha256": "cfd4d78ea5591c0068c60d9d943f69e646f6d3f08d1edafafc6da04c85d0ff9a"
+    },
+    "INDPRO_2009-04-15.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO&vintage_date=2009-04-15,2009-05-15,2009-06-16,2009-07-15,2009-08-14,2009-09-16,2009-10-16,2009-11-17,2009-12-15,2010-01-15&cosd=1998-01-01",
+      "sha256": "c8235f8c1225426ccb5d2eda149ac195e7bd8b568ce8a848cd4273b95918ac4d"
+    },
+    "INDPRO_2010-02-17.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO&vintage_date=2010-02-17,2010-03-15,2010-04-15,2010-05-14,2010-06-16,2010-06-25,2010-07-15,2010-08-17,2010-09-15,2010-10-18&cosd=1998-01-01",
+      "sha256": "fcb056b781de0a325a2976dfefd1434d202c370703a24c24ecbce769ef5cd2dc"
+    },
+    "INDPRO_2010-11-16.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO&vintage_date=2010-11-16,2010-12-15,2011-01-14,2011-02-16,2011-03-17,2011-03-25,2011-04-15,2011-05-17,2011-06-15,2011-07-15&cosd=1998-01-01",
+      "sha256": "aae122ead98fd0744bb00cfa78c0a90fc94c1631bcb82e744290ddb99f42a122"
+    },
+    "INDPRO_2011-08-16.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO&vintage_date=2011-08-16,2011-09-15,2011-10-17,2011-11-16,2011-12-15,2012-01-18,2012-02-15,2012-03-16,2012-03-30,2012-04-17&cosd=1998-01-01",
+      "sha256": "eb76693a57e8be1da1b22e0efa350a48ed2d2253761b7de9b326ad7cb47b7a5d"
+    },
+    "INDPRO_2012-05-16.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO&vintage_date=2012-05-16,2012-06-15,2012-07-17,2012-08-15,2012-09-14,2012-10-16,2012-11-16,2012-12-14,2013-01-16,2013-02-15&cosd=1998-01-01",
+      "sha256": "737930280efc418425c3fdb04ed10ecf1826b72268c760b1a8c9768b9614801a"
+    },
+    "INDPRO_2013-03-15.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO&vintage_date=2013-03-15,2013-03-22,2013-04-16,2013-05-15,2013-06-14,2013-07-16,2013-08-15,2013-09-16,2013-10-28,2013-11-15&cosd=1998-01-01",
+      "sha256": "1a7c85420ee63d2085baaa580f921c27ac0505b994b30bdaf89e6ae1aa8d1643"
+    },
+    "INDPRO_2013-12-16.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO&vintage_date=2013-12-16,2014-01-17,2014-02-14,2014-03-17,2014-04-16,2014-05-15,2014-06-16,2014-07-16,2014-08-15,2014-09-15&cosd=1998-01-01",
+      "sha256": "b7ee77a44ca758a245a66af6dd65d88c735171c47f88ec9a7dc617ca243453d8"
+    },
+    "INDPRO_2014-10-16.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO&vintage_date=2014-10-16,2014-11-17,2014-12-15,2015-01-16,2015-02-18,2015-03-16,2015-04-15,2015-05-15,2015-06-15,2015-07-15&cosd=1998-01-01",
+      "sha256": "b64663818db427b67dfde135ccdcd544c5ff7dfa421361053430264f0eab32b4"
+    },
+    "INDPRO_2015-07-21.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO&vintage_date=2015-07-21,2015-08-14,2015-09-15,2015-10-16,2015-11-17,2015-12-16,2016-01-15,2016-02-17,2016-03-16,2016-04-01&cosd=1998-01-01",
+      "sha256": "bf1ea99ce8becd7730362a5d814530f8c9924353cc58f37fa8cd260ab3b3f23d"
+    },
+    "INDPRO_2016-04-15.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO&vintage_date=2016-04-15,2016-05-17,2016-06-15,2016-07-15,2016-08-16,2016-09-15,2016-10-17,2016-11-16,2016-12-14,2017-01-18&cosd=1998-01-01",
+      "sha256": "52c558a35df953f538eb13d9b26e401d22c093531c7f4062afaf52459b19c3c9"
+    },
+    "INDPRO_2017-02-15.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO&vintage_date=2017-02-15,2017-03-17,2017-03-31,2017-04-18,2017-05-16,2017-06-15,2017-07-14,2017-08-17,2017-09-15,2017-10-17&cosd=1998-01-01",
+      "sha256": "d8dfbc36aaf3d46b7b6d080c12ab1293854c0a62a0f9300324dff3b8c8d174dd"
+    },
+    "INDPRO_2017-11-16.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO&vintage_date=2017-11-16,2017-12-15,2018-01-17,2018-02-15,2018-03-16,2018-03-23,2018-04-17,2018-05-16,2018-06-15,2018-07-17&cosd=1998-01-01",
+      "sha256": "bf6609e9e586cbe6afd92b59e6013d2f7a9788177a4f6d8e514a4684075e9ffb"
+    },
+    "INDPRO_2018-08-15.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO&vintage_date=2018-08-15,2018-09-14,2018-10-16,2018-11-16,2018-12-14,2019-01-18,2019-02-15,2019-03-15,2019-03-27,2019-04-16&cosd=1998-01-01",
+      "sha256": "f6a776ab3e0c2bb13b8f2d05555837195c27570098934ac77ae01017a4857eab"
+    },
+    "INDPRO_2019-05-15.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO&vintage_date=2019-05-15,2019-06-14,2019-07-16,2019-08-15,2019-09-17,2019-10-17,2019-11-15,2019-12-17,2020-01-17,2020-02-14&cosd=1998-01-01",
+      "sha256": "8014bbeeb0734fbe66255b7b51d35799a2e9e3c940bb8cc6543326090438ca6a"
+    },
+    "INDPRO_2020-03-17.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO&vintage_date=2020-03-17,2020-04-15,2020-05-15,2020-06-16,2020-07-15,2020-08-14,2020-09-15,2020-10-16,2020-11-17,2020-12-15&cosd=1998-01-01",
+      "sha256": "1512f98d2d088fc483bc9468f75b994531b474fd04be1368ca4ca6b5c4811de4"
+    },
+    "INDPRO_2021-01-15.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO&vintage_date=2021-01-15,2021-02-17,2021-03-16,2021-04-15,2021-05-14,2021-05-28,2021-06-15,2021-07-15,2021-08-17,2021-09-15&cosd=1998-01-01",
+      "sha256": "72f6c939b264eb5ceb8a5aa45ec919b0f20a9d3bc41dd3a3d858d39c70a3314c"
+    },
+    "INDPRO_2021-10-18.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO&vintage_date=2021-10-18,2021-11-16,2021-12-16,2022-01-14,2022-02-16,2022-03-17,2022-04-15,2022-05-17,2022-06-17,2022-06-28&cosd=1998-01-01",
+      "sha256": "d57620b710545bfa88c8dd449f67de516acdeafe6fae049d22d96e376623df4f"
+    },
+    "INDPRO_2022-07-15.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO&vintage_date=2022-07-15,2022-08-16,2022-09-15,2022-10-18,2022-11-16,2022-12-15,2023-01-18,2023-02-15,2023-03-17,2023-03-28&cosd=1998-01-01",
+      "sha256": "eff05e7de245e90f605ee70c0c474c1461586b1696b561894faf5dc6380da433"
+    },
+    "INDPRO_2023-04-14.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO&vintage_date=2023-04-14,2023-05-16,2023-06-15,2023-07-18,2023-08-16,2023-09-15,2023-10-17,2023-11-16,2023-12-15,2024-01-17&cosd=1998-01-01",
+      "sha256": "44419e90ea785c34355cb410b7ce45704501c7bbfc0736e5ff262bf64728617a"
+    },
+    "INDPRO_2024-02-15.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO&vintage_date=2024-02-15,2024-03-15,2024-04-16,2024-05-16,2024-06-18,2024-06-28,2024-07-17,2024-08-15,2024-09-17,2024-10-17&cosd=1998-01-01",
+      "sha256": "b5aeea668fdf90c03c2ba6e619e5215d2d6d5a6d3c492e2c66756eeb9816a6e8"
+    },
+    "INDPRO_2024-11-15.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO&vintage_date=2024-11-15,2024-12-17,2025-01-17,2025-02-14,2025-03-18,2025-04-16,2025-05-15,2025-06-17,2025-07-16,2025-08-15&cosd=1998-01-01",
+      "sha256": "bc30da13598c1d106cde587c1f7b20057cdea7cf2532c785721c333652014dbb"
+    },
+    "INDPRO_2025-09-16.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO&vintage_date=2025-09-16,2025-11-24,2025-12-03,2025-12-23,2026-01-16,2026-02-18,2026-03-16,2026-04-16,2026-05-15,2026-06-15&cosd=1998-01-01",
+      "sha256": "8f4a349c6092dfbce82dfa3f44499313271ef8db3736961937f4159be21caf03"
+    },
+    "INDPRO_2026-07-17.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO,INDPRO&vintage_date=2026-07-17,2026-08-18,2026-09-18,2026-10-16,2026-11-17,2026-11-24,2026-12-16&cosd=1998-01-01",
+      "sha256": "515129d5ee3f60b90fa01c67ff87af6ed04814c0dcfab76a803cd66d506e0605"
+    },
+    "NFCI_2011-06-29.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=NFCI,NFCI,NFCI,NFCI,NFCI,NFCI,NFCI,NFCI,NFCI,NFCI&vintage_date=2011-06-29,2011-09-28,2011-12-29,2012-03-28,2012-06-27,2012-09-26,2012-12-27,2013-03-27,2013-06-26,2013-09-25&cosd=1998-01-01",
+      "sha256": "2296d948dddcfaf8607a14f7f34308d70cf956866da7711c015828f992f6e2f1"
+    },
+    "NFCI_2013-12-26.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=NFCI,NFCI,NFCI,NFCI,NFCI,NFCI,NFCI,NFCI,NFCI,NFCI&vintage_date=2013-12-26,2014-03-26,2014-06-25,2014-09-24,2014-12-31,2015-03-25,2015-06-24,2015-09-30,2015-12-30,2016-03-30&cosd=1998-01-01",
+      "sha256": "2d99a2caa242f1240a5495520d89bd809d1e983d5504db413f728567f6dd470d"
+    },
+    "NFCI_2016-06-29.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=NFCI,NFCI,NFCI,NFCI,NFCI,NFCI,NFCI,NFCI,NFCI,NFCI&vintage_date=2016-06-29,2016-09-28,2016-12-29,2017-03-29,2017-06-28,2017-09-27,2017-12-28,2018-03-28,2018-06-27,2018-09-26&cosd=1998-01-01",
+      "sha256": "e8760c3d318ad7439c5d13086e15e1fba03fbde7cfa84ad7ce8b6b2367af340f"
+    },
+    "NFCI_2018-12-27.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=NFCI,NFCI,NFCI,NFCI,NFCI,NFCI,NFCI,NFCI,NFCI,NFCI&vintage_date=2018-12-27,2019-03-27,2019-06-26,2019-09-25,2019-12-26,2020-03-25,2020-06-24,2020-09-30,2020-12-30,2021-03-31&cosd=1998-01-01",
+      "sha256": "754cfe968fd559752a6848c4cc759048ae5488f2be65427b0fb16722ec9f45c0"
+    },
+    "NFCI_2021-06-30.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=NFCI,NFCI,NFCI,NFCI,NFCI,NFCI,NFCI,NFCI,NFCI,NFCI&vintage_date=2021-06-30,2021-09-29,2021-12-29,2022-03-30,2022-06-29,2022-09-28,2022-12-14,2023-03-29,2023-06-28,2023-09-27&cosd=1998-01-01",
+      "sha256": "c1264c99886656b3ccb0c2d823a8c8308095a021cf723017d753aa3a957a8320"
+    },
+    "NFCI_2023-12-28.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=NFCI,NFCI,NFCI,NFCI,NFCI,NFCI,NFCI,NFCI,NFCI,NFCI&vintage_date=2023-12-28,2024-03-27,2024-06-26,2024-09-25,2024-12-26,2025-03-26,2025-06-25,2025-09-24,2025-12-31,2026-03-25&cosd=1998-01-01",
+      "sha256": "e1fcbada1584046e2d74fdf5e2ee1f8af6e147888ca32a15eb3c13471bf101ad"
+    },
+    "NFCI_2026-06-24.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=NFCI,NFCI,NFCI&vintage_date=2026-06-24,2026-09-30,2026-12-16&cosd=1998-01-01",
+      "sha256": "93fdce3547219bbc115ac0e4b195f55b303cacd2b61790101ba4d28cc4a0ba14"
+    },
+    "PCEPILFE_2000-08-01.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE&vintage_date=2000-08-01,2000-08-28,2000-09-29,2000-10-30,2000-11-30,2000-12-22,2001-02-01,2001-03-01,2001-03-30,2001-04-30&cosd=1998-01-01",
+      "sha256": "c5cc5682c0826f2355bd23081c22cf7a115a0e7430c2501f41ee1efb5d832887"
+    },
+    "PCEPILFE_2001-05-29.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE&vintage_date=2001-05-29,2001-07-02,2001-07-31,2001-08-30,2001-10-01,2001-11-01,2001-12-03,2001-12-21,2002-01-31,2002-03-01&cosd=1998-01-01",
+      "sha256": "ce9e4805963b1ec899a9d36e0d48607384cada4e9250ed6ce662fa3645cdc703"
+    },
+    "PCEPILFE_2002-03-29.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE&vintage_date=2002-03-29,2002-04-29,2002-05-28,2002-06-28,2002-08-02,2002-08-30,2002-09-30,2002-11-01,2002-11-27,2002-12-23&cosd=1998-01-01",
+      "sha256": "2b2ba98558cab113177b29fa38f9694ad4897c9a424ba6ca8fd1668fd8bffee1"
+    },
+    "PCEPILFE_2003-01-31.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE&vintage_date=2003-01-31,2003-03-03,2003-03-28,2003-04-28,2003-05-30,2003-06-27,2003-08-01,2003-08-29,2003-09-29,2003-10-31&cosd=1998-01-01",
+      "sha256": "b188983e42d7c6fbfdc5dc0c686136bf1827283d6f6149c818a6ecccf3a4bc65"
+    },
+    "PCEPILFE_2003-11-26.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE&vintage_date=2003-11-26,2003-12-23,2004-01-05,2004-02-02,2004-03-01,2004-03-26,2004-04-30,2004-05-28,2004-06-28,2004-08-03&cosd=1998-01-01",
+      "sha256": "5688b71f7339799eaa53dc29e89f68066d27bab8889d04491c6f1320ca4e7e3d"
+    },
+    "PCEPILFE_2004-08-30.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE&vintage_date=2004-08-30,2004-09-30,2004-11-01,2004-12-01,2004-12-23,2005-01-31,2005-02-28,2005-03-31,2005-04-29,2005-05-27&cosd=1998-01-01",
+      "sha256": "bfead67122dbe46f8d72f114acbceb4baa2bac99ed0d4a915f2fc4b61c3d8e92"
+    },
+    "PCEPILFE_2005-06-30.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE&vintage_date=2005-06-30,2005-08-02,2005-09-01,2005-09-30,2005-10-31,2005-12-01,2005-12-22,2006-01-30,2006-03-01,2006-03-31&cosd=1998-01-01",
+      "sha256": "93b8123558dadd04fccda5defec805177c3e2e743ce812e87edcc486350598b4"
+    },
+    "PCEPILFE_2006-05-01.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE&vintage_date=2006-05-01,2006-05-26,2006-06-30,2006-08-01,2006-08-31,2006-09-29,2006-10-30,2006-11-30,2006-12-22,2007-02-01&cosd=1998-01-01",
+      "sha256": "89a357732fc6a001a9034750ce30092a92ebc85ce8355bde301f78527e442b00"
+    },
+    "PCEPILFE_2007-03-01.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE&vintage_date=2007-03-01,2007-03-30,2007-04-30,2007-06-01,2007-06-29,2007-07-31,2007-08-31,2007-09-28,2007-11-01,2007-11-30&cosd=1998-01-01",
+      "sha256": "a78244174e44727ae44e6840ee0a1d9a1e8570454458d3a56cef5b35c2e44607"
+    },
+    "PCEPILFE_2007-12-21.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE&vintage_date=2007-12-21,2008-01-31,2008-02-29,2008-03-28,2008-05-01,2008-05-30,2008-06-27,2008-08-04,2008-08-29,2008-09-29&cosd=1998-01-01",
+      "sha256": "ff46cfda6d906d65f4e31f502f5cbdb45955e2068697c6fa3dada056a7a6a02f"
+    },
+    "PCEPILFE_2008-10-31.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE&vintage_date=2008-10-31,2008-11-26,2008-12-24,2009-02-02,2009-03-02,2009-03-27,2009-04-30,2009-06-01,2009-06-26,2009-08-04&cosd=1998-01-01",
+      "sha256": "0473f954e2a5da5370c7cd29b7b160558e3a5f0dc83c24aab2055b93c19fa7fe"
+    },
+    "PCEPILFE_2009-08-05.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE&vintage_date=2009-08-05,2009-08-28,2009-10-01,2009-10-30,2009-11-25,2009-12-23,2010-02-01,2010-03-01,2010-03-29,2010-05-03&cosd=1998-01-01",
+      "sha256": "5d2d9ceb32e0a0728263e4aadee6a00d6520c6e4edee23c86252aeeefdbf158f"
+    },
+    "PCEPILFE_2010-05-28.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE&vintage_date=2010-05-28,2010-06-28,2010-08-03,2010-08-30,2010-10-01,2010-11-01,2010-11-24,2010-12-23,2011-01-31,2011-02-28&cosd=1998-01-01",
+      "sha256": "131b86f6946ba62ed6942d8a9486ec123700da611e63a6a454e00f9c00218671"
+    },
+    "PCEPILFE_2011-03-28.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE&vintage_date=2011-03-28,2011-04-29,2011-05-27,2011-06-27,2011-08-02,2011-08-29,2011-09-30,2011-10-28,2011-11-23,2011-12-23&cosd=1998-01-01",
+      "sha256": "2d02ddfff91dd2bfc17e0a75a74f6e5b4e8f4a81800bf159c5317003b7ddc37a"
+    },
+    "PCEPILFE_2012-01-30.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE&vintage_date=2012-01-30,2012-03-01,2012-03-30,2012-04-30,2012-06-01,2012-06-29,2012-07-31,2012-08-30,2012-09-28,2012-10-29&cosd=1998-01-01",
+      "sha256": "13d23475e6f003a8ead9a38e7a74ab6b0205feb020b114b887f08b85c0c4ae1a"
+    },
+    "PCEPILFE_2012-11-30.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE&vintage_date=2012-11-30,2012-12-21,2013-01-31,2013-03-01,2013-03-29,2013-04-29,2013-05-31,2013-06-27,2013-08-02,2013-08-30&cosd=1998-01-01",
+      "sha256": "67d4c6b31d849dd4257f3c41dc0240719c823c383364d1f9192162a218031fd5"
+    },
+    "PCEPILFE_2013-09-27.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE&vintage_date=2013-09-27,2013-11-08,2013-12-06,2013-12-23,2014-01-31,2014-03-03,2014-03-28,2014-05-01,2014-05-30,2014-06-26&cosd=1998-01-01",
+      "sha256": "40184e3961c348bc0a33f19633ab266679f4ad6cb9ffed8b65519d8fa88e65d5"
+    },
+    "PCEPILFE_2014-08-01.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE&vintage_date=2014-08-01,2014-08-29,2014-09-29,2014-10-31,2014-11-26,2014-12-23,2015-02-02,2015-03-02,2015-03-30,2015-04-30&cosd=1998-01-01",
+      "sha256": "1caa4ee04837e47a4d8385ec7578da3791b17d007a4ad3bcc59b853ca95d8b68"
+    },
+    "PCEPILFE_2015-06-01.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE&vintage_date=2015-06-01,2015-06-25,2015-08-03,2015-08-28,2015-09-28,2015-10-30,2015-11-25,2015-12-23,2016-02-01,2016-02-26&cosd=1998-01-01",
+      "sha256": "7d62669960ec8a49cae45662f532acef66d40a383e2bc1d4c9590a69af5e448e"
+    },
+    "PCEPILFE_2016-03-28.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE&vintage_date=2016-03-28,2016-04-29,2016-05-31,2016-06-29,2016-08-02,2016-08-29,2016-09-30,2016-10-31,2016-11-30,2016-12-22&cosd=1998-01-01",
+      "sha256": "65c2dbbc0ed217c107982bb1d9a0054d876e99676d503a7f3f990f12022bff5d"
+    },
+    "PCEPILFE_2017-01-30.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE&vintage_date=2017-01-30,2017-03-01,2017-03-31,2017-05-01,2017-05-30,2017-06-30,2017-08-01,2017-08-31,2017-09-29,2017-10-30&cosd=1998-01-01",
+      "sha256": "03253e53fe5402de1422a89c2d3d385c57da8998a520832258e704d6ec008a49"
+    },
+    "PCEPILFE_2017-11-30.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE&vintage_date=2017-11-30,2017-12-22,2018-01-29,2018-03-01,2018-03-29,2018-04-30,2018-05-31,2018-06-29,2018-07-31,2018-08-30&cosd=1998-01-01",
+      "sha256": "bee25ccb517587641b9ea95ae6165348d0c9842b1cd2d4e52cb9f495609eddb0"
+    },
+    "PCEPILFE_2018-09-28.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE&vintage_date=2018-09-28,2018-10-29,2018-11-29,2018-12-21,2019-03-01,2019-03-29,2019-04-29,2019-05-31,2019-06-28,2019-07-30&cosd=1998-01-01",
+      "sha256": "7bb9075d8ae70ee97807fd6ce674caa6f448ec1dca98e8ad219b19d9e228af45"
+    },
+    "PCEPILFE_2019-08-30.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE&vintage_date=2019-08-30,2019-09-27,2019-10-31,2019-11-27,2019-12-20,2020-01-31,2020-02-28,2020-03-27,2020-04-30,2020-05-29&cosd=1998-01-01",
+      "sha256": "885f2a44c5ae6ed5ec7b7ccb17a5ec5635e5c2b56d577c053d70adef35be33cd"
+    },
+    "PCEPILFE_2020-06-26.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE&vintage_date=2020-06-26,2020-07-31,2020-08-28,2020-10-01,2020-10-30,2020-11-25,2020-12-23,2021-01-29,2021-02-26,2021-03-26&cosd=1998-01-01",
+      "sha256": "4d33dd903358dd4757594937da63fae98b775bcb9fd0bab0465400e61e34c0d4"
+    },
+    "PCEPILFE_2021-04-30.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE&vintage_date=2021-04-30,2021-05-28,2021-06-25,2021-07-30,2021-08-27,2021-10-01,2021-10-29,2021-11-24,2021-12-23,2022-01-28&cosd=1998-01-01",
+      "sha256": "9e69caad2259317e5ed608fd2f463163715682534ab0a5af660d080aa1a2d089"
+    },
+    "PCEPILFE_2022-02-25.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE&vintage_date=2022-02-25,2022-03-31,2022-04-29,2022-05-27,2022-06-30,2022-07-29,2022-08-26,2022-09-30,2022-10-28,2022-12-01&cosd=1998-01-01",
+      "sha256": "dba45d398b7c1baf9b6af69649930576b1c0c168c162ca029732f82d9019fec9"
+    },
+    "PCEPILFE_2022-12-23.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE&vintage_date=2022-12-23,2023-01-27,2023-02-24,2023-03-31,2023-04-28,2023-05-26,2023-06-30,2023-07-28,2023-08-31,2023-09-29&cosd=1998-01-01",
+      "sha256": "28abe32ed65817c41fdfcfe6a6548f4f982e627e85004acb42aa8c8e4726cdc3"
+    },
+    "PCEPILFE_2023-10-27.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE&vintage_date=2023-10-27,2023-11-30,2023-12-22,2024-01-26,2024-02-29,2024-03-29,2024-04-26,2024-05-31,2024-06-28,2024-07-26&cosd=1998-01-01",
+      "sha256": "86d723b502dcc886bada6632f4144b62165ed64045f5a66ea94ede97d65f396d"
+    },
+    "PCEPILFE_2024-08-30.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE&vintage_date=2024-08-30,2024-09-27,2024-10-31,2024-11-27,2024-12-20,2025-01-31,2025-02-28,2025-03-28,2025-04-30,2025-05-30&cosd=1998-01-01",
+      "sha256": "9cfaafb8c0b2d90e3a280bd1243ba20646b957eb1b2246e1f6d4fc4519ae5322"
+    },
+    "PCEPILFE_2025-06-27.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE&vintage_date=2025-06-27,2025-07-31,2025-08-29,2025-09-26,2025-12-05,2025-12-23,2026-01-22,2026-02-20,2026-03-13,2026-04-09&cosd=1998-01-01",
+      "sha256": "32d0a960b4384d5a3a1be706d0d906505e8a4dae68a4e227731bbdefcc2c1f4f"
+    },
+    "PCEPILFE_2026-04-30.csv": {
+      "url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE,PCEPILFE&vintage_date=2026-04-30,2026-05-28,2026-06-25,2026-07-30,2026-08-26,2026-09-30,2026-10-29,2026-11-25&cosd=1998-01-01",
+      "sha256": "2e2decbc4ec2e43603b831cd60b8a7c62fa73c34c3f1a50c0070f6a53754f9c4"
+    }
+  }
+}
