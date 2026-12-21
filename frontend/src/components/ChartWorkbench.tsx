@@ -1,14 +1,14 @@
-import { Indicators, useStudies } from './Indicators';
+import { Indicators, StudyReadout, useStudies } from './Indicators';
 import { packageIds, packages } from '../market';
 import { CandleReadout, ChartNavigation, type Cursor, type Panels } from './ChartNavigation';
 import { periodRange, periods, rememberView } from '../chart/navigation';
+import type { Study } from '../chart/indicators';
 import { mountRelativeStrength, mountStudies } from '../chart/layers';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CandlestickSeries,
   ColorType,
   CrosshairMode,
-  HistogramSeries,
   LineSeries,
   LineStyle,
   PriceScaleMode,
@@ -128,7 +128,8 @@ export function ChartWorkbench({
   const chartApiRef = useRef<IChartApi | null>(null);
   const gannLabPrimRef = useRef<GannLabPrimitive | null>(null);
 
-  const custom = useStudies();
+  const studyCursor = useRef<Cursor>(null);
+  const paneSizes = useRef(new Map<Study, number>());
   const [showEmas, setShowEmas] = useState(() => loadStoredJson('pulsewave.defaults', {ema:true}).ema);
   useEffect(() => {
     try {localStorage.setItem('pulsewave.defaults', JSON.stringify({ema:showEmas}));} catch { /* session only */ }
@@ -284,6 +285,7 @@ export function ChartWorkbench({
 
   const tfData = tickerData?.timeframes[timeframe] ?? null;
   const candles = tfData?.candles ?? [];
+  const custom = useStudies(tfData);
   candlesRef.current = candles;
   const macroGeometry = tfData?.shared_overlays?.macro_geometry ?? null;
   const hasMacroGeometry = Boolean(macroGeometry?.available);
@@ -424,23 +426,6 @@ export function ChartWorkbench({
         high: c.high,
         low: c.low,
         close: c.close,
-      })),
-    );
-
-    const volumeSeries = chart.addSeries(HistogramSeries, {
-      priceFormat: { type: 'volume' },
-      priceScaleId: 'volume',
-      priceLineVisible: false,
-      lastValueVisible: false,
-    });
-    chart.priceScale('volume').applyOptions({
-      scaleMargins: { top: 0.84, bottom: 0 },
-    });
-    volumeSeries.setData(
-      tfData.candles.map((c) => ({
-        time: c.time as Time,
-        value: c.volume,
-        color: c.close >= c.open ? 'rgba(16, 185, 129, 0.22)' : 'rgba(239, 68, 68, 0.22)',
       })),
     );
 
@@ -615,7 +600,9 @@ export function ChartWorkbench({
     if (isPkg6 && !clean) mountRelativeStrength(chart, overlays);
     const indexByDate = new Map(candleTimes.map((date, i) => [date, i]));
     chart.subscribeCrosshairMove(({time}) => {
-      cursor.current?.(typeof time === 'string' ? indexByDate.get(time) ?? null : null);
+      const index = typeof time === 'string' ? indexByDate.get(time) ?? null : null;
+      cursor.current?.(index);
+      studyCursor.current?.(index);
     });
     const axis = chart.timeScale();
     const targets = periods.map(label => ({ label, range: periodRange(tfData.candles, label, timeframe === 'weekly') }));
@@ -645,6 +632,7 @@ export function ChartWorkbench({
       save?.();
       axis.unsubscribeVisibleLogicalRangeChange(showRange);
       cursor.current?.(null);
+      studyCursor.current?.(null);
       chart.unsubscribeClick(handleChartClick);
       gannLabPrimRef.current = null;
       chartApiRef.current = null;
@@ -671,9 +659,9 @@ export function ChartWorkbench({
   useEffect(() => {
     const chart = chartApiRef.current;
     if (!chart || !tfData) return;
-    const clear = mountStudies(chart, tfData.candles, custom.studies, chart.panes().length);
+    const clear = mountStudies(chart, tfData.candles, custom.layers, paneSizes.current);
     return () => { if (chartApiRef.current === chart) clear(); };
-  }, [clean, viewKey, focusRange, isPkg6, custom.studies, activeVariant, degreeMode, isPkg1, isolatedCycleId, macroGeometry,
+  }, [clean, viewKey, focusRange, isPkg6, custom.layers, activeVariant, degreeMode, isPkg1, isolatedCycleId, macroGeometry,
       selectedTrade, showBacktestSignals, showEmas, showGannFan, showMacroFibs,
       showPastCycles, tfData, timeframe]);
 
@@ -781,7 +769,7 @@ export function ChartWorkbench({
         </div>
           {/* Shared Cross-Package Macro Geometry & Gann Lab Toggles */}
           <div className="flex flex-wrap items-center gap-1">
-            <Indicators {...custom} bars={candles.length}/>
+            <Indicators {...custom} bars={candles}/>
             <button
               id="workbench-toggle-macro-fibs"
               aria-pressed={showMacroFibs}
@@ -1041,13 +1029,7 @@ export function ChartWorkbench({
       </div>}
 
       <CandleReadout key={viewKey} cursor={cursor} bars={candles}/>
-      {custom.studies.some(s => s.visible) && <div className="flex flex-wrap gap-3 border-b border-slate-800 px-4 py-1 text-[11px]">
-        {custom.studies.map((s,i) => s.visible && <button key={i} style={{color:s.color}}
-          title="Hide this chart indicator" onClick={() => custom.setStudies(
-            custom.studies.map((item,j)=>j===i ? {...item,visible:false} : item))}>
-          ● {s.kind} {s.period}{s.period + Number(s.kind === 'RSI') > candles.length ? ' (too few bars)' : ''}
-        </button>)}
-      </div>}
+      <StudyReadout key={'studies-'+viewKey} cursor={studyCursor} {...custom}/>
       {/* Chart Canvas Area */}
       <div className="relative flex min-h-0 flex-1 flex-col">
         {loading || !tickerData ? (

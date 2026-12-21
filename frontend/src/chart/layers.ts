@@ -1,38 +1,121 @@
-import { HistogramSeries, LineSeries, LineStyle, type IChartApi, type Time } from 'lightweight-charts';
+import {
+  HistogramSeries,
+  LineSeries,
+  LineStyle,
+  PriceScaleMode,
+  type IChartApi,
+  type Time,
+  type IPrimitivePaneRenderer,
+  type ISeriesApi,
+} from 'lightweight-charts';
 import type { CandlePoint, PackageOverlays } from '../types';
-import { points, type Study } from './indicators';
+import { separate, studyLabel, type Plot, type Study } from './indicators';
 
-export function mountStudies(chart: IChartApi, bars: CandlePoint[], studies: Study[], rsiPane: number) {
-  const active = studies.filter((s) => s.visible && bars.length >= s.period + Number(s.kind === 'RSI'));
-  const series = active.map((s) => {
-    const oscillator = s.kind === 'RSI';
-    const line = chart.addSeries(
-      LineSeries,
-      {
-        title: s.kind + ' ' + s.period,
-        color: s.color,
-        lineWidth: 1,
-        priceLineVisible: false,
-        lastValueVisible: true,
-      },
-      oscillator ? rsiPane : 0,
-    );
-    line.setData(points(bars, s).map((p) => ({ time: p.time as Time, value: p.value })));
-    return line;
-  });
-  const index = active.findIndex((s) => s.kind === 'RSI');
-  if (index >= 0) {
-    chart.panes()[rsiPane].setStretchFactor(0.32);
-    for (const price of [30, 70])
-      series[index].createPriceLine({
-        price,
-        color: '#64748b',
-        lineWidth: 1,
-        lineStyle: LineStyle.Dashed,
-        axisLabelVisible: false,
+// Draw in chart coordinates so the cloud follows zoom, resize and log scaling.
+function cloud(chart: IChartApi, line: ISeriesApi<'Line'>, bars: CandlePoint[], a: Plot, b: Plot) {
+  const renderer: IPrimitivePaneRenderer = {
+    draw(target) {
+      target.useMediaCoordinateSpace(({ context: ctx }) => {
+        ctx.save();
+        let last: [number, number, number] | null = null;
+        for (let i = 0; i < bars.length; i++) {
+          if (!Number.isFinite(a.values[i]) || !Number.isFinite(b.values[i])) continue;
+          const x = chart.timeScale().timeToCoordinate(bars[i].time as Time);
+          const y1 = line.priceToCoordinate(a.values[i]),
+            y2 = line.priceToCoordinate(b.values[i]);
+          if (x === null || y1 === null || y2 === null) continue;
+          if (last) {
+            ctx.fillStyle = (y1 <= y2 ? a.color : b.color) + '30';
+            ctx.beginPath();
+            ctx.moveTo(last[0], last[1]);
+            ctx.lineTo(x, y1);
+            ctx.lineTo(x, y2);
+            ctx.lineTo(last[0], last[2]);
+            ctx.closePath();
+            ctx.fill();
+          }
+          last = [x, y1, y2];
+        }
+        ctx.restore();
       });
+    },
+  };
+  const views = [{ renderer: () => renderer, zOrder: () => 'bottom' as const }];
+  line.attachPrimitive({ paneViews: () => views });
+}
+
+export type RenderStudy = { study: Study; plots: Plot[]; warning?: string };
+export function mountStudies(
+  chart: IChartApi,
+  bars: CandlePoint[],
+  studies: RenderStudy[],
+  sizes: Map<Study, number>,
+) {
+  const disposers: (() => void)[] = [];
+  const panes = new Map<Study, number>();
+  let volume = false;
+  for (const { study: s, plots, warning } of studies) {
+    if (!s.visible || warning) continue;
+    const pane = separate(s) ? chart.panes().length : 0;
+    const overlayVolume = s.kind === 'Volume' && !pane;
+    if (overlayVolume) volume = true;
+    plots.forEach((plot, j) => {
+      const data = plot.values.flatMap((value, i) =>
+        Number.isFinite(value)
+          ? [
+              {
+                time: bars[i].time as Time,
+                value,
+                ...(plot.colors ? { color: plot.colors[i] } : {}),
+              },
+            ]
+          : [],
+      );
+      if (!data.length) return;
+      const opts = {
+        title: j === 0 && !overlayVolume ? studyLabel(s) : '',
+        priceLineVisible: false,
+        lastValueVisible: !overlayVolume && j === 0,
+        color: plot.color,
+        ...(overlayVolume ? { priceScaleId: 'volume' } : {}),
+        ...(s.kind === 'Volume' || s.kind === 'OBV' ? { priceFormat: { type: 'volume' as const } } : {}),
+      };
+      const series = plot.bars
+        ? chart.addSeries(HistogramSeries, opts, pane)
+        : chart.addSeries(
+            LineSeries,
+            { ...opts, lineWidth: s.width ?? 1, crosshairMarkerVisible: j === 0 },
+            pane,
+          );
+      series.setData(data);
+      if (pane)
+        series
+          .priceScale()
+          .applyOptions({ mode: PriceScaleMode.Normal, scaleMargins: { top: 0.13, bottom: 0.13 } });
+      if (overlayVolume) series.priceScale().applyOptions({ scaleMargins: { top: 0.84, bottom: 0 } });
+      if (s.kind === 'Ichimoku' && j === 0)
+        cloud(chart, series as ISeriesApi<'Line'>, bars, plots[2], plots[3]);
+      for (const price of plot.guides ?? [])
+        series.createPriceLine({
+          price,
+          color: '#64748b',
+          lineWidth: 1,
+          lineStyle: LineStyle.Dashed,
+          axisLabelVisible: false,
+        });
+      disposers.push(() => chart.removeSeries(series));
+    });
+    if (pane && chart.panes()[pane]) {
+      panes.set(s, pane);
+      chart.panes()[pane].setStretchFactor(sizes.get(s) ?? 0.38);
+    }
   }
-  return () => series.forEach((s) => chart.removeSeries(s));
+  chart.priceScale('right').applyOptions({ scaleMargins: { top: 0.15, bottom: volume ? 0.22 : 0.09 } });
+  return () => {
+    sizes.clear();
+    for (const [s, i] of panes) sizes.set(s, chart.panes()[i].getStretchFactor());
+    for (const dispose of disposers.reverse()) dispose();
+  };
 }
 
 // Native panes share one timeline, cursor and zoom. Reserve pane 1 only if
