@@ -64,3 +64,7 @@ def test_no_lookahead_in_signals():
     changed = fr.formation(p, None)[3]
     for k in w:
         np.testing.assert_equal(w[k][:11], changed[k][:11])
+
+
+def test_equal_exposure_roundoff():
+    assert fr.monthly_counts(np.array([1e-11, -1e-11, 1, -1])) == {"ahead": 0.25, "tied": 0.5}

@@ -217,6 +217,11 @@ def comparison(e, n):
     }
 
 
+def monthly_counts(gap_bp):
+    # Sub-picopercent return differences from identical holdings are ties.
+    return {"ahead": float((gap_bp > 1e-8).mean()), "tied": float((np.abs(gap_bp) <= 1e-8).mean())}
+
+
 def study(name, p, v):
     signals, fill, flags, w = formation(p, v)
     n = len(fill) - 1
@@ -241,7 +246,7 @@ def study(name, p, v):
             gap = 10000 * (ret["Fresh"] - ret["Passive"])
             m.update(
                 gap_bp=average(gap),
-                ahead=float((gap > 0).mean()),
+                **monthly_counts(gap),
                 vs_other_bp=average(10000 * (ret["Fresh"] - ret["Other"])),
             )
             if bp == 10:

@@ -1,0 +1,17 @@
+{
+  "ETF": {
+    "monthly_returns": 1161,
+    "drawdowns": 9,
+    "events": 410
+  },
+  "Historical": {
+    "monthly_returns": 2457,
+    "drawdowns": 9,
+    "events": 1961
+  },
+  "Bridge": {
+    "monthly_returns": 3879,
+    "drawdowns": 9,
+    "events": 3865
+  }
+}

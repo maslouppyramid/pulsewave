@@ -136,8 +136,27 @@ def verify(private=False):
         check(total + sample["unmatched"] == sample["crossings"], "RS-04 group totals")
     if private:
         match(CACHE / "rs04" / "events.csv", drivers["audit_sha256"])
+    fresh = read(RS / "RS-05.result.json")
+    spec = RS / "RS-05.plan.json"
+    match(spec, fresh["plan_sha256"])
+    match(LAB / "fresh_returns.py", fresh["engine_sha256"])
+    for name, sha256 in read(spec)["source_hashes"].items():
+        if private or ".cache" not in name:
+            match(ROOT / name, sha256)
+    checked = read(RS / "RS-05.review.json")
+    check(fresh["evaluated_holdout"] is False and fresh["decision"] == "INCONCLUSIVE", "RS-05 scope")
+    for name, n in [("ETF", 129), ("Historical", 273), ("Bridge", 431)]:
+        sample = fresh["panels"][name]
+        check(sample["months"] == n and checked[name]["monthly_returns"] == n * 9, "RS-05 calendar")
+        count = sum(t["events"][k]["n"] for t in sample["horizons"].values() for k in ["fresh", "other"])
+        check(count == checked[name]["events"] and checked[name]["drawdowns"] == 9, "RS-05 coverage")
+    alerts = fresh["panels"]["ETF"]["horizons"]["3"]["events"]["fresh"]
+    check(alerts["n"] == etf["groups"]["Fresh"]["n"], "RS-05 event match")
+    if private:
+        for key, sha256 in fresh["audits"].items():
+            match(CACHE / "rs05" / (key + ".csv"), sha256)
     print(
-        "Verified 19 macro records and RS-01 through RS-04."
+        "Verified 19 macro records and RS-01 through RS-05."
         + (" Private input and solo audit checks passed." if private else " Offline records only.")
     )
 
