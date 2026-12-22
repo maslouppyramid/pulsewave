@@ -1,4 +1,4 @@
-"""Read-only verification of the macro / RS-01 checkpoint, including optional local inputs."""
+"""Read-only verification of the macro and relative strength checkpoint, including optional local inputs."""
 
 import argparse
 import gzip
@@ -91,8 +91,18 @@ def verify(private=False):
         if private or ".cache" not in name:
             match(ROOT / name, v)
     check(len(rs["results"]) == 15 and not rs["evaluated_holdout"], "RS-01")
+    etf = read(RS / "RS-02.result.json")
+    etf_plan = RS / "RS-02.plan.json"
+    match(etf_plan, etf["plan_sha256"])
+    match(LAB / "industry_rotation.py", etf["engine_sha256"])
+    plan = read(etf_plan)
+    match(ROOT / plan["spec"], plan["spec_sha256"])
+    check(etf["scores"]["n"] == 130 and etf["evaluated_holdout"] is False, "RS-02")
+    if private:
+        for name, row in plan["inputs"].items():
+            match(CACHE / "rs02" / name, row["sha256"])
     print(
-        "Verified 19 macro records and RS-01."
+        "Verified 19 macro records, RS-01 and RS-02."
         + (" Private input and solo audit checks passed." if private else " Offline records only.")
     )
 

@@ -1,0 +1,313 @@
+{
+  "study": "RS-02",
+  "parent": "RS-01",
+  "engine_sha256": "7e6f87a0c72765fb135370d09058da1b9662a7280155e2682d36a947ca4bd0f0",
+  "plan_sha256": "ccba20ec158e83c6fb11731f8810ddf1ccd1ad13878d0f2db60c4c5ec14f7f03",
+  "evaluated_holdout": false,
+  "audit_sha256": "364e08e7f9ba752f0970e7749ae5eda42813db4ec286b42297ac807e6ee53750",
+  "coverage": {
+    "KBE": {
+      "first": "2005-11-15",
+      "zero_volume": 0,
+      "max_adjustment_error_bp": 0.008216595390742043
+    },
+    "KCE": {
+      "first": "2005-11-15",
+      "zero_volume": 5,
+      "max_adjustment_error_bp": 0.008416704773139827
+    },
+    "KIE": {
+      "first": "2005-11-15",
+      "zero_volume": 0,
+      "max_adjustment_error_bp": 0.008587440356588871
+    },
+    "KRE": {
+      "first": "2006-06-22",
+      "zero_volume": 0,
+      "max_adjustment_error_bp": 0.008642178493944996
+    },
+    "XAR": {
+      "first": "2011-09-29",
+      "zero_volume": 0,
+      "max_adjustment_error_bp": 0.007837989854930782
+    },
+    "XBI": {
+      "first": "2006-02-06",
+      "zero_volume": 0,
+      "max_adjustment_error_bp": 0.008248727874082817
+    },
+    "XES": {
+      "first": "2006-06-22",
+      "zero_volume": 0,
+      "max_adjustment_error_bp": 0.007903798640018778
+    },
+    "XHB": {
+      "first": "2006-02-06",
+      "zero_volume": 0,
+      "max_adjustment_error_bp": 0.01000188830091453
+    },
+    "XHE": {
+      "first": "2011-01-27",
+      "zero_volume": 2,
+      "max_adjustment_error_bp": 0.006681094901761497
+    },
+    "XHS": {
+      "first": "2011-09-29",
+      "zero_volume": 0,
+      "max_adjustment_error_bp": 0.008082079491211758
+    },
+    "XME": {
+      "first": "2006-06-22",
+      "zero_volume": 0,
+      "max_adjustment_error_bp": 0.007368112348027367
+    },
+    "XOP": {
+      "first": "2006-06-22",
+      "zero_volume": 0,
+      "max_adjustment_error_bp": 0.00967113518601792
+    },
+    "XPH": {
+      "first": "2006-06-22",
+      "zero_volume": 0,
+      "max_adjustment_error_bp": 0.007661549008552981
+    },
+    "XRT": {
+      "first": "2006-06-22",
+      "zero_volume": 0,
+      "max_adjustment_error_bp": 0.008675070726216205
+    },
+    "XSD": {
+      "first": "2006-02-06",
+      "zero_volume": 0,
+      "max_adjustment_error_bp": 0.007479997762294133
+    },
+    "XSW": {
+      "first": "2011-09-29",
+      "zero_volume": 6,
+      "max_adjustment_error_bp": 0.006062082251734324
+    },
+    "XTL": {
+      "first": "2011-01-27",
+      "zero_volume": 6,
+      "max_adjustment_error_bp": 0.008730499212461496
+    },
+    "XTN": {
+      "first": "2011-01-27",
+      "zero_volume": 0,
+      "max_adjustment_error_bp": 0.007432674324903132
+    }
+  },
+  "scores": {
+    "excluded": {
+      "2016-10-31": [
+        "XTL"
+      ]
+    },
+    "verdict": "INCONCLUSIVE",
+    "n": 130,
+    "first_signal": "2016-01-29",
+    "last_signal": "2026-10-30",
+    "first_fill": "2016-02-01",
+    "end": "2026-12-01",
+    "primary": {
+      "gap_bp": 2.4680876650795005,
+      "beats": 0.5153846153846153,
+      "wins_in_loss": 0.16153846153846155,
+      "leaders": {
+        "growth": 0.13127879248830898,
+        "drawdown": -0.33612690702258574,
+        "volatility": 0.233168923602475,
+        "traded": 0.5149420666839793,
+        "positive": 0.6230769230769231
+      },
+      "benchmark": {
+        "growth": 0.1330257695313859,
+        "drawdown": -0.39398011421996326,
+        "volatility": 0.21304284946272678,
+        "traded": 0.05405634904751222,
+        "positive": 0.6
+      }
+    },
+    "ci_bp": [
+      -43.29540983071944,
+      47.287816383024136
+    ],
+    "periods": [
+      {
+        "start": "2016-01-29",
+        "end": "2018-12-31",
+        "n": 36,
+        "gap_bp": -17.09743356276624,
+        "beats": 0.5555555555555556
+      },
+      {
+        "start": "2019-01-31",
+        "end": "2021-12-31",
+        "n": 36,
+        "gap_bp": -15.488910097968049,
+        "beats": 0.3888888888888889
+      },
+      {
+        "start": "2022-01-31",
+        "end": "2024-12-31",
+        "n": 36,
+        "gap_bp": 49.51958123960352,
+        "beats": 0.5833333333333334
+      },
+      {
+        "start": "2025-01-31",
+        "end": "2026-10-30",
+        "n": 22,
+        "gap_bp": -13.124779835407118,
+        "beats": 0.5454545454545454
+      }
+    ],
+    "zero_cost": {
+      "gap_bp": 7.149087561227051,
+      "beats": 0.5230769230769231,
+      "wins_in_loss": 0.16153846153846155,
+      "leaders": {
+        "growth": 0.13829689209449714,
+        "drawdown": -0.33576666577511594,
+        "volatility": 0.23332818905873515,
+        "traded": 0.5151390674196624,
+        "positive": 0.6307692307692307
+      },
+      "benchmark": {
+        "growth": 0.13376299585323514,
+        "drawdown": -0.39360860590238533,
+        "volatility": 0.21305841445229093,
+        "traded": 0.05406571900613172,
+        "positive": 0.6
+      }
+    },
+    "stress": {
+      "gap_bp": -4.546484804720785,
+      "beats": 0.49230769230769234,
+      "wins_in_loss": 0.15384615384615385,
+      "leaders": {
+        "growth": 0.12083176232987047,
+        "drawdown": -0.33666662775507794,
+        "volatility": 0.2329454691742679,
+        "traded": 0.5146560240083841,
+        "positive": 0.6230769230769231
+      },
+      "benchmark": {
+        "growth": 0.1319208461703325,
+        "drawdown": -0.39453701048048007,
+        "volatility": 0.2130211638380718,
+        "traded": 0.054042349352210396,
+        "positive": 0.6
+      }
+    },
+    "liquid": {
+      "gap_bp": -0.44946045771275267,
+      "beats": 0.5,
+      "wins_in_loss": 0.16153846153846155,
+      "leaders": {
+        "growth": 0.12632845089736788,
+        "drawdown": -0.33612690702258574,
+        "volatility": 0.2366121923743898,
+        "traded": 0.48898279971568753,
+        "positive": 0.6230769230769231
+      },
+      "benchmark": {
+        "growth": 0.13061659270058223,
+        "drawdown": -0.4261406708999309,
+        "volatility": 0.22132795698403807,
+        "traded": 0.09205415279533513,
+        "positive": 0.6076923076923076
+      },
+      "min_funds": 11,
+      "screened_months": 126
+    },
+    "omit_one_bp": {
+      "KBE": 0.8603551461665957,
+      "KCE": 9.669756906651562,
+      "KIE": 5.042145804316078,
+      "KRE": 3.204107034568619,
+      "XAR": 5.691269893600037,
+      "XBI": 7.290624510590891,
+      "XES": 5.137747090228266,
+      "XHB": 7.793095398402551,
+      "XHE": 0.07078738473333787,
+      "XHS": -0.38849420222008985,
+      "XME": 1.0485447402450174,
+      "XOP": -8.756296519479163,
+      "XPH": 0.9071447145642983,
+      "XRT": -5.751424493340462,
+      "XSD": 1.356964214094756,
+      "XSW": 7.219297991883304,
+      "XTL": -2.9939627694141144,
+      "XTN": 1.7817424296942936
+    },
+    "remove_best_five": {
+      "gap_bp": -29.246467110396352,
+      "ci_bp": [
+        -74.73060725915845,
+        13.206705593521942
+      ]
+    },
+    "worst": {
+      "signal": "2026-05-29",
+      "gap_bp": -1245.5218538895629
+    },
+    "transitions": {
+      "changed": 90,
+      "comparisons": 129,
+      "retained": 0.7616279069767442,
+      "entry_gap_bp": -20.667645280874,
+      "entry_beats": 0.43333333333333335,
+      "top_one_beats": 0.5461538461538461
+    },
+    "unscored": {
+      "signal": "2026-11-30",
+      "order": [
+        "XOP",
+        "XES",
+        "XSD",
+        "XTL",
+        "XHS",
+        "XBI",
+        "XPH",
+        "KRE",
+        "XTN",
+        "KBE",
+        "XSW",
+        "KIE",
+        "KCE",
+        "XRT",
+        "XHE",
+        "XME",
+        "XAR",
+        "XHB"
+      ],
+      "previous": [
+        "XSD",
+        "XOP",
+        "XBI",
+        "XES",
+        "XTL",
+        "XPH",
+        "XHS",
+        "KRE",
+        "XTN",
+        "KBE",
+        "XHE",
+        "KCE",
+        "XME",
+        "KIE",
+        "XRT",
+        "XSW",
+        "XAR",
+        "XHB"
+      ],
+      "liquid_leaders": [
+        "XES",
+        "XOP",
+        "XSD",
+        "XTL"
+      ]
+    }
+  }
+}
