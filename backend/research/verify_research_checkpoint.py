@@ -180,8 +180,39 @@ def verify(private=False):
     if private:
         for key, sha256 in stock["audits"].items():
             match(CACHE / "rs06" / (key + ".csv"), sha256)
+    batch = read(RS / "RS-07-09.result.json")
+    spec = RS / "RS-07-09.plan.json"
+    match(spec, batch["plan_sha256"])
+    for filename, sha256 in read(spec)["source_hashes"].items():
+        match(ROOT / filename, sha256)
+    for filename, sha256 in batch["engines"].items():
+        match(LAB / filename, sha256)
+    watch = read(RS / "RS-10.result.json")
+    match(RS / "RS-07-09.result.json", watch["parent_sha256"])
+    match(ROOT / "docs/RS-10_SPEC.md", watch["spec_sha256"])
+    match(LAB / "breakout_watch.py", watch["engine_sha256"])
+    check(not batch["evaluated_holdout"] and not watch["evaluated_holdout"], "Closing study scope")
+    verified = read(RS / "RS-07-09.review.json")
+    for key in ("main", "early"):
+        sample = batch[key]
+        levels = sample["levels"]
+        check(set(levels) == {"20", "63", "126", "252"}, "Lookbacks")
+        n = sum(g["break21"]["n"] + g["break63"]["n"] + g["near_n"] + g["far_n"] for g in levels.values())
+        if key == "main":
+            n += sum(item["n"] for item in batch["other_alerts"].values())
+        check(n == verified[key], "Event counts")
+        check(levels["63"]["break21"]["n"] == watch[key]["large"]["n"] + watch[key]["small"]["n"], "Size groups")
+    for name in ("rotation", "ablation"):
+        table = batch[name]
+        check(
+            all(t["n"] * len(table["metrics"]) == verified["monthly_cells"][name] for t in table["tests"].values()),
+            "Portfolio coverage",
+        )
+    if private:
+        for key, sha256 in batch["audits"].items():
+            match(CACHE / "rs07-09" / (key + ".csv"), sha256)
     print(
-        "Verified 19 macro records and RS-01 through RS-06."
+        "Verified 19 macro records and RS-01 through RS-10."
         + (" Private input and solo audit checks passed." if private else " Offline records only.")
     )
 

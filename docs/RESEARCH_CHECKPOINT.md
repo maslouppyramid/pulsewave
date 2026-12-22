@@ -1,6 +1,6 @@
 # PulseWave research checkpoint · macro and relative strength
 
-**Start here after a break.** The updated checkpoint is on branch `research/rs-06-stock-strength`. RS-05 is preserved at `851d0f4`. RS-04 is preserved at `f109235`. RS-03 is preserved at `16ba9fd`. The ETF study is preserved at `9140292`. The original Package 6 review remains at `e463805`. The original macro batch is preserved at `35eaca5` on `research/macro-batch`. The research branch includes the whole macro history. Production is separate. No strategy or dashboard release is implied.
+**Start here after a break.** The updated checkpoint is on branch `research/rs-09-package-review`. See [the Package 6 decision and beta plan](PACKAGE_6_REVIEW.md). RS-06 is preserved at `d69fc06`. RS-05 is preserved at `851d0f4`. RS-04 is preserved at `f109235`. RS-03 is preserved at `16ba9fd`. The ETF study is preserved at `9140292`. The original Package 6 review remains at `e463805`. The original macro batch is preserved at `35eaca5` on `research/macro-batch`. The research branch includes the whole macro history. Production is separate. No strategy or dashboard release is implied.
 
 ## Research map
 
@@ -18,6 +18,8 @@
 | [RS-04 rank drivers](RS-04.md) | [Rules](RS-04_SPEC.md), [manifest](../backend/research/registry/relative_strength/RS-04.plan.json), [outcome](../backend/research/registry/relative_strength/RS-04.result.json) | No reliable lift in leadership. Fresh outperformance warrants a separate test of returns. |
 | [RS-05 funded portfolio](RS-05.md) | [Rules](RS-05_SPEC.md), [manifest](../backend/research/registry/relative_strength/RS-05.plan.json), [results](../backend/research/registry/relative_strength/RS-05.result.json) | Positive mean three-month portfolio gaps with wide uncertainty. Earlier industry performance weakened at higher costs. |
 | [RS-06 standalone stock alerts](RS-06.md) | [Protocol](RS-06_SPEC.md), [manifest](../backend/research/registry/relative_strength/RS-06.plan.json), [outcome](../backend/research/registry/relative_strength/RS-06.result.json) | Five inconclusive tests. Check distance to the prior high before attributing confirmation to a relative breakout. |
+| [RS-07–09 price, filters and selection](PACKAGE_6_REVIEW.md) | [Rules](RS-07-09_SPEC.md), [manifest](../backend/research/registry/relative_strength/RS-07-09.plan.json), [results](../backend/research/registry/relative_strength/RS-07-09.result.json) | No return rule cleared the screen. |
+| [RS-10 observational beta](RS-10_SPEC.md) | [Results](../backend/research/registry/relative_strength/RS-10.result.json) | Breakout size describes five-session fallback risk. No automatic entries or exits. |
 
 ## How to verify or reproduce
 
@@ -39,6 +41,9 @@ python -m backend.research.fresh_returns
 python -m backend.research.fresh_returns_review
 python -m backend.research.stock_strength
 python -m backend.research.stock_strength_review
+OPENBLAS_NUM_THREADS=1 python -m backend.research.package_review
+python -m backend.research.package_review_audit
+python -m backend.research.breakout_watch
 ```
 
 For a new environment use Python 3.12.14 and [the checkpoint dependency versions](../backend/research/checkpoint-requirements.txt). The original six standalone entry points normally reuse results by identity. The replay helper directly recomputes their scores without replacing any registered result. Batch replay regenerates local audit CSVs and checks full equality. The RS-01 engine reruns its rank checks and all 15 comparisons. Use a scratch copy for any fresh work. The six solo scores, 13 batch results, RS-01 comparisons and RS-02 ETF study reproduced at this checkpoint. Restore the 20 files named in the RS-02 manifest to `backend/.cache/rs02/` for the ETF study. The independent review also checks all 130 monthly holdings and returns. The earlier descriptive risk screen was preserved separately. Run `python -m pytest -q backend/tests` from the full repository.
@@ -52,5 +57,6 @@ The review library and Git include code, records, protocols and aggregate findin
 * RS-04 reuses the RS-03 inputs. Run rank_drivers to rebuild `backend/.cache/rs04/events.csv` and rank_drivers_review to verify classifications and exploratory diagnostics.
 * RS-05 shares those sources and adds the 1946–69 portion of the same French archive. Rebuild `backend/.cache/rs05/{monthly,events}.csv` with fresh_returns. The early period has now been scored. Preserve it as previously inspected.
 * RS-06 uses only the 36 development stock files, SPY and ten industry ETF files named in its manifest. Restore their original snapshots. Rebuild `backend/.cache/rs06/{signals,events}.csv` by running stock_strength before private verification.
+* RS-07 through RS-10 reuse RS-01 and RS-06 snapshots. Rebuild `backend/.cache/rs07-09/` with package_review. The 2007–14 breakout outcomes are now inspected. Use a new prospective evaluation for any beta.
 * The batch plan identifies the exact sources and SHA-256 fingerprints for the 128 inputs including SPY. Restore the named snapshots under `backend/.cache/batch/`. Public endpoints can change and some series are window-limited. Respect provider licensing. Fetching current values cannot guarantee identical historical inputs. Keep all original results when an upstream file changes.
 * New work must use a new study ID, specification, dates and input fingerprints. Log previously inspected data, version the result, and keep research separate from Package promotions. Do not tune these rules on the same dates and call them confirmation.

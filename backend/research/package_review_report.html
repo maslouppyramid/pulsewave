@@ -1,0 +1,137 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PulseWave • Package 6 research review</title>
+<style>
+:root{color-scheme:dark;--a:#58e4bf;--b:#9dbafa;--gold:#ffd091;--muted:#abc0d9;--line:#293b50}*{box-sizing:border-box}body{margin:0;background:#09111c;color:#ecf4ff;font:15px/1.5 system-ui,sans-serif}main{width:min(1180px,94%);margin:22px auto 60px}header,.row,nav,.leg{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}header{border-bottom:1px solid var(--line);padding-bottom:16px}header strong{font-size:19px;display:flex;gap:9px;align-items:center}header svg{width:32px;height:32px}small,.label{font:600 11px/1.4 ui-monospace,monospace;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}header small,.gold{color:var(--gold)}h1{font-size:clamp(29px,3.7vw,43px);line-height:1.1;letter-spacing:-.035em;margin:24px 0 8px}h2{font-size:20px;letter-spacing:-.02em;margin:0}p{color:#b8cbe0;margin:6px 0 14px}.intro{max-width:880px}.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;align-items:start}.box,.stats{background:#111e2e;border:1px solid var(--line);border-radius:13px;padding:19px;margin-bottom:16px}.stats{display:grid;grid-template-columns:repeat(4,1fr);padding:14px 18px;gap:10px}.stats b{display:block;font-size:26px;line-height:1.3}.a{color:var(--a)}.b{color:var(--b)}.neg{color:#ffa38d}.note,details{font-size:13px;color:var(--muted)}.leg{justify-content:start;font-size:13px;gap:18px;margin:10px 0}button,select{border:1px solid #415472;background:#152638;color:#eef5ff;border-radius:6px;padding:7px 11px;font:600 13px system-ui;cursor:pointer}button:hover,select:hover{border-color:var(--a)}button:disabled{opacity:.4}#graph{width:100%;display:block;cursor:crosshair;touch-action:pan-y}nav{justify-content:start;gap:6px;margin:14px 0 5px}input{width:100%;accent-color:var(--a);cursor:pointer;margin:9px 0 4px}#event{border-left:3px solid var(--a);padding:10px 12px;background:#172a3e;font-size:14px;min-height:74px}#event p{margin:3px 0}.box:last-child{margin-bottom:0}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:8px 5px;text-align:right}th{font-size:12px;color:var(--muted)}td:first-child,th:first-child{text-align:left}.rank td:nth-child(2),.rank th:nth-child(2),.rank td:nth-child(3),.rank th:nth-child(3){text-align:left}.rank tr.leader{background:#123432}.rank td{padding:7px 6px}.rank td:nth-child(3){color:#c8d9ee}.rank td:nth-child(1){color:#9bb0cb}.rank td:nth-child(2){font-weight:bold}.rank tr.leader td:nth-child(2){color:var(--a)}summary{cursor:pointer;font-weight:600;font-size:15px;color:#d8e7fa}details{margin:16px 0}a{color:var(--b)}.sub{font-size:13px;color:var(--muted);margin-top:10px}.sub b{color:#f3f7ff}
+@media(max-width:880px){.grid{display:flex;flex-direction:column;align-items:stretch}.stats{grid-template-columns:1fr 1fr}.box{padding:14px}header small{font-size:10px}header strong{font-size:16px}.stats b{font-size:22px}td,th{font-size:12px}.rank td{padding:8px 4px}main{margin-top:12px}.grid{gap:14px}}
+</style>
+<main><header><strong><svg viewBox="0 0 32 32"><rect width="32" height="32" fill="#143830" rx="8"/><path d="M4 17H10L14 7L18 25L22 15H28" stroke="#58e4c0" stroke-width="2" fill="none"/></svg>PulseWave</strong><small>Package 6 &nbsp; / &nbsp; RS-01 – 10 &nbsp; · &nbsp; Research review</small></header>
+<style>
+nav{gap:8px;margin:20px 0 14px}button[aria-pressed=true],.picked{background:#174039;color:var(--a);border-color:#42bb99}
+button,select{min-width:0;max-width:100%}.grid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.grid>div{width:100%}.stats small{display:block;margin-bottom:5px}.stats b{font-size:24px}.tint{background:#0b1726;border-radius:9px;padding:12px;margin-top:12px}.note{margin:6px 0 12px}.leg{gap:10px}.box h2{line-height:1.24}.row{gap:8px}.small{font-size:13px}.box p:last-child{margin-bottom:0}
+.track{height:12px;border-radius:3px;background:#233447;margin:6px 0 17px}.track i{display:block;border-radius:3px;height:100%}.rule{border-top:1px solid var(--line);padding-top:12px;margin-top:14px}.sub{line-height:1.55}.box h3{font-size:16px;margin:12px 0 1px}.scroll{overflow:auto}#path{width:100%;display:block}.padded{margin:14px 0}.tint small{display:block;margin-bottom:6px}.accent{border-left:3px solid #52dab7}#reveal{display:flex;gap:6px;margin:10px 0}#reveal button{flex:1}#pick{width:100%;margin:10px 0}.box{min-width:0}.options{display:flex;gap:8px}.options select{flex:1}h1{margin-top:20px}#next,#prev{padding:5px 12px}#reader{min-height:94px}#result td{font-variant-numeric:tabular-nums}
+@media(max-width:570px){.stats{padding:12px}.stats b{font-size:20px}button,select{font-size:12px;padding:7px}.box{padding:13px}.box h2{font-size:18px}.stats small{font-size:10px}nav{gap:5px}td,th{padding:8px 4px}.options{gap:4px}.row{row-gap:7px}}
+</style>
+<h1>Which breakouts are worth watching?</h1>
+<p class="intro">Package 6 · Relative strength, price breakouts and industry selection · Historical research through December 2026</p>
+<nav id="nav" aria-label="Research sections"></nav>
+<section id="overview">
+<div class="stats" id="summary"></div>
+<div class="grid"><div>
+<div class="box"><div class="row"><h2>Back below the old high within five sessions</h2><select id="sample" aria-label="Comparison period"><option value="main">2016–26</option><option value="early">2007–14</option></select></div>
+<p class="note">A larger breakout closed above the prior 63-session high by at least one daily standard deviation of returns. A fallback includes a close exactly on the old high.</p>
+<div id="bars" class="padded"></div>
+<div id="insight" class="tint accent"></div>
+<div class="scroll"><table id="sizeTable"></table></div>
+<p class="sub" id="lost"></p></div>
+<div class="box"><h2>How to use it in PulseWave</h2>
+<h3 class="a">Watchlist and Chart Workbench</h3><p>Mark the previous 63-session closing high. At the close, show how far price has cleared that level relative to the stock’s usual daily fluctuations. Keep the level fixed through the review.</p>
+<h3 class="b">Five sessions later</h3><p>Record whether any close returned to or below that high. Keep smaller breakouts visible so later recoveries stay in the record.</p>
+<h3 class="gold">After 21 sessions</h3><p>Record price retention and net performance against SPY separately. A level can hold even when the trade underperforms.</p>
+</div></div>
+<div><div class="box"><small class="a">Observational beta</small><h2>Show breakout size on the chart</h2><p>The larger the initial move, the farther price has to fall to revisit the old high. The difference in fallback rates was repeatable across two historical periods. Returns were much less consistent.</p>
+<div class="tint"><small class="gold">Keep in paper testing</small>Industry-relative highs plus unusual volume. Both were present in 148 modern breakouts. The apparent fallback advantage shrank from 26.5 to 4.9 percentage points after allowing for breakout size and era.</div>
+<div class="tint"><small class="neg">No automated action</small>None of the 16 return tests in RS-07–09 passed. Keep the current score descriptive and avoid automatic entries, exits and industry switches.</div>
+</div>
+<div class="box"><h2>What the beta must prove</h2><p>Log every qualifying breakout before its outcome is known. Keep a comparison group and record both gains and losses. Exclude stale prices and missing history.</p><p>Measure the change in five-session fallback frequency, the number of useful alerts hidden, and the burden of reviewing repeated alerts. Evaluate active trading separately.</p><p class="note">The size check was exploratory. The selected companies survived to the end of the sample. No prospective results or locked stocks are included.</p></div>
+</div></div></section>
+<section id="replay" hidden><div class="grid">
+<div class="box"><div class="row"><h2 id="symbol"></h2><small id="counter"></small></div>
+<div class="options padded"><select id="ticker" aria-label="Ticker"></select><select id="size" aria-label="Breakout size"><option value="all">All sizes</option><option value="large">Larger breaks</option><option value="small">Smaller breaks</option></select></div>
+<div class="options"><button id="prev" aria-label="Newer breakout">←</button><select id="pick" aria-label="Historical date and stock"></select><button id="next" aria-label="Older breakout">→</button></div>
+<div class="leg"><span class="a">● Close vs old high</span><span class="gold">┆ Signal close</span><span class="b">─ Prior high</span></div>
+<svg role="img" aria-label="Adjusted closing price relative to the previous high" id="path" viewBox="0 0 650 315"></svg>
+<div id="reveal"><button data-step="0">Signal day</button><button data-step="5">Reveal day 5</button><button data-step="21">Reveal day 21</button></div>
+<p class="note">Chart shows the last 20 sessions before the alert. The old high uses all 63 prior closes. Each selection begins with future prices hidden.</p>
+</div>
+<div class="box"><small>Historical replay · no orders</small><h2 id="callout"></h2>
+<table id="features"></table><div class="tint" id="reader" aria-live="polite"></div>
+<p class="sub">High volume means at least 1.5 times the median of the previous 20 sessions. Relative strength compares the stock with its industry ETF. A new ratio high exceeds all 63 preceding ratios.</p>
+<p class="sub">This replay uses the 1,640 completed modern alerts. Displayed dates and returns are historical. It does not connect to a broker or refresh prices.</p>
+</div></div></section>
+<section id="breaks" hidden>
+<div class="row box"><div><h2>Proximity, confirmation and timing</h2><p class="note">The windows refer to prior trading sessions. Each high uses adjusted closes.</p></div><select id="period" aria-label="Price study period"><option value="main">2016–26</option><option value="early">2007–14</option></select></div>
+<div class="box scroll"><table id="price"></table><p class="sub">The first two columns of rates show whether the fixed high was exceeded within 21 sessions after advancing into the indicated band. The remaining columns measure separate confirmed breakouts. Failure means a fallback within five sessions. A clean hold avoids that fallback and ends above the level on day 21.</p></div>
+<div class="grid"><div class="box"><h2>Enter now or wait?</h2><p class="note">Mean 42-session excess vs SPY after costs. Waiting keeps SPY until the first close above the original high within 21 sessions.</p><div class="scroll"><table id="timing"></table></div><p class="sub">All setups have the same end date within each comparison. A trigger is traded at the next open. Missed breakouts count.</p></div>
+<div class="box"><h2>Return and downside after confirmation</h2><div class="scroll"><table id="risk"></table></div><p class="sub">Mean gain and loss refer to profitable and losing 21-session positions. The median decline uses the lowest closing value relative to entry including costs. The 63-session gap uses its own fully observed sample.</p></div></div></section>
+<section id="filters" hidden><div class="box scroll"><h2>What did the extra conditions add?</h2><p class="note">1,640 confirmed 63-session breakouts · 2016–26 · mean 21-session excess over SPY, in percentage points</p><table id="screen"></table>
+<p class="sub">The difference compares alerts that passed the condition with the rest. Intervals account for all five comparisons. The price trend comparison had too little coverage in the smaller arm.</p></div>
+<div class="grid"><div class="box"><h2>Relative strength and volume</h2><p class="note">Each breakout appears once in this table.</p><table id="combo"></table><p class="sub">Both conditions reduced observed fallback frequency. Their combined group beat SPY on only 47.3% of switches. The separate comparison by starting distance and era was added after seeing results.</p></div>
+<div class="box"><h2>Industry and stock selection</h2><table id="rotation"></table><p class="sub">Mean monthly differences after costs. Industry leaders were the top two of ten representative ETFs. The member comparison used selected development companies in those industries. No monthly comparison cleared its threshold.</p></div></div></section>
+<section id="history" hidden><div class="box"><h2>Package 6 decisions</h2><div id="timeline"></div></div>
+<div class="box"><h2>Related PulseWave work</h2><p>Package 1 Elliott Wave stays separate. The macro research registry contains 19 primary records. A calibrated VIX estimate merits forward testing for volatility. The yield curve’s recession signal was sensitive to the dates included. Neither supplies a stock entry rule.</p>
+<p>True industry breadth and earnings surprises require dated constituents with exits and timestamped earnings estimates and releases. Static ETF mappings and today’s estimates cannot answer those questions.</p></div></section>
+<details class="box"><summary>Scope, definitions and limitations</summary>
+<p>The price study used 36 development stocks in ten industry groups and 33 of the same stocks with continuous earlier histories. Events overlap. A 21-session cooldown applies per rule and stock. Subsequent returns use the next open, with 0.10% per side and an untouched benchmark. The analysis uses the archived adjusted prices and excludes incomplete outcomes. No broker, tax or order-size model is included.</p>
+<p>RS-07 through RS-09 were registered together. Their return tests use 10,000 calendar block draws and adjusted intervals within each family. RS-10 is an exploratory diagnostic on the same data. One daily volatility unit is the sample standard deviation of 63 daily percentage returns through the alert close. It is a scale for comparing price distances, not a probability.</p></details></main>
+<script>
+const [study,audit,watch,events]=__DATA__,$=k=>document.getElementById(k);
+const pct=x=>(100*x).toFixed(1)+'%',num=x=>x.toLocaleString('en-US'),signed=x=>(x>0?'+':'')+x.toFixed(2).replace('-','−'),pp=x=>signed(x*100)+' pp';
+const table=(h,rows)=>'<thead><tr>'+h.map(a=>'<th>'+a+'</th>').join('')+'</tr></thead><tbody>'+rows.map(a=>'<tr>'+a.map(b=>'<td>'+b+'</td>').join('')+'</tr>').join('')+'</tbody>';
+let tabs={overview:'Beta decision',replay:'Replay alerts',breaks:'Breakout tests',filters:'Filters & selection',history:'All 10 studies'};
+if(!events.length)delete tabs.replay;
+$('nav').innerHTML=Object.entries(tabs).map(([k,v])=>'<button data-key="'+k+'">'+v+'</button>').join('');
+function tab(k){document.querySelectorAll('[data-key]').forEach(b=>{b.setAttribute('aria-pressed',k===b.dataset.key);$(b.dataset.key).hidden=b.dataset.key!==k})}
+document.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>tab(b.dataset.key));tab('overview');
+function overview(){
+const a=watch[$('sample').value],l=a.large,s=a.small;
+$('summary').innerHTML=[['63-session breakouts',num(a.n),''],['Larger breakouts',num(l.n),'b'],['Fewer fallbacks',pp(a.reduction).slice(1),'a'],['Net vs SPY · larger',pp(l.gap),l.gap>0?'a':'neg']].map(([k,v,c])=>'<div><small>'+k+'</small><b class="'+c+'">'+v+'</b></div>').join('');
+$('bars').innerHTML=[['Larger breaks',l,'a'],['Smaller breaks',s,'b']].map(([label,x,c])=>'<div class="row"><span>'+label+' · '+num(x.n)+'</span><b class="'+c+'">'+pct(x.failure)+'</b></div><div class="track"><i style="background:var(--'+c+');width:'+pct(x.failure)+'"></i></div>').join('');
+$('insight').innerHTML='<small>Difference in fallback rates</small><b class="a">'+(100*a.reduction).toFixed(1)+' percentage points</b><p class="sub">The exploratory 95% interval runs from '+a.interval.map(x=>(x*100).toFixed(1)).join(' to ')+' points.</p>';
+$('sizeTable').innerHTML=table(['21-session outcome','Larger','Smaller'],[['Above old high','held'],['Above breakout close','continued'],['Clean hold','clean'],['Profitable after costs','profit'],['Beat SPY','beat'],['Mean excess vs SPY','gap']].map(([title,k])=>[title,...[l,s].map(x=>k==='gap'?pp(x[k]):pct(x[k]))]));
+$('lost').innerHTML='Hiding smaller breakouts would hide <b>'+pct(a.hidden)+'</b> of all clean holds. A clean hold stays above the high for five sessions and ends above it on day 21.'}
+$('sample').onchange=overview;overview();
+function breaks(){
+let rows=Object.entries(study[$('period').value].levels);
+$('price').innerHTML=table(['High','Within 2%','2–5% away','Breakouts','Failed','Above at 21','Clean hold','Net vs SPY'],rows.map(([k,r])=>[k,pct(r.near),pct(r.far),num(r.break21.n),pct(r.break21.false5),pct(r.break21.held),pct(r.break21.clean),pp(r.break21.gap)]));
+$('timing').innerHTML=table(['High','Cases','Immediate','Wait','Wait − now'],rows.map(([k,r])=>[k,num(r.timed_n),pp(r.direct),pp(r.wait),pp(r.wait-r.direct)]));
+$('risk').innerHTML=table(['High','Win rate','Avg gain','Avg loss','Median dip','63 vs SPY'],rows.map(([k,r])=>[k,pct(r.break21.positive),pct(r.break21.gain),pct(r.break21.loss),pct(r.break21.median_fall),pp(r.break63.gap)]))}
+$('period').onchange=breaks;breaks();
+let f=study.main.filters;
+$('screen').innerHTML=table(['Condition','Pass','Fail','Pass gap','Fail gap','Difference','Adjusted interval'],Object.entries({market:'Stock / SPY high',industry:'Stock / industry high',volume:'High volume',trend:'Above 200-day average',both:'Industry ratio + volume'}).map(([k,label])=>{let x=f[k];return [label,x.yes.n,x.no.n,pp(x.yes.gap),pp(x.no.gap),pp(x.gap),x.adjusted.map(t=>signed(t*100)).join(' to ')]}));
+$('combo').innerHTML=table(['Condition','Cases','Failed','Above at 21','vs SPY'],Object.entries({both:'Both',relative:'Ratio only',volume:'Volume only',neither:'Neither'}).map(([k,label])=>{let x=audit.post_score[k];return [label,x.n,pct(x.false),pct(x.retained),pp(x.gap)]}));
+let tests={...study.rotation.tests,...study.ablation.tests};
+$('rotation').innerHTML=table(['Monthly comparison','Gap'],Object.entries({full_vs_stripped:'Score with high vs without',raw_vs_all:'Strongest stock vs all',residual_vs_raw:'Risk-adjusted vs raw',cap_residual_vs_cap_raw:'With volatility cap',leaders_vs_etfs:'Two leading ETFs vs ten',picks_vs_leaders:'Top stocks vs leading ETFs',picks_vs_members:'Top stocks vs group members'}).map(([k,v])=>[v,signed(tests[k].gap*10000)+' bp']));
+$('timeline').innerHTML=[
+['Score and industry pilot','Top two stocks per sector trailed matched peers by 28.8 bp per month. Ranking industries showed more promise in research portfolios.'],
+['Investable industry rotation','Buying the top four ETFs added 2.47 bp per month, below the 10 bp target. Growth lagged the basket.'],
+['Leadership transitions','Early crossings reached the top four 41 times in 138 attempts. Adjusted lift was four points. Acceleration and slipping ranks added no reliable warning.'],
+['What drove the move','Fresh gains beat the basket in 36 of 55 cases. Five large winners accounted for almost the entire mean advantage.'],
+['Funded industry strategy','ETF annual growth was 15.24% vs 13.08% over the three-month rotation test. Higher costs erased the advantage in both historical industry comparisons.'],
+['Stock strength','Five standalone alerts were inconclusive. A relative breakout’s confirmation advantage narrowed sharply when distance to the old high was matched.'],
+['Price breakouts','Near-high alerts often reached a new high. All four modern breakout entries trailed SPY on average after costs.'],
+['Added conditions','Industry-relative strength and volume helped describe early fallback risk. Neither was established as a return signal.'],
+['Portfolio selection','The original score and the version without its high term both trailed peers. Picking the strongest company in each leading group added only 5.2 bp per month versus holding the group.'],
+['Breakout size','Use the size as a chart annotation for prospective evaluation. Keep every breakout visible.']
+].map(([a,b],i)=>'<div class="rule"><small class="a">RS-'+String(i+1).padStart(2,'0')+'</small><h3>'+a+'</h3><p>'+b+'</p></div>').join('');
+let list=[],i=0;
+function show(step){
+ let r=list[i];$('prev').disabled=i===0;$('next').disabled=i+1===list.length;
+ document.querySelectorAll('[data-step]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.step)===step));
+ if(!r){$('symbol').textContent='No matching alerts';for(let id of ['features','path','reader','counter','callout'])$(id).innerHTML='';return}
+ let [date,s,fund,units,volume,ratio,fell,held,gap,all]=r;
+ $('pick').selectedIndex=i;$('symbol').textContent=s+' · '+date;$('counter').textContent=num(i+1)+' of '+num(list.length);
+ let points=all.slice(0,21+step),top=Math.max(...points,1)*1.14,low=Math.min(...points,-1)*1.14,x=j=>76+548*j/41,y=v=>15+256*(top-v)/(top-low);
+ let svg='<g fill="#abc0d9" font-size="14">';
+ for(let k=0;k<5;k++){let v=low+(top-low)*k/4;svg+='<text text-anchor="end" x="65" y="'+(y(v)+4)+'">'+v.toFixed(1)+'%</text><path stroke="#293b50" d="M76 '+y(v)+'h548"/>'}
+ for(let j of [0,10,20,25,41])svg+='<text text-anchor="middle" x="'+x(j)+'" y="298">'+(j===20?'Alert':(j<20?'':'+')+(j-20))+'</text>';
+ svg+='<path d="M76 '+y(0)+'h548" stroke="#9dbafa" stroke-dasharray="6 4"/><path d="M'+x(20)+' 15v256" stroke="#ffd091" stroke-dasharray="3 4"/>';
+ if(step<21)svg+='<text x="'+x(33)+'" y="145" text-anchor="middle" fill="#a9bad1">Hidden</text>';
+ svg+='<polyline fill="none" stroke="#58e4bf" stroke-width="3" points="'+points.map((v,k)=>x(k)+','+y(v)).join(' ')+'"/><circle r="5" fill="#ffd091" cx="'+x(20)+'" cy="'+y(points[20])+'"/>';
+ if(step>0)svg+='<circle r="5" fill="#58e4bf" cx="'+x(points.length-1)+'" cy="'+y(points.at(-1))+'"/>';
+ $('path').innerHTML=svg+'</g>';$('callout').textContent=units>=1?'Larger breakout':'Smaller breakout';
+ $('features').innerHTML=table(['At the alert close','Reading'],[['Prior 63-session high','Cleared by '+all[20].toFixed(2)+'%'],['Distance / daily volatility',units.toFixed(2)+'×'],['Industry proxy',fund],['New relative high',ratio?'Yes':'No'],['Volume ≥ 1.5× normal',volume?'Yes':'No']]);
+ $('reader').innerHTML=!step?'<small>Review point</small>Would you flag this stock for follow-up? Reveal the next five sessions to check whether it held the old level.':'<small>First five sessions</small>'+(fell?'Fell back to or below the old high.':'All five closes stayed above the old high.')+(step===21?'<div class="rule"><small>Day 21</small>'+(held?'Above':'At or below')+' the old high. Net advantage over SPY was <b>'+signed(gap)+' pp</b>.</div>':'');
+}
+function filter(){
+ let sym=$('ticker').value,size=$('size').value;
+ list=events.filter(r=>(sym==='All'||r[1]===sym)&&(size==='all'||(r[3]>=1)===(size==='large')));
+ $('pick').innerHTML=list.map((r,j)=>'<option value="'+j+'">'+r[0]+' · '+r[1]+'</option>').join('');
+ i=0;show(0)
+}
+if(events.length){
+ $('ticker').innerHTML='<option value="All">All stocks</option>'+[...new Set(events.map(r=>r[1]))].sort().map(s=>'<option>'+s+'</option>').join('');
+ $('size').onchange=$('ticker').onchange=filter;
+ $('prev').onclick=()=>{i--;show(0)};$('next').onclick=()=>{i++;show(0)};
+ $('pick').onchange=()=>{i=$('pick').selectedIndex;show(0)};
+ document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>show(Number(b.dataset.step)));filter();
+}
+</script></html>

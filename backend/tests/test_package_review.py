@@ -74,3 +74,15 @@ def test_cash_and_full_investment():
     w = y * 0 + 0.5
     np.testing.assert_allclose(study.capped(w, y, 10)[0], study.rotation.portfolio(w, y, 10)[0])
     np.testing.assert_allclose(study.capped(w * 0, y, 10)[0], 0)
+
+
+def test_display_strength_requires_complete_bars():
+    from backend.research.breakout_watch import strength
+
+    p = np.arange(100.0, 164.0)
+    expected = (p[-1] / p[-2] - 1) / (p[1:] / p[:-1] - 1).std(ddof=1)
+    assert strength(p) == pytest.approx(expected)
+    assert strength(p[:-1]) is None
+    assert strength(np.ones(64)) is None
+    p[3] = np.nan
+    assert strength(p) is None
