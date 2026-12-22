@@ -3,7 +3,7 @@
   "basis": "e463805",
   "parent": "RS-01",
   "spec": "docs/RS-02_SPEC.md",
-  "spec_sha256": "41e967314915542b1a77054b9a4380d2d38b23ea2571695d92a9316c6761fac6",
+  "spec_sha256": "99a7a1407e9fb1f1daa01cb4f4efcdd1a8f2492368460e3ac0a5ba8122d7536a",
   "universe": {
     "XAR": "Aerospace & defense",
     "XBI": "Biotech",
