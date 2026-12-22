@@ -1,0 +1,154 @@
+{
+  "status": "Post-score diagnostics only",
+  "verified": 138,
+  "groups": {
+    "Fresh": {
+      "median_bp": 192.203082791,
+      "wins": 36,
+      "net_losses": 23,
+      "wins_with_net_loss": 9,
+      "without_best_five_bp": -0.27418650533599703,
+      "omit_one_fund_range_bp": [
+        106.89421798783074,
+        265.07019545142396
+      ],
+      "eras": [
+        {
+          "start": 2016,
+          "n": 20,
+          "mean_bp": 58.20177422944501,
+          "wins": 13
+        },
+        {
+          "start": 2019,
+          "n": 12,
+          "mean_bp": 277.3375743747499,
+          "wins": 9
+        },
+        {
+          "start": 2022,
+          "n": 14,
+          "mean_bp": 44.85622709652858,
+          "wins": 8
+        },
+        {
+          "start": 2025,
+          "n": 9,
+          "mean_bp": 576.144969766211,
+          "wins": 6
+        }
+      ]
+    },
+    "Defensive": {
+      "median_bp": -435.192563775,
+      "wins": 2,
+      "net_losses": 5,
+      "wins_with_net_loss": 1,
+      "without_best_five_bp": -961.489533206,
+      "omit_one_fund_range_bp": [
+        -436.7096128196667,
+        58.96961907866665
+      ],
+      "eras": [
+        {
+          "start": 2016,
+          "n": 1,
+          "mean_bp": 512.212572393,
+          "wins": 1
+        },
+        {
+          "start": 2019,
+          "n": 3,
+          "mean_bp": 2.642210999333353,
+          "wins": 1
+        },
+        {
+          "start": 2022,
+          "n": 2,
+          "mean_bp": -502.11654028349994,
+          "wins": 0
+        },
+        {
+          "start": 2025,
+          "n": 1,
+          "mean_bp": -516.026959972,
+          "wins": 0
+        }
+      ]
+    },
+    "Expiry": {
+      "median_bp": -6.417949670800002,
+      "wins": 28,
+      "net_losses": 22,
+      "wins_with_net_loss": 5,
+      "without_best_five_bp": -127.94059886502943,
+      "omit_one_fund_range_bp": [
+        -39.52707875699092,
+        35.660702991201916
+      ],
+      "eras": [
+        {
+          "start": 2016,
+          "n": 19,
+          "mean_bp": -47.528016954147354,
+          "wins": 7
+        },
+        {
+          "start": 2019,
+          "n": 14,
+          "mean_bp": 79.35305563137857,
+          "wins": 9
+        },
+        {
+          "start": 2022,
+          "n": 18,
+          "mean_bp": 97.02854786088892,
+          "wins": 11
+        },
+        {
+          "start": 2025,
+          "n": 5,
+          "mean_bp": -339.22983112020006,
+          "wins": 1
+        }
+      ]
+    },
+    "Mixed": {
+      "median_bp": -585.173933774,
+      "wins": 4,
+      "net_losses": 6,
+      "wins_with_net_loss": 0,
+      "without_best_five_bp": -715.4955392292858,
+      "omit_one_fund_range_bp": [
+        -430.49975630951667,
+        -182.17372596790003
+      ],
+      "eras": [
+        {
+          "start": 2016,
+          "n": 4,
+          "mean_bp": -288.96014782374994,
+          "wins": 1
+        },
+        {
+          "start": 2019,
+          "n": 3,
+          "mean_bp": 683.8822695473333,
+          "wins": 2
+        },
+        {
+          "start": 2022,
+          "n": 9,
+          "mean_bp": -582.3160851758112,
+          "wins": 1
+        },
+        {
+          "start": 2025,
+          "n": 3,
+          "mean_bp": -678.9215659786668,
+          "wins": 0
+        }
+      ]
+    }
+  }
+}

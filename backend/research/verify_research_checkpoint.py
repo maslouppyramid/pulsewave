@@ -118,8 +118,26 @@ def verify(private=False):
     )
     if private:
         match(CACHE / "rs03" / "episodes.csv", transitions["audit_sha256"])
+    drivers = read(RS / "RS-04.result.json")
+    spec = RS / "RS-04.plan.json"
+    match(spec, drivers["plan_sha256"])
+    match(LAB / "rank_drivers.py", drivers["engine_sha256"])
+    for name, sha256 in read(spec)["source_hashes"].items():
+        if private or ".cache" not in name:
+            match(ROOT / name, sha256)
+    etf = drivers["etf"]
+    audit = read(RS / "RS-04.review.json")
+    check(drivers["evaluated_holdout"] is False, "RS-04 scope")
+    check(etf["crossings"] == audit["verified"] == metrics["EARLY"]["alerts"], "RS-04 crossings")
+    check(etf["hits"] == metrics["EARLY"]["hits"], "RS-04 hits")
+    for sample in [etf, drivers["earlier_49"]]:
+        groups = sample["groups"]
+        total = sum(groups[group]["n"] for group in ("Fresh", "Defensive", "Expiry", "Mixed"))
+        check(total + sample["unmatched"] == sample["crossings"], "RS-04 group totals")
+    if private:
+        match(CACHE / "rs04" / "events.csv", drivers["audit_sha256"])
     print(
-        "Verified 19 macro records, RS-01, RS-02 and RS-03."
+        "Verified 19 macro records and RS-01 through RS-04."
         + (" Private input and solo audit checks passed." if private else " Offline records only.")
     )
 

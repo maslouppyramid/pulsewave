@@ -1,6 +1,6 @@
 # PulseWave research checkpoint · macro and relative strength
 
-**Start here after a break.** The updated checkpoint is on branch `research/rs-03-leadership`. The ETF study is preserved at `9140292`. The original Package 6 review remains at `e463805`. The original macro batch is preserved at `35eaca5` on `research/macro-batch`. The research branch includes the whole macro history. Production is separate. No strategy or dashboard release is implied.
+**Start here after a break.** The updated checkpoint is on branch `research/rs-04-rank-drivers`. RS-03 is preserved at `16ba9fd`. The ETF study is preserved at `9140292`. The original Package 6 review remains at `e463805`. The original macro batch is preserved at `35eaca5` on `research/macro-batch`. The research branch includes the whole macro history. Production is separate. No strategy or dashboard release is implied.
 
 ## Research map
 
@@ -15,6 +15,7 @@
 | [Package 6](PACKAGE_6_RESEARCH.md) | [Protocol](PKG6_PILOT_SPEC.md) at cf4c31d, [engine](../backend/research/relative_strength_study.py) at 3949342 and [results](../backend/research/registry/relative_strength/RS-01.result.json) | Exploratory. See RS-02 for the ETF follow-up. |
 | [RS-02 industry ETF rotation](RS-02.md) | [Rules](RS-02_SPEC.md), [manifest](../backend/research/registry/relative_strength/RS-02.plan.json), [outcome](../backend/research/registry/relative_strength/RS-02.result.json) | Inconclusive over 130 months. One of four periods improved. Keep rank changes descriptive. |
 | [RS-03 leadership transitions](RS-03.md) | [Rules](RS-03_SPEC.md), [manifest](../backend/research/registry/relative_strength/RS-03.plan.json), [outcome](../backend/research/registry/relative_strength/RS-03.result.json) | Early and accelerating ranks inconclusive. A slip within the top group failed the 10-point minimum. No trading changes. |
+| [RS-04 rank drivers](RS-04.md) | [Rules](RS-04_SPEC.md), [manifest](../backend/research/registry/relative_strength/RS-04.plan.json), [outcome](../backend/research/registry/relative_strength/RS-04.result.json) | No reliable lift in leadership. Fresh outperformance warrants a separate test of returns. |
 
 ## How to verify or reproduce
 
@@ -30,6 +31,8 @@ python -m backend.research.industry_rotation
 python -m backend.research.industry_rotation_review
 python -m backend.research.leadership_transitions
 python -m backend.research.leadership_review
+python -m backend.research.rank_drivers
+python -m backend.research.rank_drivers_review
 ```
 
 For a new environment use Python 3.12.14 and [the checkpoint dependency versions](../backend/research/checkpoint-requirements.txt). The original six standalone entry points normally reuse results by identity. The replay helper directly recomputes their scores without replacing any registered result. Batch replay regenerates local audit CSVs and checks full equality. The RS-01 engine reruns its rank checks and all 15 comparisons. Use a scratch copy for any fresh work. The six solo scores, 13 batch results, RS-01 comparisons and RS-02 ETF study reproduced at this checkpoint. Restore the 20 files named in the RS-02 manifest to `backend/.cache/rs02/` for the ETF study. The independent review also checks all 130 monthly holdings and returns. The earlier descriptive risk screen was preserved separately. Run `python -m pytest -q backend/tests` from the full repository.
@@ -40,5 +43,6 @@ The review library and Git include code, records, protocols and aggregate findin
 
 * Restore the original private SPY file to `backend/.cache/hist20y/SPY.json`. The RS plan identifies 50 exact development files under `backend/.cache/benchmark20y/` and the original French portfolio archive under `backend/.cache/batch/ff.zip`. Restore only those named inputs for this pilot. Keep the holdout sealed.
 * The standalone audits live in `backend/.cache/{direction,risk,momentum,curve,iv,credit}/<run_id>.csv.gz`. The verifier checks the decompressed fingerprints. Restore CURVE-01-input.json and CREDIT-01-input.json in their respective directories and VIX.csv and SPX.csv in iv. The private check needs the audits even when the raw data are available. RS-03 uses the same ETF and French snapshots. Its local audit is backend/.cache/rs03/episodes.csv. Recreate that file with the leadership_transitions module if necessary. The leadership_review module checks against a second calculation.
+* RS-04 reuses the RS-03 inputs. Run rank_drivers to rebuild `backend/.cache/rs04/events.csv` and rank_drivers_review to verify classifications and exploratory diagnostics.
 * The batch plan identifies the exact sources and SHA-256 fingerprints for the 128 inputs including SPY. Restore the named snapshots under `backend/.cache/batch/`. Public endpoints can change and some series are window-limited. Respect provider licensing. Fetching current values cannot guarantee identical historical inputs. Keep all original results when an upstream file changes.
 * New work must use a new study ID, specification, dates and input fingerprints. Log previously inspected data, version the result, and keep research separate from Package promotions. Do not tune these rules on the same dates and call them confirmation.
