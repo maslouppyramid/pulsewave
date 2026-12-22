@@ -1,0 +1,43 @@
+{
+  "study": "RS-05",
+  "base": "f109235",
+  "parent": [
+    "RS-04"
+  ],
+  "status": "development",
+  "source_hashes": {
+    "docs/RS-03_SPEC.md": "93273801bd263d5928f987031335f094210cb0bcbdca833b05405cc7fe4896f7",
+    "backend/research/industry_rotation.py": "7e6f87a0c72765fb135370d09058da1b9662a7280155e2682d36a947ca4bd0f0",
+    "backend/research/relative_strength_study.py": "f7ca01c5f15ee553738e7b5b0aa0c90f5f5dfc622f2ca17d0da0f236fce13c29",
+    "backend/.cache/batch/ff.zip": "40f34cf571d1f6ae4aed9474ef4445adfdd06a34f6bd826b5830853d50d68353",
+    "backend/research/registry/relative_strength/RS-02.plan.json": "ccba20ec158e83c6fb11731f8810ddf1ccd1ad13878d0f2db60c4c5ec14f7f03",
+    "backend/research/registry/relative_strength/RS-02.result.json": "af6178f1b4473dd5f11e304d71f4f89444e4da2969100e4cc546049a3fdd7be1",
+    "docs/RS-04_SPEC.md": "ba236c97c31fc56b0217f93ab4ddf8eb5235c86fb8d5fc8d4953d052f4a21fbb",
+    "backend/research/leadership_transitions.py": "a5d858a0336386fbacdd5fbd4ae2192e35697b30bd538d53c69dd42e0565265f",
+    "backend/research/registry/relative_strength/RS-03.plan.json": "452ed31b07299052a7d1cd10891fa31975cda5d5d2355c8bb1683161f080cd1c",
+    "backend/research/registry/relative_strength/RS-03.result.json": "f174cf80bd2b18d31d44772fb55d7ec985ad09ba160f2173fc5749549ff0c1f2",
+    "docs/RS-05_SPEC.md": "6f75c47d4c69960a99fadefbd8682eb22d0aad754598e4a366184cacfa430b9b",
+    "backend/research/rank_drivers.py": "7129cca81002bb862fe867f7dbd27ade0027258e7654b15575fd0d639c8e840f",
+    "backend/research/registry/relative_strength/RS-04.plan.json": "d8cc9173cbb44335a70f4aaaf16b7bb5fa7023a776ee3a837cbdfcf81af13265",
+    "backend/research/registry/relative_strength/RS-04.result.json": "4d7f84dc3b73a5aa5977c4d42ddc1153dc6690e8f9161805671d368cccd0e87e"
+  },
+  "engine_environment": {
+    "python": "3.12.14",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5",
+    "exchange_calendars": "4.13.4"
+  },
+  "seed": 605,
+  "primary": "3 month Fresh vs passive monthly net gap",
+  "months": [
+    1,
+    3,
+    6
+  ],
+  "cost_bp": [
+    0,
+    10,
+    25
+  ],
+  "evaluated_holdout": false
+}
