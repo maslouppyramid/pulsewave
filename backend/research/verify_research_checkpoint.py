@@ -101,8 +101,25 @@ def verify(private=False):
     if private:
         for name, row in plan["inputs"].items():
             match(CACHE / "rs02" / name, row["sha256"])
+    transitions = read(RS / "RS-03.result.json")
+    manifest = RS / "RS-03.plan.json"
+    match(manifest, transitions["plan_sha256"])
+    match(LAB / "leadership_transitions.py", transitions["engine_sha256"])
+    for name, sha256 in read(manifest)["source_hashes"].items():
+        if private or ".cache" not in name:
+            match(ROOT / name, sha256)
+    metrics = transitions["signals"]
+    review = read(RS / "RS-03.review.json")
+    check(set(metrics) == set(review["checks"]) == {"EARLY", "ACCEL", "FADE"}, "RS-03 tests")
+    check(transitions["n_months"] == 127 and transitions["evaluated_holdout"] is False, "RS-03 scope")
+    check(
+        sum(s["alerts"] + s["controls"] + s["incomplete"] for s in metrics.values()) == review["observations_verified"],
+        "RS-03 observations",
+    )
+    if private:
+        match(CACHE / "rs03" / "episodes.csv", transitions["audit_sha256"])
     print(
-        "Verified 19 macro records, RS-01 and RS-02."
+        "Verified 19 macro records, RS-01, RS-02 and RS-03."
         + (" Private input and solo audit checks passed." if private else " Offline records only.")
     )
 

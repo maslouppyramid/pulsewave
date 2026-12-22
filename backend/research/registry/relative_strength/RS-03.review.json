@@ -1,0 +1,33 @@
+{
+  "status": "Post-score diagnostics only",
+  "observations_verified": 1329,
+  "checks": {
+    "EARLY": {
+      "controls_better": 118,
+      "controls_worse": 19,
+      "rank_and_month_lift": 0.02056720043029517,
+      "trade_ci95_bp": [
+        -92.27136914638733,
+        179.10327562029514
+      ]
+    },
+    "ACCEL": {
+      "controls_better": 14,
+      "controls_worse": 7,
+      "rank_and_month_lift": 0.06400182452861061,
+      "trade_ci95_bp": [
+        -217.91148518985742,
+        259.9748003045092
+      ]
+    },
+    "FADE": {
+      "controls_better": 84,
+      "controls_worse": 3,
+      "rank_and_month_lift": -0.02042293234850546,
+      "trade_ci95_bp": [
+        -215.6610935545336,
+        302.7986575585952
+      ]
+    }
+  }
+}
