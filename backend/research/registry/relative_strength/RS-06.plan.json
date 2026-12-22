@@ -1,0 +1,146 @@
+{
+  "study": "RS-06",
+  "base": "851d0f4",
+  "status": "development",
+  "parent": [
+    "RS-01",
+    "RS-05"
+  ],
+  "groups": {
+    "XBI": [
+      "AMGN",
+      "BIIB",
+      "GILD",
+      "REGN",
+      "VRTX"
+    ],
+    "XOP": [
+      "COP",
+      "DVN",
+      "EOG",
+      "EQT",
+      "MPC",
+      "PSX"
+    ],
+    "KBE": [
+      "BAC",
+      "JPM",
+      "PNC"
+    ],
+    "XTN": [
+      "AAL",
+      "FDX",
+      "LUV",
+      "NSC",
+      "UNP"
+    ],
+    "XRT": [
+      "HD",
+      "LOW",
+      "M",
+      "ORLY",
+      "TJX"
+    ],
+    "XES": [
+      "HAL",
+      "SLB"
+    ],
+    "XHS": [
+      "CI",
+      "ELV",
+      "CVS"
+    ],
+    "KIE": [
+      "CB",
+      "PGR"
+    ],
+    "XAR": [
+      "BA",
+      "RTX"
+    ],
+    "XSD": [
+      "AMAT",
+      "LRCX",
+      "TXN"
+    ]
+  },
+  "seed": 606,
+  "primary": [
+    "Market",
+    "Industry",
+    "Breakout",
+    "Persistent",
+    "Fade"
+  ],
+  "sessions": [
+    21,
+    63
+  ],
+  "cost_bp": [
+    0,
+    10,
+    25
+  ],
+  "evaluated_holdout": false,
+  "source_hashes": {
+    "docs/RS-06_SPEC.md": "912501b2ead9dbe9d3b9a27a7bd7f143ed2b838c7863a80fab78e8cb9ada0557",
+    "backend/research/relative_strength_study.py": "f7ca01c5f15ee553738e7b5b0aa0c90f5f5dfc622f2ca17d0da0f236fce13c29",
+    "backend/research/industry_rotation.py": "7e6f87a0c72765fb135370d09058da1b9662a7280155e2682d36a947ca4bd0f0",
+    "backend/research/benchmark_universe.json": "f9322a64d8123525f95109e51491820d6235cb5e65e6300dc2ccd8ea887d7158",
+    "backend/research/registry/relative_strength/RS-02.plan.json": "ccba20ec158e83c6fb11731f8810ddf1ccd1ad13878d0f2db60c4c5ec14f7f03",
+    "backend/research/registry/relative_strength/RS-05.result.json": "6ead6a2f288dfc92564f1b58d01a97a7d25085d57745caaa76fa488679919143",
+    "backend/.cache/hist20y/SPY.json": "90fed8f9bb488193754d552faba2728b6edf3d704a0bedba614fd177d4d3360b",
+    "backend/.cache/benchmark20y/AMGN.json": "0b6d31b6fd48ea0726951bef2bcac349b22fd59532c864a1ab0b6257d9ca86fe",
+    "backend/.cache/benchmark20y/BIIB.json": "53ecc44664f35aa299d5037c1c40a8ba19840cbc42f6cd704a802ef3640fb3ba",
+    "backend/.cache/benchmark20y/GILD.json": "b59804e284b3229ff199822e77dfde64de8c7766fb4762a9919fd1635530e31f",
+    "backend/.cache/benchmark20y/REGN.json": "88889fbe852dcb402d260b38055d1cbda1ea975729c069ce3669a0b14d7554cf",
+    "backend/.cache/benchmark20y/VRTX.json": "c5af78d7eaf76872de5af92ec2f2c1131beb4aca628d0080c27b796d313a9859",
+    "backend/.cache/benchmark20y/COP.json": "977dbf86d6527bd3ea674da1aefe147479372d3d843011643295de84f18093b6",
+    "backend/.cache/benchmark20y/DVN.json": "2ee95b995a9cf2f95d6c19cc959e55f8a86d3533c966d9f4ac115af66ad39f81",
+    "backend/.cache/benchmark20y/EOG.json": "2f935bd1c838750f282bcd44e9a99978bb8ca129050de815a0d4e9897cb90761",
+    "backend/.cache/benchmark20y/EQT.json": "605aaad8febf1dc24a7512564afde676bb57f2a1a6e713aec740364f192d7adb",
+    "backend/.cache/benchmark20y/MPC.json": "8fac607e07ec464f80bdf2f840a484b0475722dbb78b14f9d5e6b21da5b86455",
+    "backend/.cache/benchmark20y/PSX.json": "391a29777bd8a2aef45b349df2104fe815476d2ad53c3d11f8fc96e262624605",
+    "backend/.cache/benchmark20y/BAC.json": "030820fd08ad4ef77fe3b25ee2facef112e9f0412f3bb47258714bda6b0fa539",
+    "backend/.cache/benchmark20y/JPM.json": "1904ffca707dede4c1ecfd3db8b312fdbdea90e307fadceaa73f626acede633a",
+    "backend/.cache/benchmark20y/PNC.json": "066cf5e3ea2c770b143f73cbe1d1d9abe1e1ead036b0c88a9044b68e84a7c4af",
+    "backend/.cache/benchmark20y/AAL.json": "56fb1f62a32947a48838fa4f1f3ab46c09d0ef98270eb87e5495d9d72fb02608",
+    "backend/.cache/benchmark20y/FDX.json": "5d49deeace68c931a30b22eb053ad60c9ea403269c3a934bcf6119ff9eab8894",
+    "backend/.cache/benchmark20y/LUV.json": "72c43101d4c2d3d8858223af6fd189c4d5f5740a635a7b0a7068ef1a359b1cbd",
+    "backend/.cache/benchmark20y/NSC.json": "cec8b0611cd679c3a58173a53cd5b7b763d565cf6ca6846a9572e89918357bd8",
+    "backend/.cache/benchmark20y/UNP.json": "d9c407f945574f63860b623f6a357d07d202c61786f998c5bf58fa65202a8477",
+    "backend/.cache/benchmark20y/HD.json": "eca716ed70b22cdd4a541e26629034300e8450a42eeae5d1d106187c768fac03",
+    "backend/.cache/benchmark20y/LOW.json": "acdce74d9014758971fe1f1ed61ad89943b88b337e8d304ba9118bf850319cfd",
+    "backend/.cache/benchmark20y/M.json": "cec680da9a6a12603294e674dda5e16ecc098655fa2f75d3ae6c75be9d9975e4",
+    "backend/.cache/benchmark20y/ORLY.json": "eb1155bde6e0353b2993bc3758571c3a996cde35ed8d76decd1377d22bfd8570",
+    "backend/.cache/benchmark20y/TJX.json": "6a317d3aa9ebe35ab6aa93ae344834ae614a8a47453066e3cc96bc1f2a34d7ad",
+    "backend/.cache/benchmark20y/HAL.json": "7fca34adce97f95d867658f09c1d8d57cd20d923282ac58f9fd20d654453afe6",
+    "backend/.cache/benchmark20y/SLB.json": "75bd90a48908da7e8a029ef6d98f5fe87c094a761dca0a79f866d10c9472c213",
+    "backend/.cache/benchmark20y/CI.json": "4304d98f41ca76f97320ed91acc7e4502b6f6d62d79c1d08c04c3109cc564d25",
+    "backend/.cache/benchmark20y/ELV.json": "ca48dc1393bed53fa228820b046e20258e4b9c899b78aac1dc1949e89c90ad10",
+    "backend/.cache/benchmark20y/CVS.json": "ef0afa961900fabfc7430d45203c4cac7b847bedaa03c5eb33c55fed1851830b",
+    "backend/.cache/benchmark20y/CB.json": "37bd84201b12c1b57ee038af8632a411dc29c4223a20180027ed2939b7ff10a9",
+    "backend/.cache/benchmark20y/PGR.json": "d0eebab4a83894f5d9f5028d976412e20b3429b72a569dfbc52cab40fb79201b",
+    "backend/.cache/benchmark20y/BA.json": "cfe95f9a9f69b0300cbdcebedb357fb6da5999d95b052d5d500ce69ce1618724",
+    "backend/.cache/benchmark20y/RTX.json": "8787b660a523ece0e22a3f70966eb474d211fbe27e897b0d7d9475970c0c1e06",
+    "backend/.cache/benchmark20y/AMAT.json": "bb588654dac5d0370f0d93c1939cd75d1e45c7a6ea4a5fa99dcf531a25f9c895",
+    "backend/.cache/benchmark20y/LRCX.json": "90c87bc2e6e2b302c907bc5c190e80e2b90fd51f8f938b001ace58b89f24b84d",
+    "backend/.cache/benchmark20y/TXN.json": "8aacca566f382e109cac3fa5b5559838f5dd45895c123400e8e2e1ad2a74e27d",
+    "backend/.cache/rs02/XBI.json": "5297c2eed60645400842bad0a22e9ffe1044ced5613d17986a11984994d29d35",
+    "backend/.cache/rs02/XOP.json": "5aa336686a28c5d2a26a1b4acf49828e63e585f9ef51ca0d097e033cab9f9979",
+    "backend/.cache/rs02/KBE.json": "c07c644ef1678d410ef63643697e1f4ab51e13e4a22d9e251e13552085140257",
+    "backend/.cache/rs02/XTN.json": "7ac109a51ca8f260db48b8217683f74064d1b94cd51b02b5b76aa7abaf12abe8",
+    "backend/.cache/rs02/XRT.json": "4b99ddc01c94fb4ec6005d90308f9575b835f6e6009b5a12eb0ad7c2f6dba475",
+    "backend/.cache/rs02/XES.json": "e03951568bb5b86312584774ea5294e198f8b40aba5b7ee037807ed63b9e9f69",
+    "backend/.cache/rs02/XHS.json": "d49e022f87ef471064a9bac08685bafe743bfcc219b7403dcd83dac7ac030da7",
+    "backend/.cache/rs02/KIE.json": "ff6cc054d0b778d676d1f924f9fc42c3bea2f60a98625f4224252f78cc607998",
+    "backend/.cache/rs02/XAR.json": "4b5d98a83e395437a06d63172a7b2fc9cc248d46303027e3f9140d15f04b821f",
+    "backend/.cache/rs02/XSD.json": "8a88823434daff770b7c19903cf2096c31510f24257a1b886391e9fd96d840bf"
+  },
+  "environment": {
+    "python": "3.12.14",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5",
+    "exchange_calendars": "4.13.4"
+  }
+}
