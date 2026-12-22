@@ -1,0 +1,103 @@
+"""Read-only verification of the macro / RS-01 checkpoint, including optional local inputs."""
+
+import argparse
+import gzip
+import hashlib
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+LAB = ROOT / "backend/research"
+MARKET = LAB / "registry/market"
+CACHE = ROOT / "backend/.cache"
+RS = LAB / "registry/relative_strength"
+SOLO = {
+    "DIR-SPY-001": "direction",
+    "RISK-01": "risk",
+    "MOM-01": "momentum",
+    "IV-01": "iv",
+    "CURVE-01": "curve",
+    "CREDIT-01": "credit",
+}
+
+
+def check(condition, description):
+    if not condition:
+        raise ValueError(str(description))
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def read(path):
+    return json.loads(path.read_bytes())
+
+
+def match(path, digest):
+    check(sha(path.read_bytes()) == digest, path)
+
+
+def verify(private=False):
+    cat = read(ROOT / "docs/macro_research_catalog.json")
+    ledger = [json.loads(s) for s in (MARKET / "ledger.jsonl").read_text().splitlines()]
+    results = [s["result"] for s in cat["candidates"] if "result" in s]
+    check(len(results) == 19 and len({s["study"] for s in results}) == 19, "Expected 19 distinct macro records")
+    for rec in results:
+        k = rec["study"]
+        check(ledger.count(rec) == 1, k + " ledger")
+        plan = read(MARKET / rec["plan"])
+        result = read(MARKET / rec["result"])
+        check(rec["code_revision"] == result["code_revision"] and result["evaluated_holdout"] is False, k + " scope")
+        check((MARKET / rec["summary"].split("#")[0]).is_file(), k + " summary")
+        if k in SOLO:
+            engine = SOLO[k]
+            pid = plan.pop("plan_id")
+            check(sha(json.dumps(plan, sort_keys=True, separators=(",", ":")).encode()) == pid, k + " plan")
+            match(ROOT / plan["spec"], plan["spec_sha256"])
+            match(LAB / (engine + "_study.py"), result["engine_sha256"])
+            if private:
+                folder = CACHE / engine
+                check(
+                    sha(gzip.decompress((folder / (rec["run_id"] + ".csv.gz")).read_bytes())) == result["audit_sha256"],
+                    k + " audit",
+                )
+                if engine == "iv":
+                    for name, entry in plan["source_files"].items():
+                        match(folder / (name + ".csv"), entry["sha256"])
+                elif engine in ["curve", "credit"]:
+                    match(folder / (k + "-input.json"), plan["input_sha256"])
+                else:
+                    match(CACHE / "hist20y/SPY.json", plan["input_sha256"])
+            detail = result
+        else:
+            pid = sha((MARKET / rec["plan"]).read_bytes())
+            detail = result["results"][k]
+            check(rec["skill"] == detail["primary"]["skill"], k + " skill")
+        check(result["plan_id"] == pid == rec["plan_id"], k + " identity")
+        for field in ("run_id", "verdict"):
+            check(rec[field] == detail[field], k + " " + field)
+    batch = read(MARKET / "MACRO-BATCH-v1.plan.json")
+    match(ROOT / "docs" / batch["spec"], batch["spec_sha256"])
+    for name, v in read(MARKET / "MACRO-BATCH-v1.result.json")["hashes"].items():
+        match(LAB / name, v)
+    if private:
+        for name, v in batch["sources"].items():
+            match(CACHE / "hist20y/SPY.json" if name == "SPY" else CACHE / "batch" / name, v["sha256"])
+    rs = read(RS / "RS-01.result.json")
+    match(RS / "RS-01.plan.json", rs["plan_sha256"])
+    match(LAB / "relative_strength_study.py", rs["engine_sha256"])
+    for name, v in read(RS / "RS-01.plan.json")["sha256"].items():
+        if private or ".cache" not in name:
+            match(ROOT / name, v)
+    check(len(rs["results"]) == 15 and not rs["evaluated_holdout"], "RS-01")
+    print(
+        "Verified 19 macro records and RS-01."
+        + (" Private input and solo audit checks passed." if private else " Offline records only.")
+    )
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--private", action="store_true", help="Also verify local data and six compressed audits")
+    verify(parser.parse_args().private)
