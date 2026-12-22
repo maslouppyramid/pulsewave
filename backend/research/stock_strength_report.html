@@ -1,0 +1,82 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PulseWave • Stock relative strength</title>
+<style>
+:root{color-scheme:dark;--a:#58e4bf;--b:#9dbafa;--gold:#ffd091;--muted:#abc0d9;--line:#293b50}*{box-sizing:border-box}body{margin:0;background:#09111c;color:#ecf4ff;font:15px/1.5 system-ui,sans-serif}main{width:min(1180px,94%);margin:22px auto 60px}header,.row,nav,.leg{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}header{border-bottom:1px solid var(--line);padding-bottom:16px}header strong{font-size:19px;display:flex;gap:9px;align-items:center}header svg{width:32px;height:32px}small,.label{font:600 11px/1.4 ui-monospace,monospace;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}header small,.gold{color:var(--gold)}h1{font-size:clamp(29px,3.7vw,43px);line-height:1.1;letter-spacing:-.035em;margin:24px 0 8px}h2{font-size:20px;letter-spacing:-.02em;margin:0}p{color:#b8cbe0;margin:6px 0 14px}.intro{max-width:880px}.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;align-items:start}.box,.stats{background:#111e2e;border:1px solid var(--line);border-radius:13px;padding:19px;margin-bottom:16px}.stats{display:grid;grid-template-columns:repeat(4,1fr);padding:14px 18px;gap:10px}.stats b{display:block;font-size:26px;line-height:1.3}.a{color:var(--a)}.b{color:var(--b)}.neg{color:#ffa38d}.note,details{font-size:13px;color:var(--muted)}.leg{justify-content:start;font-size:13px;gap:18px;margin:10px 0}button,select{border:1px solid #415472;background:#152638;color:#eef5ff;border-radius:6px;padding:7px 11px;font:600 13px system-ui;cursor:pointer}button:hover,select:hover{border-color:var(--a)}button:disabled{opacity:.4}#graph{width:100%;display:block;cursor:crosshair;touch-action:pan-y}nav{justify-content:start;gap:6px;margin:14px 0 5px}input{width:100%;accent-color:var(--a);cursor:pointer;margin:9px 0 4px}#event{border-left:3px solid var(--a);padding:10px 12px;background:#172a3e;font-size:14px;min-height:74px}#event p{margin:3px 0}.box:last-child{margin-bottom:0}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:8px 5px;text-align:right}th{font-size:12px;color:var(--muted)}td:first-child,th:first-child{text-align:left}.rank td:nth-child(2),.rank th:nth-child(2),.rank td:nth-child(3),.rank th:nth-child(3){text-align:left}.rank tr.leader{background:#123432}.rank td{padding:7px 6px}.rank td:nth-child(3){color:#c8d9ee}.rank td:nth-child(1){color:#9bb0cb}.rank td:nth-child(2){font-weight:bold}.rank tr.leader td:nth-child(2){color:var(--a)}summary{cursor:pointer;font-weight:600;font-size:15px;color:#d8e7fa}details{margin:16px 0}a{color:var(--b)}.sub{font-size:13px;color:var(--muted);margin-top:10px}.sub b{color:#f3f7ff}
+@media(max-width:880px){.grid{display:flex;flex-direction:column;align-items:stretch}.stats{grid-template-columns:1fr 1fr}.box{padding:14px}header small{font-size:10px}header strong{font-size:16px}.stats b{font-size:22px}td,th{font-size:12px}.rank td{padding:8px 4px}main{margin-top:12px}.grid{gap:14px}}
+</style>
+<main><header><strong><svg viewBox="0 0 32 32"><rect width="32" height="32" fill="#143830" rx="8"/><path d="M4 17H10L14 7L18 25L22 15H28" stroke="#58e4c0" stroke-width="2" fill="none"/></svg>PulseWave</strong><small>Package 6 &nbsp; / &nbsp; RS-06 &nbsp; · &nbsp; Inconclusive</small></header>
+<style>
+.grid{grid-template-columns:minmax(0,1.24fr) minmax(0,1fr)}.grid>div{min-width:0;width:100%}.stats small{display:block;margin-bottom:5px}.stats b{font-size:24px}
+nav{margin:17px 0 11px}button[aria-pressed=true]{background:#174039;color:var(--a);border-color:#42bb99}
+#chart{width:100%;display:block}#compare td{padding:9px 4px}tr.active{background:#193344}.note{margin:7px 0 13px}.leg{gap:12px}.tint{padding:12px;border-radius:9px;background:#091723;margin:14px 0}.track{background:#26384e;height:9px;border-radius:4px;margin:5px 0 10px}.track i{display:block;height:100%;border-radius:4px}.box h2{line-height:1.25}.label{display:block;margin-bottom:6px}.sub{line-height:1.6}.row{gap:8px}#detail{min-height:44px}#method{margin-top:16px}.panel{margin:16px 0 6px}select{max-width:100%}#explain{margin-bottom:10px}.small{font-size:13px}.box p:last-child{margin-bottom:0}
+@media(max-width:540px){.stats{padding:12px}.stats small{font-size:10px}.stats b{font-size:20px}button,select{font-size:12px;padding:7px}.box{padding:12px}h2{font-size:18px}#compare td{font-size:11px}.leg{font-size:12px}}
+</style>
+<h1>When does stock strength pay?</h1>
+<p class="intro">36 stocks · 10 industry ETFs · January 2016 – December 2026 · Five independent tests</p>
+<div class="row panel"><nav id="menu" aria-label="Select alert"></nav><select id="horizon" aria-label="Holding period"><option value="21">21 sessions · primary</option><option value="63">63 sessions</option></select></div>
+<p id="detail"></p><div class="stats" id="stats"></div>
+<div class="grid"><div>
+<section class="box"><h2>Was the switch worthwhile?</h2><p class="note">Excess return in percentage points after 10 bp per side. The dot shows the mean. Horizontal lines show intervals adjusted for five tests. All include zero.</p>
+<svg viewBox="0 0 560 260" id="chart" role="img" aria-label="Mean switching advantages and uncertainty intervals"></svg>
+<div class="leg"><span class="a">● Selected rule</span><span class="b">● Other rules</span><span class="gold">┆ +0.50 pp target</span></div>
+<div class="tint small" id="verdict"></div>
+<table><thead><tr><th>Rule</th><th>Alerts</th><th>Ahead</th><th>vs peer</th></tr></thead><tbody id="compare"></tbody></table>
+<p class="sub">“Ahead” is the share of switches that beat staying invested. The peer gap compares the advantage of switching for the flagged stock and a similar-risk company in the same industry on the same day.</p>
+</section>
+<section class="box"><h2>Did the result last?</h2><div id="periods"></div><p id="trim" class="sub"></p></section>
+</div><div>
+<section class="box"><h2 id="story"></h2><div id="explain"></div></section>
+<section class="box"><h2>Trading costs and downside</h2><p class="note" id="asset"></p><table id="metrics"></table><p class="sub" id="paired"></p></section>
+<section class="box"><h2>Where did the return come from?</h2><table id="split"></table><p class="sub">Gross returns use the same dates, before costs. A stock can beat its industry while its industry trails SPY.</p></section>
+</div></div>
+<details class="box" id="method"><summary>Study design and coverage</summary>
+<p>Stock relative strength is adjusted stock close divided by the benchmark close. Market uses SPY and all other rules use an industry ETF. The signal is observed after the close and the switch happens at the next open. Exit at the end of session 21 or 63. The replacement pays 0.10% on entry and exit. The original holding stays untouched. Switches overlap and cannot be compounded.</p>
+<p>Count a new condition only on entry, with 21 sessions between accepted alerts per stock and rule. Choose peers in the same group who do not qualify and have had no alert for the last 21 sessions. Among eligible candidates take the closest 63-session volatility. The extra breakout check imposes a one percentage point distance tolerance and volatility within a factor of 1.5.</p>
+<p>Intervals resample calendar months in six-month blocks. The main target is at least +0.50 percentage points over 21 sessions, with a positive adjusted lower bound, period consistency, positive matched and higher-cost results, and minimum coverage. No test passed. The 63-session results are descriptive.</p>
+<p>Historical stock selection favors surviving firms and dates overlap previous studies. Industry ETFs are static proxies and may hold the stock itself. SPY and stock prices come from the archived Tiingo files. ETF prices use the archived RS-02 snapshots. Results are through December 11, 2026.</p>
+<table id="roster"></table></details></main>
+<script>
+const [data,diagnostic,groups]=__PAYLOAD__, $=id=>document.getElementById(id);
+const rules=Object.keys(data),titles={Market:'Market',Industry:'Industry',Breakout:'Early breakout',Persistent:'Persistent',Fade:'Fading leader'};
+const text={Market:'The stock moves ahead of SPY over 63 sessions. Switch from SPY into the stock.',Industry:'The stock moves ahead of its industry ETF over 63 sessions. Switch from the ETF into the stock.',Breakout:'The stock-to-industry ratio reaches a 63-session high while the stock remains below its prior closing high. Switch from the ETF into the stock.',Persistent:'The stock beats its industry across three consecutive 21-session blocks. Switch from the ETF into the stock.',Fade:'A former industry leader loses its 63-session advantage after leading 21 sessions ago. Switch from the stock into its industry ETF.'};
+const pp=x=>(x>0?'+':'')+(x*100).toFixed(2).replace('-','−')+' pp',pct=x=>(x*100).toFixed(1).replace('-','−')+'%',num=x=>x.toLocaleString('en-US');
+const table=rows=>rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('');
+let rule='Breakout';
+$('menu').innerHTML=rules.map(k=>'<button data-rule="'+k+'">'+titles[k]+'</button>').join('');
+$('roster').innerHTML=table(Object.entries(groups).map(([k,v])=>[k,v.join(' · ')]));
+function bars(a,b){return [['Alert',a,'a'],['Peer',b,'b']].map(([key,v,c])=>'<div class="row small"><span>'+key+'</span><b class="'+c+'">'+pct(v)+'</b></div><div class="track"><i style="background:var(--'+c+');width:'+pct(v)+'"></i></div>').join('')}
+function draw(){
+ const h=$('horizon').value,r=data[rule][h],all=rules.map(k=>data[k][h]);
+ document.querySelectorAll('[data-rule]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rule===rule));
+ $('detail').textContent=text[rule];
+ $('stats').innerHTML=[['Scored alerts',num(r.n),''],['Mean advantage',pp(r.gap),r.gap>0?'a':'neg'],['Beat holding',pct(r.ahead),'b'],['Decision',h==='21'?'Inconclusive':'Secondary','gold']].map(([k,v,c])=>'<div><small>'+k+'</small><b class="'+c+'">'+v+'</b></div>').join('');
+ const limit=Math.ceil(Math.max(...all.flatMap(m=>m.adjusted.map(Math.abs)))*200)/2;
+ const x=v=>305+161*v/limit;
+ let svg='<g font-size="14" fill="#abc0d9">';
+ for(const v of [-limit,0,limit])svg+='<path d="M'+x(v)+' 10v211" stroke="'+(v?'#304158':'#91a7c5')+'"/><text text-anchor="middle" x="'+x(v)+'" y="244">'+(v>0?'+':'')+v.toFixed(1)+'</text>';
+ svg+='<path d="M'+x(.5)+' 10v211" stroke="#ffd091" stroke-dasharray="4 5"/>';
+ rules.forEach((k,i)=>{let s=all[i],y=30+42*i,c=k===rule?'#58e4bf':'#9dbafa',lo=x(s.adjusted[0]*100),hi=x(s.adjusted[1]*100);
+ svg+='<g fill="'+c+'"><text x="3" y="'+(y+5)+'">'+titles[k]+'</text><path stroke="'+c+'" stroke-width="2" d="M'+lo+' '+y+'H'+hi+'M'+lo+' '+(y-5)+'v10M'+hi+' '+(y-5)+'v10"/><circle cx="'+x(s.gap*100)+'" cy="'+y+'" r="6"/><text text-anchor="end" x="557" y="'+(y+5)+'">'+pp(s.gap)+'</text></g>'});
+ $('chart').innerHTML=svg+'</g>';
+ $('verdict').textContent=titles[rule]+' · '+r.adjusted.map(pp).join(' to ')+'. '+num(r.pending)+' later alerts lack full follow-up.';
+ $('compare').innerHTML=rules.map((k,i)=>'<tr class="'+(rule===k?'active':'')+'"><td>'+titles[k]+'</td><td>'+num(all[i].n)+'</td><td>'+pct(all[i].ahead)+'</td><td>'+pp(all[i].pair_gap)+'</td></tr>').join('');
+ $('periods').innerHTML='<table>'+table(r.periods.map(p=>[p.start+'–'+String(Math.min(p.start+2,2026)).slice(2),p.n+' alerts',pp(p.gap)]))+'</table>';
+ $('trim').textContent='Without the five largest relative wins, mean advantage was '+pp(r.trimmed)+'.';
+ $('asset').textContent='The replacement is '+(rule==='Fade'?'the industry ETF.':'the stock.')+' The three cost rows show mean advantage.';
+ $('metrics').innerHTML=table([['0 bp per side',pp(r.zero_cost)],['10 bp per side',pp(r.gap)],['25 bp per side',pp(r.high_cost)],['Profitable replacements',pct(r.positive)],['Average gain / loss',pct(r.win)+' / '+pct(r.loss)],['Worst final return',pct(r.worst)],['Median fall from entry',pct(r.median_adverse)],['Worst fall from entry',pct(r.worst_adverse)]]);
+ $('paired').textContent='Matched '+num(r.matched)+' of '+num(r.n)+' alerts. Mean advantage over the peer switch was '+pp(r.pair_gap)+'.';
+ $('split').innerHTML=table([['Stock minus industry',pp(r.stock_industry)],['Industry minus SPY',pp(r.industry_spy)],['Stock minus SPY',pp(r.stock_spy)]]);
+ if(rule==='Breakout'){
+ let f=r.confirmation,d=diagnostic;
+ $('story').textContent='Did the stock make a new high?';
+ $('explain').innerHTML='<p class="note">In '+pct(f.rate)+' of all cases, price closed above its prior high. Median time among successes was '+f.median_sessions+' sessions.</p><small>Original matches · '+num(r.matched)+' pairs</small>'+bars(f.matched_rate,f.control_rate)+(h==='21'?'<div class="line"></div><small>Similar distance and risk · '+d.tight_pairs+' pairs</small>'+bars(d.rate,d.control_rate)+'<p class="sub">The original alerts started '+pct(d.distance)+' below their highs versus '+pct(d.peer_distance)+' for peers at the median. With tighter matching, the gap was '+pp(d.difference)+'. The exploratory 95% interval spans '+d.ci95.map(pp).join(' to ')+'.</p>':'<p class="sub">The extra distance-matched check covers the primary 21-session window only.</p>');
+ }else if(rule==='Fade'){
+ let e=r.exit;$('story').textContent='What happened after an exit?';
+ $('explain').innerHTML='<p class="note">'+pct(e.rebounded)+' of the stocks gained over the next '+h+' sessions.</p><table>'+table([['Loss avoided entirely',e.avoided_loss],['Loss reduced',e.softened_loss],['Missed upside',e.missed_upside],['Mean savings on reduced losses',pp(e.mean_avoided)],['Mean upside missed',pp(e.mean_missed)]])+'</table><p class="sub">Counts show selected outcomes. Other switches could underperform when both investments fell or outperform a rising stock.</p>';
+ }else{
+ $('story').textContent='Did making money beat holding?';
+ $('explain').innerHTML='<p class="note">A profitable trade can still underperform the original holding.</p><table>'+table([['Replacement profitable',pct(r.positive)],['Replacement ahead',pct(r.ahead)],['Average net return',pct(r.net)],['Median net return',pct(r.median)],['Stocks represented',r.stocks],['Months with alerts',r.months]])+'</table>';
+ }
+}
+document.querySelectorAll('[data-rule]').forEach(b=>b.onclick=()=>{rule=b.dataset.rule;draw()});
+$('horizon').onchange=draw;draw();
+</script></html>

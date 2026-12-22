@@ -155,8 +155,33 @@ def verify(private=False):
     if private:
         for key, sha256 in fresh["audits"].items():
             match(CACHE / "rs05" / (key + ".csv"), sha256)
+    stock = read(RS / "RS-06.result.json")
+    spec = RS / "RS-06.plan.json"
+    match(spec, stock["plan_sha256"])
+    match(LAB / "stock_strength.py", stock["engine_sha256"])
+    config = read(spec)
+    for name, sha256 in config["source_hashes"].items():
+        if private or ".cache" not in name:
+            match(ROOT / name, sha256)
+    splits = read(LAB / "benchmark_universe.json")["splits"]
+    names = [s for g in config["groups"].values() for s in g]
+    check(len(names) == len(set(names)) == 36 and set(names) <= set(splits["dev"]), "RS-06 panel")
+    check(not (set(names) | set(config["groups"]) | {"SPY"}) & set(splits["holdout"]), "RS-06 boundary")
+    audit = read(RS / "RS-06.review.json")
+    check(stock["evaluated_holdout"] is False and list(stock["rules"]) == config["primary"], "RS-06 scope")
+    for h in ("21", "63"):
+        check(
+            sum(r[h]["n"] + r[h]["pending"] for r in stock["rules"].values()) == audit["verified_signals"],
+            "RS-06 alert coverage",
+        )
+    check(
+        sum(t["n"] for r in stock["rules"].values() for t in r.values()) == audit["verified_outcomes"], "RS-06 outcomes"
+    )
+    if private:
+        for key, sha256 in stock["audits"].items():
+            match(CACHE / "rs06" / (key + ".csv"), sha256)
     print(
-        "Verified 19 macro records and RS-01 through RS-05."
+        "Verified 19 macro records and RS-01 through RS-06."
         + (" Private input and solo audit checks passed." if private else " Offline records only.")
     )
 

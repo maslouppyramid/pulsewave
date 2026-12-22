@@ -1,0 +1,20 @@
+{
+  "verified_signals": 6435,
+  "verified_outcomes": 12642,
+  "post_score_breakout_21": {
+    "original_pairs": 1023,
+    "distance": 0.028807862851998767,
+    "peer_distance": 0.09441057489606619,
+    "tight_pairs": 180,
+    "alert_distance": 0.019480157542957066,
+    "control_distance": 0.018704730765076616,
+    "rate": 0.6333333333333333,
+    "control_rate": 0.6,
+    "difference": 0.03333333333333333,
+    "ci95": [
+      -0.027624309392265192,
+      0.10067114093959731
+    ],
+    "mean_net_difference": 0.002382790080927912
+  }
+}
