@@ -1,0 +1,78 @@
+{
+  "study": "RS-07-09",
+  "base": "d69fc06",
+  "early": [
+    "AAL",
+    "AMAT",
+    "AMGN",
+    "BA",
+    "BAC",
+    "BIIB",
+    "CB",
+    "CI",
+    "COP",
+    "CVS",
+    "DVN",
+    "ELV",
+    "EOG",
+    "EQT",
+    "FDX",
+    "GILD",
+    "HAL",
+    "HD",
+    "JPM",
+    "LOW",
+    "LRCX",
+    "LUV",
+    "M",
+    "NSC",
+    "ORLY",
+    "PGR",
+    "PNC",
+    "REGN",
+    "RTX",
+    "SLB",
+    "TJX",
+    "TXN",
+    "UNP"
+  ],
+  "seed": 607,
+  "lookbacks": [
+    20,
+    63,
+    126,
+    252
+  ],
+  "sessions": [
+    21,
+    63
+  ],
+  "families": [
+    4,
+    5,
+    7
+  ],
+  "cost_bp": [
+    0,
+    10,
+    25
+  ],
+  "evaluated_holdout": false,
+  "environment": {
+    "python": "3.12.14",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5",
+    "exchange_calendars": "4.13.4"
+  },
+  "source_hashes": {
+    "docs/RS-07-09_SPEC.md": "843093d6b2a37dd250391a3868e0a62a5a935aa433ce9e1b4676a04b15e68644",
+    "backend/research/registry/relative_strength/RS-01.plan.json": "8cee6734e884267273e569f8110e70d04242501b2d30790bee9ee7bed3ba8ae8",
+    "backend/research/registry/relative_strength/RS-01.result.json": "8564521c96bc0d7aa41ddf73fee5aeaf1bdcbfc071bb500ad3a0e062461994cf",
+    "backend/research/registry/relative_strength/RS-06.plan.json": "7d22ed1c41552891f671deb6ae6187237e670599a32626bbd0d1461a92bcc848",
+    "backend/research/registry/relative_strength/RS-06.result.json": "fd26b32bcddfa21aed1b27263b50fae97561cb1d1eea9d7242657b3581941ea4",
+    "backend/research/industry_rotation.py": "7e6f87a0c72765fb135370d09058da1b9662a7280155e2682d36a947ca4bd0f0",
+    "backend/research/relative_strength_study.py": "f7ca01c5f15ee553738e7b5b0aa0c90f5f5dfc622f2ca17d0da0f236fce13c29",
+    "backend/research/stock_strength.py": "f0318599d82e1a20f52673806b24984c919eb61a4169678be42746eeb5bd8922",
+    "backend/research/leadership_transitions.py": "a5d858a0336386fbacdd5fbd4ae2192e35697b30bd538d53c69dd42e0565265f"
+  }
+}
