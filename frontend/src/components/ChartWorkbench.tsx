@@ -1,7 +1,7 @@
 import { Indicators, StudyReadout, useStudies } from './Indicators';
 import { packageIds, packages } from '../market';
 import { CandleReadout, ChartNavigation, type Cursor, type Panels } from './ChartNavigation';
-import { periodRange, periods, rememberView } from '../chart/navigation';
+import { withSpace, periodRange, periods, rememberView } from '../chart/navigation';
 import type { Study } from '../chart/indicators';
 import { mountRelativeStrength, mountStudies } from '../chart/layers';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -617,7 +617,13 @@ export function ChartWorkbench({
     };
     axis.subscribeVisibleLogicalRangeChange(showRange);
     // A temporary backtest jump must never replace the user's own viewport.
-    const save = !focusRange ? rememberView(chart, viewKey) : null;
+    const start = activeVariant?.wave_map?.anchors[0];
+    const origin = start && candleTimes.indexOf(timeframe === 'weekly' ? start.time : start.session ?? '');
+    const initial = origin != null && origin >= 0 ? withSpace({
+      from: Math.max(-0.5, Math.min(origin - 8, candleTimes.length - (timeframe === 'weekly' ? 65 : 160))),
+      to: candleTimes.length - 0.5,
+    }) : null;
+    const save = !focusRange ? rememberView(chart, viewKey, initial) : null;
     if (focusRange) {
       const pad = timeframe === 'weekly' ? 8 : 22;
       const first = candleTimes.findIndex(t => t >= focusRange.from);
@@ -1010,8 +1016,14 @@ export function ChartWorkbench({
               </span>
               <span className="text-emerald-400">○ Start</span>
               <span className="text-sky-400">◆ End</span>
-              <span className="text-slate-200">[(I–V)] Macro</span>
-              <span className="text-sky-300">1–5 / a–c Sub</span>
+              {activeVariant?.wave_map ? <>
+                <span className="text-slate-200">Weekly map 2.0 · {activeVariant.wave_map.label}</span>
+                <span className="text-amber-300">1/A = competing counts</span>
+                <span className="text-slate-400">{timeframe === 'daily' ? 'Dotted = daily swings' : 'Daily for subdivisions'} · Dashed = developing</span>
+              </> : <>
+                <span className="text-slate-200">[(I–V)] Macro</span>
+                <span className="text-sky-300">1–5 / a–c Sub</span>
+              </>}
             </div>
           </>
         ) : (

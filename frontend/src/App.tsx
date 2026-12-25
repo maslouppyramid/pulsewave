@@ -1,3 +1,4 @@
+import { chartMap } from './chart/waveMap';
 import { market, chartRoute, packageIds, packages } from './market';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChartWorkbench, type ChartFocusRange } from './components/ChartWorkbench';
@@ -36,8 +37,8 @@ export default function App() {
   const [degreeMode, setDegreeMode] = useState<DegreeMode>('active_sub');
   const [inspectorTab, setInspectorTab] = useState<InspectorTab>('live');
   const [showBacktestSignals, setShowBacktestSignals] = useState(false);
-  const [railCollapsed, setRailCollapsed] = useState(() => window.innerWidth < 1024);
-  const [inspectorCollapsed, setInspectorCollapsed] = useState(() => window.innerWidth < 1260);
+  const [railCollapsed, setRailCollapsed] = useState(() => window.innerWidth < (initial?.pkg === 'pkg1_elliott_wave' ? 1260 : 1024));
+  const [inspectorCollapsed, setInspectorCollapsed] = useState(() => window.innerWidth < 1260 && initial?.pkg !== 'pkg1_elliott_wave');
   const toggleRail = () => {
     if (window.innerWidth < 1260) setInspectorCollapsed(true);
     setRailCollapsed(value => !value);
@@ -83,11 +84,9 @@ export default function App() {
   const handleInspectorTabChange = useCallback((nextTab: InspectorTab) => {
     setInspectorTab(nextTab);
     setShowBacktestSignals(nextTab === 'history');
-    if (nextTab === 'live') {
-      setSelectedTrade(null);
-      setIsolatedCycleId(null);
-      setFocusRange(null);
-    }
+    setSelectedTrade(null);
+    setIsolatedCycleId(null);
+    setFocusRange(null);
   }, []);
 
   // Reset chart isolation/zoom when switching ticker, timeframe, sensitivity, or package
@@ -163,8 +162,15 @@ export default function App() {
   const handleOpenTicker = useCallback((ticker: string, pkg?: PackageId) => {
     setSelectedTicker(ticker);
     if (pkg) setActivePackage(pkg);
+    if (pkg === 'pkg1_elliott_wave') {
+      setSensitivity('medium');
+      setAllowDiagonalOverlap(false);
+      handleInspectorTabChange('live');
+      setInspectorCollapsed(false);
+      if (window.innerWidth < 1260) setRailCollapsed(true);
+    }
     setView('workbench');
-  }, []);
+  }, [handleInspectorTabChange]);
 
   const handleSelectCycle = useCallback(
     (cyc: WaveCycleItem) => {
@@ -247,6 +253,10 @@ export default function App() {
     }
     return pkg;
   }, [activePackage, activeTickerData, allowDiagonalOverlap, sensitivity, timeframe]);
+
+  const mapped = activePackage === 'pkg1_elliott_wave' && inspectorTab === 'live' && !!activeVariant?.wave_map;
+  const chartVariant = useMemo(() => mapped && activeVariant ? chartMap(activeVariant) : activeVariant,
+    [mapped, activeVariant]);
 
   if (indexError) {
     return (
@@ -334,7 +344,7 @@ export default function App() {
             onTimeframeChange={setTimeframe}
             activePackage={activePackage}
             onActivePackageChange={setActivePackage}
-            activeVariant={activeVariant}
+            activeVariant={chartVariant}
             sensitivity={sensitivity}
             onSensitivityChange={setSensitivity}
             allowDiagonalOverlap={allowDiagonalOverlap}
@@ -342,7 +352,12 @@ export default function App() {
             degreeMode={degreeMode}
             onDegreeModeChange={setDegreeMode}
             showBacktestSignals={showBacktestSignals}
-            onShowBacktestSignalsChange={setShowBacktestSignals}
+            onShowBacktestSignalsChange={on => {
+              if (mapped && on) {
+                handleInspectorTabChange('history');
+                setInspectorCollapsed(false);
+              } else setShowBacktestSignals(on);
+            }}
             isolatedCycleId={isolatedCycleId}
             selectedTrade={selectedTrade}
             focusRange={focusRange}
@@ -350,7 +365,7 @@ export default function App() {
           />
           {!inspectorCollapsed && <div className="flex max-lg:absolute max-lg:inset-y-0 max-lg:right-0 max-lg:z-50 max-lg:w-[min(100%,410px)] max-lg:pt-7 max-lg:bg-[#151821]">
             <button onClick={toggleInspector} className="lg:hidden absolute top-1 right-3 text-xs text-sky-300">Close inspector</button>
-          <SignalInspector
+          <SignalInspector timeframe={timeframe}
             through={activeTickerData?.timeframes[timeframe].candles.at(-1)?.time}
             version={activeTickerData?.snapshot?.packages[activePackage].version}
             ticker={selectedTicker}

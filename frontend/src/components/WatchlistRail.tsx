@@ -225,12 +225,12 @@ export function WatchlistRail({
                             <span className="font-mono-num text-xs font-semibold text-slate-100">
                               {sym}
                             </span>
-                            {tf?.a_plus_setup && (
+                            {!tf?.wave_count && tf?.a_plus_setup && (
                               <Sparkles className="h-3 w-3 text-emerald-400" />
                             )}
                           </div>
                           <div className="truncate text-[10px] text-slate-400 mt-0.5">
-                            {tf ? tf.packages.pkg1_elliott_wave.badge : 'Pending sync'}
+                            {tf ? tf.wave_count?.label ?? tf.packages.pkg1_elliott_wave.badge : 'Pending sync'}
                           </div>
                         </div>
 

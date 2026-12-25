@@ -1,3 +1,4 @@
+import { WaveCountPanel } from './WaveCountPanel';
 import { useState } from 'react';
 import {
   AlertTriangle,
@@ -18,9 +19,10 @@ import type {
   StatusType,
   WaveCycleItem,
 } from '../types';
-export type InspectorTab = 'live' | 'history';
+export type InspectorTab = 'legacy' | 'live' | 'history';
 
 interface SignalInspectorProps {
+  timeframe: 'daily' | 'weekly';
   through?: string;
   version?: string;
   ticker: string;
@@ -53,7 +55,7 @@ function fmtZone(zone: [number, number] | null | undefined, fallback: number | n
 }
 
 export function SignalInspector({
-  through, version,
+  timeframe, through, version,
   ticker,
   activePackage,
   variant,
@@ -81,13 +83,14 @@ export function SignalInspector({
   const commentary = variant.commentary;
   const waveHistory = variant.wave_history ?? [];
   const backtest = variant.backtest ?? null;
+  const map = isPkg1 ? variant.wave_map : undefined;
   const btSum = backtest?.summary ?? null;
 
   return (
     <aside className="flex w-full lg:w-[410px] shrink-0 flex-col border-l border-[#252a38] bg-[#151821] overflow-hidden">
       <div className="flex justify-between border-b border-[#252a38] px-3 py-1 text-[11px] text-slate-400">
         <span>Last bar {through}</span>
-        <span>{isPkg1 ? 'Elliott Wave' : 'Watchlist RS'} · {version ?? 'legacy'}</span>
+        <span>{map && tab === 'live' ? 'Weekly map ' + map.version : (isPkg1 ? 'Elliott Wave' : 'Watchlist RS') + ' · ' + (version ?? 'legacy')}</span>
       </div>
       {/* Top Tab Bar for Package 1 (Live Setup vs Past Waves & Backtest) */}
       {isPkg1 && (
@@ -102,8 +105,10 @@ export function SignalInspector({
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
-            Live Setup
+            {map ? 'Count' : 'Live Setup'}
           </button>
+          {map && <button type="button" id="inspector-tab-legacy" onClick={() => setTab('legacy')}
+            className={`flex-1 rounded-md py-1.5 text-xs cursor-pointer ${tab === 'legacy' ? 'bg-[#1e2433] text-white' : 'text-slate-400'}`}>v1.2 setup</button>}
           <button
             id="inspector-tab-history"
             type="button"
@@ -115,8 +120,8 @@ export function SignalInspector({
             }`}
           >
             <History className="h-3.5 w-3.5" />
-            <span>Past Waves &amp; Backtest</span>
-            {btSum && (
+            <span>{map ? 'v1.2 history' : 'Past Waves & Backtest'}</span>
+            {!map && btSum && (
               <span className="rounded bg-[#0f1117] px-1.5 py-0.5 font-mono-num text-[10px] text-slate-300">
                 {btSum.long_trades + btSum.warning_signals}
               </span>
@@ -126,7 +131,9 @@ export function SignalInspector({
       )}
 
       <div className="flex-1 overflow-y-auto space-y-4 p-4">
-        {isPkg1 && tab === 'history' ? (
+        {map && tab !== 'live' && <p className="text-xs text-amber-300">Legacy v1.2 chart and simulation. These results belong to the earlier rules.</p>}
+        {map && tab === 'live' ? <WaveCountPanel map={map} ticker={ticker} daily={timeframe === 'daily'}
+          selected={isolatedCycleId} select={onSelectCycle}/> : isPkg1 && tab === 'history' ? (
           <>
             {/* Walk-Forward Backtest Summary Card */}
             <div className="rounded-lg border border-[#252a38] bg-[#0f1117] p-3 space-y-2.5">
@@ -149,7 +156,7 @@ export function SignalInspector({
                 </p>
               )}
 
-              {btSum && (
+              {!map && btSum && (
                 <div className="grid grid-cols-3 gap-2 font-mono-num">
                   <MetricTile
                     label="LONG WIN RATE"

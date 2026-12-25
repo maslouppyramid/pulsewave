@@ -235,12 +235,12 @@ export function ConfluenceMatrix({
               Confluence Matrix &amp; Watchlist Categories
             </h1>
             <p className="text-xs text-slate-400 mt-0.5">
-              Organize tickers into custom categories, evaluate Package 1 walk-forward performance by sector, and click any row to inspect charts.
+              Open a stock to inspect its weekly count and daily subdivisions. Backtests and confluence use the earlier v1.2 rules.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 font-mono-num text-xs">
             <div className="rounded-md border border-[#252a38] bg-[#151821] px-2.5 py-1.5">
-              <span className="text-slate-500 mr-1.5">0-LA LONGS</span>
+              <span className="text-slate-500 mr-1.5">v1.2 LONGS</span>
               <span className="text-slate-100 font-semibold">{activeStats.long_trades}</span>
             </div>
             <div className="rounded-md border border-[#252a38] bg-[#151821] px-2.5 py-1.5">
@@ -441,7 +441,7 @@ export function ConfluenceMatrix({
                   Confluence Score
                 </option>
                 <option value="backtest" className="bg-[#151821]">
-                  Pkg 1 Avg R
+                  v1.2 Avg R
                 </option>
                 <option value="rs" className="bg-[#151821]">
                   RS Rank vs SPY
@@ -625,9 +625,9 @@ export function ConfluenceMatrix({
                         <tr className="border-b border-[#1e2330] bg-[#141720] text-[10px] font-medium uppercase tracking-wider text-slate-500">
                           <th className="py-2 pl-4 pr-3">Ticker</th>
                           <th className="py-2 px-3 text-right">Price &amp; Chg</th>
-                          <th className="py-2 px-3 text-center">Confluence</th>
-                          <th className="py-2 px-3">Pkg 1 · Elliott Wave</th>
-                          <th className="py-2 px-3 text-right">Pkg 1 Backtest (0-LA)</th>
+                          <th className="py-2 px-3 text-center">Confluence · v1.2</th>
+                          <th className="py-2 px-3">Weekly Elliott count</th>
+                          <th className="py-2 px-3 text-right">v1.2 Backtest</th>
                           <th className="py-2 px-3">Pkg 6 · Relative Strength</th>
                           <th className="py-2 px-3 text-right">52W High</th>
                           <th className="py-2 pl-2 pr-4 text-right w-32">Manage</th>
@@ -687,7 +687,7 @@ export function ConfluenceMatrix({
                                     <span className="font-mono-num font-semibold text-slate-100">
                                       {sym}
                                     </span>
-                                    {tf.a_plus_setup && (
+                                    {!tf.wave_count && tf.a_plus_setup && (
                                       <span className="inline-flex items-center gap-1 rounded border border-emerald-400/50 bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">
                                         <Sparkles className="h-2.5 w-2.5" />
                                         A+
@@ -729,12 +729,15 @@ export function ConfluenceMatrix({
                                       onSelectTicker(sym, 'pkg1_elliott_wave');
                                     }}
                                     className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${statusPillClasses(
-                                      p1.status,
-                                      p1.a_plus_setup,
+                                      tf.wave_count ? 'neutral' : p1.status,
+                                      !tf.wave_count && p1.a_plus_setup,
                                     )}`}
                                   >
-                                    {p1.badge}
+                                    {tf.wave_count?.label ?? p1.badge}
                                   </button>
+                                  {tf.wave_count ? <div className="mt-1 text-[11px] text-slate-400">
+                                    Weekly · {tf.wave_count.status} · {tf.wave_count.matched}/{tf.wave_count.legs} daily
+                                  </div> : null}
                                 </td>
                                 <td className="py-2.5 px-3 text-right font-mono-num text-xs">
                                   {tf.pkg1_backtest && tf.pkg1_backtest.long_trades > 0 ? (
@@ -746,7 +749,7 @@ export function ConfluenceMatrix({
                                             : 'text-red-400 font-medium'
                                         }
                                       >
-                                        {tf.pkg1_backtest.win_rate_pct?.toFixed(0)}% ·{' '}
+                                        {tf.wave_count && 'v1.2 · '}{tf.pkg1_backtest.win_rate_pct?.toFixed(0)}% ·{' '}
                                         {(tf.pkg1_backtest.avg_r ?? 0) >= 0 ? '+' : ''}
                                         {(tf.pkg1_backtest.avg_r ?? 0).toFixed(2)}R
                                       </span>

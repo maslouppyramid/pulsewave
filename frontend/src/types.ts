@@ -99,7 +99,13 @@ export interface SubwavePoint {
   is_vertex?: boolean;
 }
 
+interface WavePartition {
+  kind?: 'impulse' | 'abc';
+  indices?: number[];
+  reason?: string;
+}
 export interface SubwaveLeg {
+  subdivision?: WavePartition & { children?: (WavePartition & { part: number })[] };
   parent_label: string;
   is_motive: boolean;
   points: SubwavePoint[];
@@ -119,6 +125,9 @@ export interface WaveCycleItem {
   rules_total: number;
   fib_summary: string;
   status: 'completed' | 'invalidated' | 'active';
+  lead_in?: MacroWavePoint[];
+  context_points?: MacroWavePoint[];
+  shared_label?: string;
   macro_points?: MacroWavePoint[];
   subwaves?: SubwaveLeg[];
   fib_zones?: ChartZone[];
@@ -205,6 +214,7 @@ export interface TradePlan {
 }
 
 export interface PackageVariantData {
+  wave_map?: import('./chart/waveMap').WaveMap;
   status: StatusType;
   badge: string;
   a_plus_setup: boolean;
@@ -383,6 +393,7 @@ export interface BacktestAggregateStats {
 }
 
 export interface IndexTimeframeSummary {
+  wave_count?: import('./chart/waveMap').WaveCount;
   confluence: {
     bullish: number;
     total: number;

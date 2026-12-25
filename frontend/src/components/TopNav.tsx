@@ -125,12 +125,12 @@ export function TopNav({
               title={`Generated ${formattedDate} · ${dataSource} · ${snap?.revision ?? 'No manifest'}`}>
               {status} {through}
             </span>
-            <span className="text-slate-300">P1 {snap?.packages.pkg1_elliott_wave.version ?? 'legacy'}</span>
+            <span className="text-slate-300">{index?.tickers[0]?.timeframes.weekly.wave_count ? 'EW map 2.0' : 'P1 ' + (snap?.packages.pkg1_elliott_wave.version ?? 'legacy')}</span>
           </div>
         </div>
       </div>
       {index && <div className="sm:hidden px-3 pb-2 text-xs text-amber-300">
-        {status} {through} · P1 {snap?.packages.pkg1_elliott_wave.version ?? 'legacy'}
+        {status} {through} · {index?.tickers[0]?.timeframes.weekly.wave_count ? 'EW map 2.0' : 'P1 ' + (snap?.packages.pkg1_elliott_wave.version ?? 'legacy')}
       </div>}
     </header>
   );

@@ -4,6 +4,11 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { Script } from 'node:vm';
 import { deepStrictEqual } from 'node:assert';
 
+import { execFileSync } from 'node:child_process';
+
+// Rebuild on each Pages deploy, including after the daily data sync.
+execFileSync(process.env.PYTHON || 'python3', ['-m', 'backend.build_wave_map'], {cwd:'..', stdio:'inherit'});
+
 const read = (name) => JSON.parse(readFileSync('dist/data/' + name + '.json', 'utf8'));
 const index = read('index');
 const source = readFileSync('dist/index.html', 'utf8');

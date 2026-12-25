@@ -6,6 +6,7 @@ import type {
   Time,
 } from 'lightweight-charts';
 import type { BacktestSignal, DegreeMode, WaveCycleItem } from '../types';
+import { childAt, cycleName, parentFlag, subcount } from './waveLabels.ts';
 
 export interface WaveOverlayOptions {
   cycles: WaveCycleItem[];
@@ -33,6 +34,8 @@ function resolveTimeX(
   timeToCoord: (t: string) => number | null,
   candleTimes: string[],
 ): number | null {
+  // Dates outside the supplied price history have no matching candle.
+  if (candleTimes.length && (timeStr < candleTimes[0] || timeStr > candleTimes[candleTimes.length - 1])) return null;
   const direct = timeToCoord(timeStr);
   if (direct !== null) return direct;
   // Fallback: snap to nearest candle date >= timeStr (handles holiday/weekend alignment)
@@ -79,7 +82,8 @@ class CycleBackgroundRenderer implements IPrimitivePaneRenderer {
         if (!isActive && !showPastCycles && isolatedCycleId !== cyc.cycle_id) continue;
 
         const dimmed = isolatedCycleId !== null && isolatedCycleId !== cyc.cycle_id;
-        const sxRaw = resolveTimeX(cyc.start_date, this.timeToCoord, this.candleTimes);
+        const clipped = this.candleTimes.length > 0 && cyc.start_date < this.candleTimes[0];
+        const sxRaw = clipped ? 0 : resolveTimeX(cyc.start_date, this.timeToCoord, this.candleTimes);
         const exRaw = isActive
           ? width / hRatio
           : resolveTimeX(cyc.end_date, this.timeToCoord, this.candleTimes);
@@ -113,16 +117,22 @@ class CycleBackgroundRenderer implements IPrimitivePaneRenderer {
             : 'rgba(148, 163, 184, 0.24)';
         ctx.lineWidth = Math.max(1, hRatio);
         ctx.setLineDash([4 * vRatio, 4 * vRatio]);
-        ctx.beginPath();
-        ctx.moveTo(Math.round(x1) + 0.5, 0);
-        ctx.lineTo(Math.round(x1) + 0.5, height);
-        ctx.stroke();
+        if (!clipped && sxRaw >= 0) {
+          ctx.beginPath();
+          ctx.moveTo(Math.round(x1) + 0.5, 0);
+          ctx.lineTo(Math.round(x1) + 0.5, height);
+          ctx.stroke();
+        }
 
         // Top-of-pane Cycle Banner pill (with compact fallback so narrow ACTIVE / C1 spans always label cleanly)
-        const fullBanner = cyc.banner_label || `C${cyc.cycle_id}`;
-        const shortBanner = isActive ? 'ACTIVE' : `C${cyc.cycle_id}`;
+        const all = this.opts.degreeMode === 'all_sub';
+        const typed = cycleName(cyc);
+        const fullBanner = (cyc.banner_label || (all ? typed : `C${cyc.cycle_id}`)) + (clipped ? ` · FROM ${cyc.start_date}` : '');
         ctx.setLineDash([]);
-        ctx.font = `600 ${Math.round(9 * vRatio)}px "JetBrains Mono", monospace`;
+        ctx.font = `600 ${Math.round((all ? 10 : 9) * vRatio)}px "JetBrains Mono", monospace`;
+        const shortBanner = isActive ? 'ACTIVE'
+          : all && spanW >= ctx.measureText(typed).width + 18 * hRatio
+            ? typed : `C${cyc.cycle_id}`;
         const fullTw = ctx.measureText(fullBanner).width;
         const shortTw = ctx.measureText(shortBanner).width;
         const useFull = spanW >= fullTw + 18 * hRatio;
@@ -155,7 +165,7 @@ class CycleBackgroundRenderer implements IPrimitivePaneRenderer {
             ? '#6ee7b7'
             : isolatedCycleId === cyc.cycle_id
               ? '#7dd3fc'
-              : '#94a3b8';
+              : all ? '#e2e8f0' : '#94a3b8';
           ctx.textAlign = 'left';
           ctx.textBaseline = 'middle';
           ctx.fillText(banner, pillX + 6 * hRatio, pillY + pillH / 2);
@@ -208,6 +218,13 @@ class WaveForegroundRenderer implements IPrimitivePaneRenderer {
       } = this.opts;
 
       const occupiedRects: BoxRect[] = [];
+      const all = degreeMode === 'all_sub';
+      const tags: Array<{
+        x: number; y: number; kind: 'low' | 'high'; text: string; color: string;
+        priority: number; dimmed: boolean;
+      }> = [];
+      const activeCycle = cycles.find(c => c.status === 'active');
+      const shared = activeCycle?.shared_label ? activeCycle.macro_points?.[0] : undefined;
 
       // ------------------------------------------------------------------
       // 1. Draw Nested Subwaves FIRST (underneath Macro spines & pills)
@@ -220,61 +237,97 @@ class WaveForegroundRenderer implements IPrimitivePaneRenderer {
         const showSubs =
           degreeMode === 'all_sub' ||
           (degreeMode === 'active_sub' && (isActive || isIsolated));
-        if (!showSubs || !cyc.subwaves || cyc.subwaves.length === 0) continue;
+        if (!showSubs) continue;
 
         const dimmed = isolatedCycleId !== null && !isIsolated;
 
-        for (const leg of cyc.subwaves) {
-          const coords: Array<{ x: number; y: number; kind: 'low' | 'high'; label: string; isVertex: boolean }> = [];
-          for (const sp of leg.points) {
-            const x = resolveTimeX(sp.time, this.timeToCoord, this.candleTimes);
-            const y = this.priceToCoord(sp.price);
-            if (x === null || y === null) continue;
-            coords.push({
-              x: x * hRatio,
-              y: y * vRatio,
-              kind: sp.kind,
-              label: sp.label,
-              isVertex: Boolean(sp.is_vertex),
-            });
-          }
-          if (coords.length < 2) continue;
-
+        // A wick can share the developing bar or sit next to a same-side
+        // anchor. Mark it without asserting a path through that candle.
+        if (cyc.context_points?.length) {
           ctx.save();
           ctx.globalAlpha = dimmed ? 0.16 : isActive || isIsolated ? 0.85 : 0.45;
-          ctx.strokeStyle = leg.is_motive ? '#38bdf8' : '#f59e0b';
-          ctx.lineWidth = Math.max(1.1, 1.2 * hRatio);
-          ctx.setLineDash(isActive || isIsolated ? [3 * hRatio, 2 * hRatio] : [2 * hRatio, 3 * hRatio]);
-          ctx.beginPath();
-          ctx.moveTo(coords[0].x, coords[0].y);
-          for (let k = 1; k < coords.length; k++) {
-            ctx.lineTo(coords[k].x, coords[k].y);
+          ctx.fillStyle = '#94a3b8';
+          for (const pivot of cyc.context_points) {
+            const x = resolveTimeX(pivot.time, this.timeToCoord, this.candleTimes);
+            const y = this.priceToCoord(pivot.price);
+            if (x === null || y === null) continue;
+            ctx.beginPath();
+            ctx.arc(x * hRatio, y * vRatio, 2.5 * hRatio, 0, Math.PI * 2);
+            ctx.fill();
           }
-          ctx.stroke();
-
-          // Small unboxed subwave labels on interior pivots only
+          ctx.restore();
+        }
+        for (const leg of cyc.subwaves ?? []) {
+          const count = subcount(leg);
+          const flag = parentFlag(cyc);
+          const color = !count ? '#94a3b8' : flag ? '#fca5a5' : leg.is_motive ? '#7dd3fc' : '#fcd34d';
+          const coords = leg.points.map(sp => {
+            const x = resolveTimeX(sp.time, this.timeToCoord, this.candleTimes);
+            const y = this.priceToCoord(sp.price);
+            return x === null || y === null ? null : { x: x*hRatio, y: y*vRatio, kind: sp.kind };
+          });
+          const full = leg.points.map((_, i) => i);
+          const path = leg.subdivision?.indices ?? full;
+          const trace = (indices: number[], ink: string, weight: number, dash: number[]) => {
+            ctx.beginPath();
+            ctx.strokeStyle = ink;
+            ctx.lineWidth = weight * hRatio;
+            ctx.setLineDash(dash.map(d => d*hRatio));
+            let drawing = false;
+            for (const i of indices) {
+              const p = coords[i];
+              if (!p) { drawing = false; continue; }
+              if (drawing) ctx.lineTo(p.x,p.y);
+              else ctx.moveTo(p.x,p.y);
+              drawing = true;
+            }
+            ctx.stroke();
+          };
+          ctx.save();
+          ctx.globalAlpha = dimmed ? 0.16 : isActive || isIsolated ? 0.93 : all ? 0.85 : 0.45;
+          if (all || !count) trace(full, count ? '#94a3b87a' : color, 1, [2,3]);
+          if (count) trace(path, color, 1.55, [4,2]);
           ctx.setLineDash([]);
-          ctx.font = `600 ${Math.round(9.5 * vRatio)}px "JetBrains Mono", monospace`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          for (const pt of coords) {
-            if (pt.isVertex || !pt.label) continue;
-            const offset = (pt.kind === 'high' ? -11 : 11) * vRatio;
-            const ly = Math.max(26 * vRatio, Math.min(height - 14 * vRatio, pt.y + offset));
-            const box: BoxRect = {
-              x1: pt.x - 8 * hRatio,
-              y1: ly - 7 * vRatio,
-              x2: pt.x + 8 * hRatio,
-              y2: ly + 7 * vRatio,
-            };
-            if (!occupiedRects.some((r) => rectsOverlap(r, box))) {
-              ctx.fillStyle = 'rgba(15, 17, 23, 0.72)';
+          if (all || !count) {
+            ctx.fillStyle = '#94a3b8';
+            coords.forEach((p, i) => {
+              if (!p || leg.points[i].is_vertex || (count && path.includes(i))) return;
               ctx.beginPath();
-              ctx.roundRect(box.x1, box.y1, box.x2 - box.x1, box.y2 - box.y1, 2 * hRatio);
+              ctx.arc(p.x, p.y, 2 * hRatio, 0, Math.PI * 2);
               ctx.fill();
-              ctx.fillStyle = leg.is_motive ? '#7dd3fc' : '#fcd34d';
-              ctx.fillText(pt.label, pt.x, ly);
-              occupiedRects.push(box);
+            });
+          }
+          if (all && !count && cyc.kind !== 'map' && cyc.kind !== 'unresolved') {
+            const tip = coords.at(-1);
+            if (tip && tip.x >= 0 && tip.x <= width)
+              tags.push({ ...tip, text: 'Unresolved', color, dimmed, priority: 2 });
+          }
+          if (count) {
+            for (let k=1; k<path.length; k++) {
+              const p = coords[path[k]];
+              if (p && p.x >= 0 && p.x <= width && (all || k < path.length - 1)) {
+                ctx.beginPath();
+                ctx.arc(p.x,p.y,2.75*hRatio,0,Math.PI*2);
+                ctx.fillStyle = color;
+                ctx.fill();
+                tags.push({ ...p, text: count[k-1]+flag, color, dimmed, priority: 0 });
+              }
+              if (!all) continue;
+              const child = childAt(leg,k);
+              if (!child) continue;
+              const smaller = child.impulse ? '#93c5fd' : '#fde68a';
+              trace(child.indices, smaller+'b3', 1, [1,3]);
+              // Smaller labels always name their parent. Suppress a crowded
+              // set together. The crosshair retains every subdivision.
+              if (child.indices.some((index,j) => {
+                const prev = coords[child.indices[j-1]], cur = coords[index];
+                return j && prev && cur && Math.abs(cur.x-prev.x) < 16*hRatio;
+              })) continue;
+              child.indices.slice(1).forEach((index, j) => {
+                const q = coords[index];
+                if (q && q.x >= 0 && q.x <= width) tags.push({ ...q, text: count[k-1]+'.'+child.marks[j],
+                  color: smaller, dimmed, priority: 1 });
+              });
             }
           }
           ctx.restore();
@@ -310,10 +363,30 @@ class WaveForegroundRenderer implements IPrimitivePaneRenderer {
             anchor: mp.anchor,
           });
         }
-        if (pts.length < 2) continue;
+        if (pts.length === 0) continue;
 
         ctx.save();
         ctx.globalAlpha = dimmed ? 0.2 : 1.0;
+
+        // Preserve intervening pivots without promoting them to a numbered count.
+        if (showPastCycles && cyc.lead_in) {
+          ctx.beginPath();
+          ctx.setLineDash([3 * hRatio, 3 * hRatio]);
+          ctx.strokeStyle = '#94a3b8';
+          ctx.fillStyle = '#94a3b8';
+          ctx.lineWidth = 1.5 * hRatio;
+          let drawing = false;
+          for (const pivot of cyc.lead_in) {
+            const x = resolveTimeX(pivot.time, this.timeToCoord, this.candleTimes);
+            const y = this.priceToCoord(pivot.price);
+            if (x === null || y === null) { drawing = false; continue; }
+            if (drawing) ctx.lineTo(x * hRatio, y * vRatio);
+            else ctx.moveTo(x * hRatio, y * vRatio);
+            ctx.fillRect((x - 1.5) * hRatio, (y - 1.5) * vRatio, 3 * hRatio, 3 * vRatio);
+            drawing = true;
+          }
+          ctx.stroke();
+        }
 
         // Draw Macro polyline segments (solid for confirmed pivots, dashed for developing NOW tail)
         for (let k = 0; k < pts.length - 1; k++) {
@@ -339,7 +412,10 @@ class WaveForegroundRenderer implements IPrimitivePaneRenderer {
 
         // Draw Anchor Glyphs (○ START, ◆ END, ✕ INVALIDATED) + Boxed Macro Pill Labels
         for (const pt of pts) {
-          if (pt.anchor === 'developing') continue;
+          if (pt.anchor === 'developing' && !pt.label) continue;
+
+          if (!isActive && !isIsolated && shared && pt === pts[pts.length - 1]
+            && cyc.macro_points.at(-1)?.time === shared.time) continue;
 
           // Vertex anchor dot/glyph
           if (pt.anchor === 'start') {
@@ -381,24 +457,29 @@ class WaveForegroundRenderer implements IPrimitivePaneRenderer {
           const displayLabel =
             pt.anchor === 'start'
               ? isActive || isIsolated
-                ? 'START 0'
+                ? cyc.shared_label && showPastCycles ? cyc.shared_label + ' · START 0' : cyc.lead_in && cyc !== cycles[0] ? 'LOCAL 0' : 'START 0'
                 : `C${cyc.cycle_id}·0`
               : pt.label;
+          if (!isActive && !isIsolated && pt.anchor === 'start' && (cyc.kind === 'map' || cyc.shared_label)) continue;
+          if (!displayLabel) continue;
           const isCorr = displayLabel.startsWith('[');
           const isFail = displayLabel.includes('✕');
 
-          ctx.font = `700 ${Math.round((isActive || isIsolated ? 10.5 : 9.5) * vRatio)}px "JetBrains Mono", monospace`;
+          if (all && (pt.x < 0 || pt.x > width)) continue;
+          ctx.font = `700 ${Math.round((isActive || isIsolated || all ? 10.5 : 9.5) * vRatio)}px "JetBrains Mono", monospace`;
           const tw = ctx.measureText(displayLabel).width;
           const pillW = tw + 10 * hRatio;
+          const labelX = all ? Math.min(width - pillW / 2 - hRatio, Math.max(pt.x, pillW / 2 + hRatio)) : pt.x;
           const pillH = (isActive || isIsolated ? 17 : 15) * vRatio;
           const dir = pt.kind === 'high' ? -1 : 1;
-          let cy = pt.y + dir * (16 * vRatio + pillH / 2);
+          const hasTag = all && tags.some(t => t.x === pt.x && t.y === pt.y);
+          let cy = pt.y + dir * ((hasTag ? 26 : 16) * vRatio + pillH / 2);
           cy = Math.max(28 * vRatio + pillH / 2, Math.min(height - 14 * vRatio - pillH / 2, cy));
 
           let box: BoxRect = {
-            x1: pt.x - pillW / 2,
+            x1: labelX - pillW / 2,
             y1: cy - pillH / 2,
-            x2: pt.x + pillW / 2,
+            x2: labelX + pillW / 2,
             y2: cy + pillH / 2,
           };
           // Basic vertical nudge to prevent Macro pill overlap (never nudging above top banner strip)
@@ -408,9 +489,9 @@ class WaveForegroundRenderer implements IPrimitivePaneRenderer {
               Math.min(height - 14 * vRatio - pillH / 2, cy + dir * (pillH + 3 * vRatio)),
             );
             box = {
-              x1: pt.x - pillW / 2,
+              x1: labelX - pillW / 2,
               y1: cy - pillH / 2,
-              x2: pt.x + pillW / 2,
+              x2: labelX + pillW / 2,
               y2: cy + pillH / 2,
             };
           }
@@ -450,13 +531,56 @@ class WaveForegroundRenderer implements IPrimitivePaneRenderer {
           ctx.fillStyle = textColor;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(displayLabel, pt.x, cy);
+          ctx.fillText(displayLabel, labelX, cy);
           occupiedRects.push(box);
         }
         ctx.restore();
       }
 
       // ------------------------------------------------------------------
+      // Reserve the larger degree before placing smaller counts and unresolved notes.
+      // Keep a fallback on the price readout when no adjacent slot is free.
+      if (tags.length) {
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        for (const tag of tags.sort((a, b) => Number(a.dimmed) - Number(b.dimmed) || a.priority - b.priority)) {
+          ctx.globalAlpha = tag.dimmed ? 0.2 : 1;
+          ctx.font = `700 ${Math.round((tag.priority ? 10 : 12) * vRatio)}px "JetBrains Mono", monospace`;
+          const half = ctx.measureText(tag.text).width / 2 + 4 * hRatio;
+          const dir = tag.kind === 'high' ? -1 : 1;
+          const offsets = [[0, 15], [0, 34], [0, 53], [0, -15], [0, -34]];
+          if (!tag.priority) {
+            offsets.push([0, -53]);
+            for (const dy of [15, 34, -15, -34, 53, -53]) offsets.push([-24, dy], [24, dy]);
+            offsets.push([0, 72], [0, -72]);
+          }
+          for (const [shift, offset] of offsets) {
+            const x = Math.max(half + hRatio, Math.min(width - half - hRatio, tag.x + shift * hRatio));
+            const y = tag.y + offset * dir * vRatio;
+            const box = { x1: x - half, y1: y - 8 * vRatio, x2: x + half, y2: y + 8 * vRatio };
+            if (box.y1 < 25 * vRatio || box.y2 > height || occupiedRects.some(r => rectsOverlap(r, box))) continue;
+            if ((shift || Math.abs(offset) > 34) && !tag.priority) {
+              ctx.beginPath();
+              ctx.moveTo(tag.x, tag.y);
+              ctx.lineTo(x, y);
+              ctx.strokeStyle = tag.color + '88';
+              ctx.lineWidth = hRatio;
+              ctx.stroke();
+            }
+            ctx.beginPath();
+            ctx.roundRect(box.x1, box.y1, half * 2, 16 * vRatio, 3 * hRatio);
+            ctx.fillStyle = '#0f131e';
+            ctx.fill();
+            ctx.fillStyle = tag.color;
+            ctx.fillText(tag.text, x, y);
+            occupiedRects.push(box);
+            break;
+          }
+        }
+        ctx.restore();
+      }
+
       // 3. Compact Walk-Forward Backtest Markers (Only when toggled ON)
       // ------------------------------------------------------------------
       if (showBacktestSignals && backtestSignals.length > 0) {
@@ -616,8 +740,9 @@ class CycleBackgroundView implements IPrimitivePaneView {
     this.source = source;
   }
 
-  zOrder(): 'bottom' {
-    return 'bottom';
+  zOrder(): 'bottom' | 'normal' {
+    // Keep the historical banners above grid lines in All Sub.
+    return this.source.getOptions().degreeMode === 'all_sub' ? 'normal' : 'bottom';
   }
 
   renderer(): IPrimitivePaneRenderer | null {

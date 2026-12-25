@@ -41,13 +41,18 @@ export function moveView(chart: IChartApi, size: number, factor: number, shift =
   axis.setVisibleLogicalRange({ from: right - next, to: right });
 }
 
-export function rememberView(chart: IChartApi, key: string) {
+export function withSpace(range: Range | null) {
+  if (!range) return null;
+  return { ...range, to: range.to + Math.max(2, Math.ceil((range.to - range.from) * 0.18)) };
+}
+export function rememberView(chart: IChartApi, key: string, initial?: Range | null) {
   const axis = chart.timeScale();
   try {
     const view = JSON.parse(sessionStorage.getItem(key) || 'null') as Range | null;
     if (view && Number.isFinite(view.from) && Number.isFinite(view.to) && view.to > view.from) {
       axis.setVisibleLogicalRange(view);
-    } else axis.fitContent();
+    } else if (initial) axis.setVisibleLogicalRange(initial);
+    else axis.fitContent();
   } catch {
     axis.fitContent();
   }
