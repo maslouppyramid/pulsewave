@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-26T03:22:40.900805+00:00",
+  "generated_at": "2026-12-29T07:27:31.049230+00:00",
   "data_source": "tiingo",
   "phase": 1,
   "benchmark": "SPY",
@@ -206,104 +206,104 @@
   "backtest_aggregates": {
     "daily": {
       "all": {
-        "long_trades": 236,
-        "long_wins": 125,
-        "win_rate_pct": 53.0,
-        "avg_return_pct": 10.1,
-        "avg_r": 0.23,
-        "profit_factor": 1.7,
-        "warning_signals": 285,
-        "warnings_accurate": 176,
-        "warning_accuracy_pct": 61.8
+        "long_trades": 234,
+        "long_wins": 131,
+        "win_rate_pct": 56.0,
+        "avg_return_pct": 12.5,
+        "avg_r": 0.29,
+        "profit_factor": 1.95,
+        "warning_signals": 247,
+        "warnings_accurate": 171,
+        "warning_accuracy_pct": 69.2
       },
       "by_group": {
         "indexes": {
-          "long_trades": 21,
-          "long_wins": 11,
-          "win_rate_pct": 52.4,
-          "avg_return_pct": 5.6,
-          "avg_r": 0.21,
-          "profit_factor": 1.47,
-          "warning_signals": 28,
-          "warnings_accurate": 10,
-          "warning_accuracy_pct": 35.7
+          "long_trades": 24,
+          "long_wins": 15,
+          "win_rate_pct": 62.5,
+          "avg_return_pct": 12.9,
+          "avg_r": 0.33,
+          "profit_factor": 2.58,
+          "warning_signals": 21,
+          "warnings_accurate": 7,
+          "warning_accuracy_pct": 33.3
         },
         "big-tech": {
-          "long_trades": 29,
+          "long_trades": 33,
           "long_wins": 15,
-          "win_rate_pct": 51.7,
-          "avg_return_pct": -0.1,
-          "avg_r": -0.02,
-          "profit_factor": 0.99,
-          "warning_signals": 20,
-          "warnings_accurate": 9,
-          "warning_accuracy_pct": 45.0
+          "win_rate_pct": 45.5,
+          "avg_return_pct": 0.9,
+          "avg_r": 0.01,
+          "profit_factor": 1.09,
+          "warning_signals": 22,
+          "warnings_accurate": 12,
+          "warning_accuracy_pct": 54.5
         },
         "semiconductors": {
-          "long_trades": 46,
-          "long_wins": 28,
-          "win_rate_pct": 60.9,
-          "avg_return_pct": 21.4,
-          "avg_r": 0.54,
-          "profit_factor": 2.69,
-          "warning_signals": 48,
+          "long_trades": 42,
+          "long_wins": 24,
+          "win_rate_pct": 57.1,
+          "avg_return_pct": 14.8,
+          "avg_r": 0.31,
+          "profit_factor": 2.01,
+          "warning_signals": 41,
           "warnings_accurate": 29,
-          "warning_accuracy_pct": 60.4
+          "warning_accuracy_pct": 70.7
         },
         "ai-datacenters": {
-          "long_trades": 45,
-          "long_wins": 20,
-          "win_rate_pct": 44.4,
-          "avg_return_pct": -0.5,
-          "avg_r": -0.04,
-          "profit_factor": 0.97,
-          "warning_signals": 49,
-          "warnings_accurate": 32,
-          "warning_accuracy_pct": 65.3
+          "long_trades": 46,
+          "long_wins": 25,
+          "win_rate_pct": 54.3,
+          "avg_return_pct": 6.1,
+          "avg_r": 0.17,
+          "profit_factor": 1.43,
+          "warning_signals": 42,
+          "warnings_accurate": 30,
+          "warning_accuracy_pct": 71.4
         },
         "photonics-optics": {
-          "long_trades": 15,
-          "long_wins": 9,
-          "win_rate_pct": 60.0,
-          "avg_return_pct": 21.1,
-          "avg_r": 0.46,
-          "profit_factor": 2.18,
-          "warning_signals": 22,
-          "warnings_accurate": 15,
-          "warning_accuracy_pct": 68.2
+          "long_trades": 14,
+          "long_wins": 8,
+          "win_rate_pct": 57.1,
+          "avg_return_pct": 23.0,
+          "avg_r": 0.41,
+          "profit_factor": 2.65,
+          "warning_signals": 18,
+          "warnings_accurate": 13,
+          "warning_accuracy_pct": 72.2
         },
         "space": {
-          "long_trades": 25,
-          "long_wins": 17,
-          "win_rate_pct": 68.0,
-          "avg_return_pct": 28.3,
-          "avg_r": 0.5,
-          "profit_factor": 3.67,
-          "warning_signals": 34,
-          "warnings_accurate": 25,
-          "warning_accuracy_pct": 73.5
+          "long_trades": 27,
+          "long_wins": 16,
+          "win_rate_pct": 59.3,
+          "avg_return_pct": 24.9,
+          "avg_r": 0.51,
+          "profit_factor": 2.85,
+          "warning_signals": 27,
+          "warnings_accurate": 24,
+          "warning_accuracy_pct": 88.9
         },
         "crypto": {
-          "long_trades": 22,
+          "long_trades": 17,
           "long_wins": 8,
-          "win_rate_pct": 36.4,
-          "avg_return_pct": 3.4,
-          "avg_r": -0.09,
-          "profit_factor": 1.15,
+          "win_rate_pct": 47.1,
+          "avg_return_pct": 9.7,
+          "avg_r": 0.1,
+          "profit_factor": 1.44,
           "warning_signals": 39,
-          "warnings_accurate": 30,
-          "warning_accuracy_pct": 76.9
+          "warnings_accurate": 29,
+          "warning_accuracy_pct": 74.4
         },
         "minerals-industrials": {
-          "long_trades": 33,
-          "long_wins": 17,
-          "win_rate_pct": 51.5,
-          "avg_return_pct": 6.1,
-          "avg_r": 0.31,
-          "profit_factor": 1.38,
-          "warning_signals": 45,
-          "warnings_accurate": 26,
-          "warning_accuracy_pct": 57.8
+          "long_trades": 31,
+          "long_wins": 20,
+          "win_rate_pct": 64.5,
+          "avg_return_pct": 17.1,
+          "avg_r": 0.53,
+          "profit_factor": 2.47,
+          "warning_signals": 37,
+          "warnings_accurate": 27,
+          "warning_accuracy_pct": 73.0
         }
       }
     },
@@ -427,9 +427,9 @@
       "ticker": "SPY",
       "group_id": "indexes",
       "group_name": "Indexes & ETFs",
-      "price": 740.23,
-      "change_pct": 0.79,
-      "last_bar_date": "2026-12-24",
+      "price": 738.58,
+      "change_pct": -0.22,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -440,14 +440,14 @@
           "wave_phase": "wave_3",
           "rs_rank": 10,
           "mansfield_rs": 0.0,
-          "dist_52w_high_pct": -4.99,
+          "dist_52w_high_pct": -5.2,
           "pkg1_backtest": {
-            "long_trades": 0,
-            "long_wins": 0,
-            "win_rate_pct": null,
-            "avg_return_pct": null,
-            "avg_r": null,
-            "profit_factor": null,
+            "long_trades": 2,
+            "long_wins": 2,
+            "win_rate_pct": 100.0,
+            "avg_return_pct": 9.8,
+            "avg_r": 0.42,
+            "profit_factor": 99.0,
             "warning_signals": 0,
             "warnings_accurate": 0,
             "warning_accuracy_pct": null
@@ -505,9 +505,9 @@
       "ticker": "QQQ",
       "group_id": "indexes",
       "group_name": "Indexes & ETFs",
-      "price": 680.84,
-      "change_pct": 0.53,
-      "last_bar_date": "2026-12-24",
+      "price": 678.67,
+      "change_pct": -0.32,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -516,17 +516,17 @@
           },
           "a_plus_setup": false,
           "wave_phase": "wave_2",
-          "rs_rank": 15,
-          "mansfield_rs": -0.95,
-          "dist_52w_high_pct": -10.6,
+          "rs_rank": 14,
+          "mansfield_rs": -1.05,
+          "dist_52w_high_pct": -10.88,
           "pkg1_backtest": {
             "long_trades": 1,
-            "long_wins": 0,
-            "win_rate_pct": 0.0,
-            "avg_return_pct": -5.0,
-            "avg_r": -0.11,
-            "profit_factor": 0.0,
-            "warning_signals": 2,
+            "long_wins": 1,
+            "win_rate_pct": 100.0,
+            "avg_return_pct": 10.4,
+            "avg_r": 0.3,
+            "profit_factor": 99.0,
+            "warning_signals": 1,
             "warnings_accurate": 0,
             "warning_accuracy_pct": 0.0
           },
@@ -539,7 +539,7 @@
             "pkg6_relative_strength": {
               "status": "neutral",
               "badge": "RS Neutral",
-              "rs_rank": 15
+              "rs_rank": 14
             }
           }
         },
@@ -583,9 +583,9 @@
       "ticker": "IWM",
       "group_id": "indexes",
       "group_name": "Indexes & ETFs",
-      "price": 268.07,
-      "change_pct": 0.49,
-      "last_bar_date": "2026-12-24",
+      "price": 267.21,
+      "change_pct": -0.32,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -594,16 +594,16 @@
           },
           "a_plus_setup": false,
           "wave_phase": "wave_2",
-          "rs_rank": 17,
-          "mansfield_rs": -4.66,
-          "dist_52w_high_pct": -11.57,
+          "rs_rank": 15,
+          "mansfield_rs": -4.75,
+          "dist_52w_high_pct": -11.85,
           "pkg1_backtest": {
-            "long_trades": 0,
-            "long_wins": 0,
-            "win_rate_pct": null,
-            "avg_return_pct": null,
-            "avg_r": null,
-            "profit_factor": null,
+            "long_trades": 2,
+            "long_wins": 1,
+            "win_rate_pct": 50.0,
+            "avg_return_pct": 5.4,
+            "avg_r": 0.18,
+            "profit_factor": 3.12,
             "warning_signals": 3,
             "warnings_accurate": 0,
             "warning_accuracy_pct": 0.0
@@ -617,7 +617,7 @@
             "pkg6_relative_strength": {
               "status": "bearish",
               "badge": "RS -5",
-              "rs_rank": 17
+              "rs_rank": 15
             }
           }
         },
@@ -661,9 +661,9 @@
       "ticker": "SMH",
       "group_id": "indexes",
       "group_name": "Indexes & ETFs",
-      "price": 448.65,
-      "change_pct": -0.67,
-      "last_bar_date": "2026-12-24",
+      "price": 451.88,
+      "change_pct": 0.72,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -672,19 +672,19 @@
           },
           "a_plus_setup": false,
           "wave_phase": "wave_2",
-          "rs_rank": 25,
-          "mansfield_rs": -12.14,
-          "dist_52w_high_pct": -33.04,
+          "rs_rank": 26,
+          "mansfield_rs": -11.35,
+          "dist_52w_high_pct": -32.56,
           "pkg1_backtest": {
-            "long_trades": 4,
-            "long_wins": 2,
-            "win_rate_pct": 50.0,
-            "avg_return_pct": 2.0,
-            "avg_r": -0.05,
-            "profit_factor": 1.13,
-            "warning_signals": 2,
+            "long_trades": 3,
+            "long_wins": 1,
+            "win_rate_pct": 33.3,
+            "avg_return_pct": -2.8,
+            "avg_r": -0.37,
+            "profit_factor": 0.85,
+            "warning_signals": 1,
             "warnings_accurate": 1,
-            "warning_accuracy_pct": 50.0
+            "warning_accuracy_pct": 100.0
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -694,8 +694,8 @@
             },
             "pkg6_relative_strength": {
               "status": "bearish",
-              "badge": "RS -12",
-              "rs_rank": 25
+              "badge": "RS -11",
+              "rs_rank": 26
             }
           }
         },
@@ -739,9 +739,9 @@
       "ticker": "SOXX",
       "group_id": "indexes",
       "group_name": "Indexes & ETFs",
-      "price": 141.76,
-      "change_pct": -0.96,
-      "last_bar_date": "2026-12-24",
+      "price": 142.61,
+      "change_pct": 0.6,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -751,18 +751,18 @@
           "a_plus_setup": false,
           "wave_phase": "wave_b",
           "rs_rank": 23,
-          "mansfield_rs": -8.86,
-          "dist_52w_high_pct": -35.02,
+          "mansfield_rs": -8.19,
+          "dist_52w_high_pct": -34.63,
           "pkg1_backtest": {
             "long_trades": 3,
-            "long_wins": 2,
-            "win_rate_pct": 66.7,
-            "avg_return_pct": 10.7,
-            "avg_r": 0.4,
-            "profit_factor": 2.1,
-            "warning_signals": 5,
-            "warnings_accurate": 3,
-            "warning_accuracy_pct": 60.0
+            "long_wins": 1,
+            "win_rate_pct": 33.3,
+            "avg_return_pct": 7.2,
+            "avg_r": -0.02,
+            "profit_factor": 1.78,
+            "warning_signals": 3,
+            "warnings_accurate": 1,
+            "warning_accuracy_pct": 33.3
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -772,7 +772,7 @@
             },
             "pkg6_relative_strength": {
               "status": "bearish",
-              "badge": "RS -9",
+              "badge": "RS -8",
               "rs_rank": 23
             }
           }
@@ -817,9 +817,9 @@
       "ticker": "DRAM",
       "group_id": "indexes",
       "group_name": "Indexes & ETFs",
-      "price": 40.37,
-      "change_pct": -1.27,
-      "last_bar_date": "2026-12-24",
+      "price": 39.97,
+      "change_pct": -0.99,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -829,8 +829,8 @@
           "a_plus_setup": false,
           "wave_phase": "wave_2",
           "rs_rank": 32,
-          "mansfield_rs": -22.18,
-          "dist_52w_high_pct": -50.37,
+          "mansfield_rs": -22.68,
+          "dist_52w_high_pct": -50.86,
           "pkg1_backtest": {
             "long_trades": 0,
             "long_wins": 0,
@@ -850,7 +850,7 @@
             },
             "pkg6_relative_strength": {
               "status": "bearish",
-              "badge": "RS -22",
+              "badge": "RS -23",
               "rs_rank": 32
             }
           }
@@ -895,9 +895,9 @@
       "ticker": "LYTE",
       "group_id": "indexes",
       "group_name": "Indexes & ETFs",
-      "price": 14.91,
-      "change_pct": -1.71,
-      "last_bar_date": "2026-12-24",
+      "price": 14.75,
+      "change_pct": -1.07,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -907,8 +907,8 @@
           "a_plus_setup": false,
           "wave_phase": "wave_2",
           "rs_rank": 35,
-          "mansfield_rs": -25.1,
-          "dist_52w_high_pct": -48.43,
+          "mansfield_rs": -25.53,
+          "dist_52w_high_pct": -48.98,
           "pkg1_backtest": {
             "long_trades": 0,
             "long_wins": 0,
@@ -928,7 +928,7 @@
             },
             "pkg6_relative_strength": {
               "status": "bearish",
-              "badge": "RS -25",
+              "badge": "RS -26",
               "rs_rank": 35
             }
           }
@@ -973,9 +973,9 @@
       "ticker": "LAZR",
       "group_id": "indexes",
       "group_name": "Indexes & ETFs",
-      "price": 31.33,
-      "change_pct": 0.03,
-      "last_bar_date": "2026-12-24",
+      "price": 30.99,
+      "change_pct": -1.09,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -984,9 +984,9 @@
           },
           "a_plus_setup": false,
           "wave_phase": "wave_c",
-          "rs_rank": 26,
-          "mansfield_rs": -15.7,
-          "dist_52w_high_pct": -38.35,
+          "rs_rank": 27,
+          "mansfield_rs": -16.31,
+          "dist_52w_high_pct": -39.02,
           "pkg1_backtest": {
             "long_trades": 0,
             "long_wins": 0,
@@ -1007,7 +1007,7 @@
             "pkg6_relative_strength": {
               "status": "bearish",
               "badge": "RS -16",
-              "rs_rank": 26
+              "rs_rank": 27
             }
           }
         },
@@ -1051,9 +1051,9 @@
       "ticker": "NCLD",
       "group_id": "indexes",
       "group_name": "Indexes & ETFs",
-      "price": 12.34,
-      "change_pct": 1.65,
-      "last_bar_date": "2026-12-24",
+      "price": 12.4,
+      "change_pct": 0.49,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -1061,10 +1061,10 @@
             "total": 2
           },
           "a_plus_setup": false,
-          "wave_phase": "wave_b",
-          "rs_rank": 42,
-          "mansfield_rs": -30.55,
-          "dist_52w_high_pct": -56.09,
+          "wave_phase": "wave_2",
+          "rs_rank": 41,
+          "mansfield_rs": -29.84,
+          "dist_52w_high_pct": -55.87,
           "pkg1_backtest": {
             "long_trades": 0,
             "long_wins": 0,
@@ -1079,13 +1079,13 @@
           "packages": {
             "pkg1_elliott_wave": {
               "status": "neutral",
-              "badge": "W-B Caution",
+              "badge": "W2 Deep (0.886)",
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {
               "status": "bearish",
-              "badge": "RS -31",
-              "rs_rank": 42
+              "badge": "RS -30",
+              "rs_rank": 41
             }
           }
         },
@@ -1129,9 +1129,9 @@
       "ticker": "UFO",
       "group_id": "indexes",
       "group_name": "Indexes & ETFs",
-      "price": 41.59,
-      "change_pct": -0.24,
-      "last_bar_date": "2026-12-24",
+      "price": 41.01,
+      "change_pct": -1.39,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -1140,19 +1140,19 @@
           },
           "a_plus_setup": false,
           "wave_phase": "wave_b",
-          "rs_rank": 21,
-          "mansfield_rs": -11.85,
-          "dist_52w_high_pct": -38.95,
+          "rs_rank": 22,
+          "mansfield_rs": -12.87,
+          "dist_52w_high_pct": -39.8,
           "pkg1_backtest": {
             "long_trades": 5,
             "long_wins": 4,
             "win_rate_pct": 80.0,
-            "avg_return_pct": 15.4,
-            "avg_r": 0.89,
-            "profit_factor": 7.37,
+            "avg_return_pct": 14.8,
+            "avg_r": 1.02,
+            "profit_factor": 6.21,
             "warning_signals": 1,
-            "warnings_accurate": 0,
-            "warning_accuracy_pct": 0.0
+            "warnings_accurate": 1,
+            "warning_accuracy_pct": 100.0
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -1162,8 +1162,8 @@
             },
             "pkg6_relative_strength": {
               "status": "bearish",
-              "badge": "RS -12",
-              "rs_rank": 21
+              "badge": "RS -13",
+              "rs_rank": 22
             }
           }
         },
@@ -1207,20 +1207,20 @@
       "ticker": "NASA",
       "group_id": "indexes",
       "group_name": "Indexes & ETFs",
-      "price": 20.59,
-      "change_pct": -1.1,
-      "last_bar_date": "2026-12-24",
+      "price": 20.25,
+      "change_pct": -1.65,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
-            "bullish": 0,
+            "bullish": 1,
             "total": 2
           },
           "a_plus_setup": false,
-          "wave_phase": "wave_b",
+          "wave_phase": "wave_2",
           "rs_rank": 28,
-          "mansfield_rs": -19.86,
-          "dist_52w_high_pct": -51.76,
+          "mansfield_rs": -20.91,
+          "dist_52w_high_pct": -52.55,
           "pkg1_backtest": {
             "long_trades": 0,
             "long_wins": 0,
@@ -1234,13 +1234,13 @@
           },
           "packages": {
             "pkg1_elliott_wave": {
-              "status": "neutral",
-              "badge": "W-B Caution",
+              "status": "bullish",
+              "badge": "W2 Reversing",
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {
               "status": "bearish",
-              "badge": "RS -20",
+              "badge": "RS -21",
               "rs_rank": 28
             }
           }
@@ -1285,9 +1285,9 @@
       "ticker": "WGMI",
       "group_id": "indexes",
       "group_name": "Indexes & ETFs",
-      "price": 23.17,
-      "change_pct": 1.85,
-      "last_bar_date": "2026-12-24",
+      "price": 23.27,
+      "change_pct": 0.43,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -1296,19 +1296,19 @@
           },
           "a_plus_setup": false,
           "wave_phase": "wave_c",
-          "rs_rank": 58,
-          "mansfield_rs": -48.86,
-          "dist_52w_high_pct": -69.89,
+          "rs_rank": 57,
+          "mansfield_rs": -48.43,
+          "dist_52w_high_pct": -69.76,
           "pkg1_backtest": {
             "long_trades": 4,
-            "long_wins": 1,
-            "win_rate_pct": 25.0,
-            "avg_return_pct": -13.2,
-            "avg_r": -0.33,
-            "profit_factor": 0.47,
-            "warning_signals": 5,
-            "warnings_accurate": 2,
-            "warning_accuracy_pct": 40.0
+            "long_wins": 2,
+            "win_rate_pct": 50.0,
+            "avg_return_pct": 17.8,
+            "avg_r": 0.08,
+            "profit_factor": 1.88,
+            "warning_signals": 3,
+            "warnings_accurate": 1,
+            "warning_accuracy_pct": 33.3
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -1318,8 +1318,8 @@
             },
             "pkg6_relative_strength": {
               "status": "bearish",
-              "badge": "RS -49",
-              "rs_rank": 58
+              "badge": "RS -48",
+              "rs_rank": 57
             }
           }
         },
@@ -1363,9 +1363,9 @@
       "ticker": "XBI",
       "group_id": "indexes",
       "group_name": "Indexes & ETFs",
-      "price": 157.14,
-      "change_pct": 0.0,
-      "last_bar_date": "2026-12-24",
+      "price": 155.3,
+      "change_pct": -1.17,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -1375,16 +1375,16 @@
           "a_plus_setup": false,
           "wave_phase": "wave_c",
           "rs_rank": 8,
-          "mansfield_rs": 7.63,
-          "dist_52w_high_pct": -7.5,
+          "mansfield_rs": 6.55,
+          "dist_52w_high_pct": -8.59,
           "pkg1_backtest": {
-            "long_trades": 1,
-            "long_wins": 1,
+            "long_trades": 2,
+            "long_wins": 2,
             "win_rate_pct": 100.0,
-            "avg_return_pct": 23.2,
+            "avg_return_pct": 21.4,
             "avg_r": 0.49,
             "profit_factor": 99.0,
-            "warning_signals": 2,
+            "warning_signals": 3,
             "warnings_accurate": 0,
             "warning_accuracy_pct": 0.0
           },
@@ -1441,9 +1441,9 @@
       "ticker": "EWY",
       "group_id": "indexes",
       "group_name": "Indexes & ETFs",
-      "price": 126.69,
-      "change_pct": -0.51,
-      "last_bar_date": "2026-12-24",
+      "price": 124.96,
+      "change_pct": -1.37,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -1452,19 +1452,19 @@
           },
           "a_plus_setup": false,
           "wave_phase": "wave_2",
-          "rs_rank": 24,
-          "mansfield_rs": -9.86,
-          "dist_52w_high_pct": -34.92,
+          "rs_rank": 25,
+          "mansfield_rs": -10.98,
+          "dist_52w_high_pct": -35.8,
           "pkg1_backtest": {
-            "long_trades": 3,
+            "long_trades": 2,
             "long_wins": 1,
-            "win_rate_pct": 33.3,
-            "avg_return_pct": 12.0,
-            "avg_r": -0.01,
-            "profit_factor": 1.78,
-            "warning_signals": 5,
-            "warnings_accurate": 2,
-            "warning_accuracy_pct": 40.0
+            "win_rate_pct": 50.0,
+            "avg_return_pct": 34.2,
+            "avg_r": 0.61,
+            "profit_factor": 5.93,
+            "warning_signals": 3,
+            "warnings_accurate": 1,
+            "warning_accuracy_pct": 33.3
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -1474,8 +1474,8 @@
             },
             "pkg6_relative_strength": {
               "status": "bearish",
-              "badge": "RS -10",
-              "rs_rank": 24
+              "badge": "RS -11",
+              "rs_rank": 25
             }
           }
         },
@@ -1519,9 +1519,9 @@
       "ticker": "AAPL",
       "group_id": "big-tech",
       "group_name": "Big Tech & AI Leaders",
-      "price": 345.67,
-      "change_pct": 0.95,
-      "last_bar_date": "2026-12-24",
+      "price": 343.76,
+      "change_pct": -0.55,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -1530,16 +1530,16 @@
           },
           "a_plus_setup": false,
           "wave_phase": "wave_5",
-          "rs_rank": 4,
-          "mansfield_rs": 11.92,
-          "dist_52w_high_pct": -4.2,
+          "rs_rank": 6,
+          "mansfield_rs": 11.48,
+          "dist_52w_high_pct": -4.73,
           "pkg1_backtest": {
             "long_trades": 2,
-            "long_wins": 0,
-            "win_rate_pct": 0.0,
-            "avg_return_pct": -14.2,
-            "avg_r": -1.75,
-            "profit_factor": 0.0,
+            "long_wins": 1,
+            "win_rate_pct": 50.0,
+            "avg_return_pct": -3.2,
+            "avg_r": -0.36,
+            "profit_factor": 0.71,
             "warning_signals": 4,
             "warnings_accurate": 1,
             "warning_accuracy_pct": 25.0
@@ -1552,8 +1552,8 @@
             },
             "pkg6_relative_strength": {
               "status": "bullish",
-              "badge": "RS +12",
-              "rs_rank": 4
+              "badge": "RS +11",
+              "rs_rank": 6
             }
           }
         },
@@ -1597,9 +1597,9 @@
       "ticker": "MSFT",
       "group_id": "big-tech",
       "group_name": "Big Tech & AI Leaders",
-      "price": 466.63,
-      "change_pct": 1.4,
-      "last_bar_date": "2026-12-24",
+      "price": 463.73,
+      "change_pct": -0.62,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -1608,16 +1608,16 @@
           },
           "a_plus_setup": false,
           "wave_phase": "wave_4",
-          "rs_rank": 13,
-          "mansfield_rs": 2.27,
-          "dist_52w_high_pct": -16.38,
+          "rs_rank": 11,
+          "mansfield_rs": 1.91,
+          "dist_52w_high_pct": -16.9,
           "pkg1_backtest": {
             "long_trades": 3,
-            "long_wins": 2,
-            "win_rate_pct": 66.7,
-            "avg_return_pct": -3.5,
-            "avg_r": 0.18,
-            "profit_factor": 0.51,
+            "long_wins": 1,
+            "win_rate_pct": 33.3,
+            "avg_return_pct": -10.0,
+            "avg_r": -0.54,
+            "profit_factor": 0.21,
             "warning_signals": 1,
             "warnings_accurate": 0,
             "warning_accuracy_pct": 0.0
@@ -1631,7 +1631,7 @@
             "pkg6_relative_strength": {
               "status": "neutral",
               "badge": "RS Improving",
-              "rs_rank": 13
+              "rs_rank": 11
             }
           }
         },
@@ -1675,9 +1675,9 @@
       "ticker": "NVDA",
       "group_id": "big-tech",
       "group_name": "Big Tech & AI Leaders",
-      "price": 141.83,
-      "change_pct": 0.72,
-      "last_bar_date": "2026-12-24",
+      "price": 141.85,
+      "change_pct": 0.01,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -1687,18 +1687,18 @@
           "a_plus_setup": false,
           "wave_phase": "wave_b",
           "rs_rank": 37,
-          "mansfield_rs": -28.98,
-          "dist_52w_high_pct": -41.63,
+          "mansfield_rs": -28.72,
+          "dist_52w_high_pct": -41.62,
           "pkg1_backtest": {
             "long_trades": 2,
-            "long_wins": 2,
-            "win_rate_pct": 100.0,
-            "avg_return_pct": 10.1,
-            "avg_r": 0.2,
-            "profit_factor": 99.0,
-            "warning_signals": 4,
-            "warnings_accurate": 3,
-            "warning_accuracy_pct": 75.0
+            "long_wins": 1,
+            "win_rate_pct": 50.0,
+            "avg_return_pct": -1.1,
+            "avg_r": -0.01,
+            "profit_factor": 0.76,
+            "warning_signals": 5,
+            "warnings_accurate": 5,
+            "warning_accuracy_pct": 100.0
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -1753,9 +1753,9 @@
       "ticker": "AMZN",
       "group_id": "big-tech",
       "group_name": "Big Tech & AI Leaders",
-      "price": 274.21,
-      "change_pct": 0.35,
-      "last_bar_date": "2026-12-24",
+      "price": 274.04,
+      "change_pct": -0.06,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -1764,16 +1764,16 @@
           },
           "a_plus_setup": false,
           "wave_phase": "wave_2",
-          "rs_rank": 5,
-          "mansfield_rs": 9.01,
-          "dist_52w_high_pct": -4.52,
+          "rs_rank": 4,
+          "mansfield_rs": 9.15,
+          "dist_52w_high_pct": -4.58,
           "pkg1_backtest": {
             "long_trades": 4,
             "long_wins": 3,
             "win_rate_pct": 75.0,
-            "avg_return_pct": 10.9,
-            "avg_r": 1.1,
-            "profit_factor": 23.95,
+            "avg_return_pct": 9.2,
+            "avg_r": 0.29,
+            "profit_factor": 4.26,
             "warning_signals": 0,
             "warnings_accurate": 0,
             "warning_accuracy_pct": null
@@ -1787,7 +1787,7 @@
             "pkg6_relative_strength": {
               "status": "bullish",
               "badge": "RS Leader",
-              "rs_rank": 5
+              "rs_rank": 4
             }
           }
         },
@@ -1831,9 +1831,9 @@
       "ticker": "META",
       "group_id": "big-tech",
       "group_name": "Big Tech & AI Leaders",
-      "price": 736.89,
-      "change_pct": 0.91,
-      "last_bar_date": "2026-12-24",
+      "price": 729.11,
+      "change_pct": -1.06,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -1842,16 +1842,16 @@
           },
           "a_plus_setup": false,
           "wave_phase": "wave_2",
-          "rs_rank": 6,
-          "mansfield_rs": 13.1,
-          "dist_52w_high_pct": -5.43,
+          "rs_rank": 5,
+          "mansfield_rs": 12.15,
+          "dist_52w_high_pct": -6.43,
           "pkg1_backtest": {
-            "long_trades": 3,
-            "long_wins": 2,
-            "win_rate_pct": 66.7,
-            "avg_return_pct": -1.1,
-            "avg_r": 0.28,
-            "profit_factor": 0.79,
+            "long_trades": 4,
+            "long_wins": 1,
+            "win_rate_pct": 25.0,
+            "avg_return_pct": -7.2,
+            "avg_r": -0.12,
+            "profit_factor": 0.3,
             "warning_signals": 1,
             "warnings_accurate": 0,
             "warning_accuracy_pct": 0.0
@@ -1864,8 +1864,8 @@
             },
             "pkg6_relative_strength": {
               "status": "bullish",
-              "badge": "RS +13",
-              "rs_rank": 6
+              "badge": "RS +12",
+              "rs_rank": 5
             }
           }
         },
@@ -1909,9 +1909,9 @@
       "ticker": "GOOG",
       "group_id": "big-tech",
       "group_name": "Big Tech & AI Leaders",
-      "price": 289.2,
-      "change_pct": 1.3,
-      "last_bar_date": "2026-12-24",
+      "price": 285.76,
+      "change_pct": -1.19,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -1920,17 +1920,17 @@
           },
           "a_plus_setup": false,
           "wave_phase": "wave_3",
-          "rs_rank": 22,
-          "mansfield_rs": -14.15,
-          "dist_52w_high_pct": -28.35,
+          "rs_rank": 24,
+          "mansfield_rs": -14.93,
+          "dist_52w_high_pct": -29.21,
           "pkg1_backtest": {
-            "long_trades": 3,
-            "long_wins": 1,
-            "win_rate_pct": 33.3,
-            "avg_return_pct": -3.4,
-            "avg_r": -0.51,
-            "profit_factor": 0.67,
-            "warning_signals": 2,
+            "long_trades": 4,
+            "long_wins": 3,
+            "win_rate_pct": 75.0,
+            "avg_return_pct": 5.3,
+            "avg_r": 0.17,
+            "profit_factor": 2.04,
+            "warning_signals": 1,
             "warnings_accurate": 0,
             "warning_accuracy_pct": 0.0
           },
@@ -1942,8 +1942,8 @@
             },
             "pkg6_relative_strength": {
               "status": "bearish",
-              "badge": "RS -14",
-              "rs_rank": 22
+              "badge": "RS -15",
+              "rs_rank": 24
             }
           }
         },
@@ -1987,35 +1987,35 @@
       "ticker": "TSLA",
       "group_id": "big-tech",
       "group_name": "Big Tech & AI Leaders",
-      "price": 393.52,
-      "change_pct": -0.13,
-      "last_bar_date": "2026-12-24",
+      "price": 385.83,
+      "change_pct": -1.95,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
-            "bullish": 0,
+            "bullish": 1,
             "total": 2
           },
           "a_plus_setup": false,
-          "wave_phase": "wave_2",
+          "wave_phase": "wave_c",
           "rs_rank": 12,
-          "mansfield_rs": -1.63,
-          "dist_52w_high_pct": -19.84,
+          "mansfield_rs": -3.2,
+          "dist_52w_high_pct": -21.11,
           "pkg1_backtest": {
-            "long_trades": 5,
+            "long_trades": 6,
             "long_wins": 2,
-            "win_rate_pct": 40.0,
-            "avg_return_pct": -11.2,
-            "avg_r": -0.47,
-            "profit_factor": 0.32,
+            "win_rate_pct": 33.3,
+            "avg_return_pct": 0.6,
+            "avg_r": -0.09,
+            "profit_factor": 1.06,
             "warning_signals": 1,
             "warnings_accurate": 0,
             "warning_accuracy_pct": 0.0
           },
           "packages": {
             "pkg1_elliott_wave": {
-              "status": "neutral",
-              "badge": "W2 Deep (0.886)",
+              "status": "bullish",
+              "badge": "Wave C Zone",
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {
@@ -2065,9 +2065,9 @@
       "ticker": "BABA",
       "group_id": "big-tech",
       "group_name": "Big Tech & AI Leaders",
-      "price": 85.29,
-      "change_pct": 0.2,
-      "last_bar_date": "2026-12-24",
+      "price": 83.26,
+      "change_pct": -2.38,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -2075,31 +2075,31 @@
             "total": 2
           },
           "a_plus_setup": false,
-          "wave_phase": "wave_b",
-          "rs_rank": 39,
-          "mansfield_rs": -32.21,
-          "dist_52w_high_pct": -52.47,
+          "wave_phase": "wave_c",
+          "rs_rank": 38,
+          "mansfield_rs": -33.52,
+          "dist_52w_high_pct": -53.6,
           "pkg1_backtest": {
-            "long_trades": 3,
-            "long_wins": 2,
-            "win_rate_pct": 66.7,
-            "avg_return_pct": 20.7,
-            "avg_r": 0.63,
-            "profit_factor": 3.46,
-            "warning_signals": 3,
-            "warnings_accurate": 2,
-            "warning_accuracy_pct": 66.7
+            "long_trades": 4,
+            "long_wins": 1,
+            "win_rate_pct": 25.0,
+            "avg_return_pct": -0.7,
+            "avg_r": 0.26,
+            "profit_factor": 0.95,
+            "warning_signals": 5,
+            "warnings_accurate": 3,
+            "warning_accuracy_pct": 60.0
           },
           "packages": {
             "pkg1_elliott_wave": {
-              "status": "bearish",
-              "badge": "Wave B Trap",
+              "status": "neutral",
+              "badge": "Wave C Zone",
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {
               "status": "bearish",
-              "badge": "RS -32",
-              "rs_rank": 39
+              "badge": "RS -34",
+              "rs_rank": 38
             }
           }
         },
@@ -2143,9 +2143,9 @@
       "ticker": "RDDT",
       "group_id": "big-tech",
       "group_name": "Big Tech & AI Leaders",
-      "price": 115.27,
-      "change_pct": -0.16,
-      "last_bar_date": "2026-12-24",
+      "price": 112.08,
+      "change_pct": -2.77,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -2154,16 +2154,16 @@
           },
           "a_plus_setup": false,
           "wave_phase": "wave_b",
-          "rs_rank": 33,
-          "mansfield_rs": -27.63,
-          "dist_52w_high_pct": -56.25,
+          "rs_rank": 36,
+          "mansfield_rs": -29.24,
+          "dist_52w_high_pct": -57.46,
           "pkg1_backtest": {
             "long_trades": 4,
-            "long_wins": 1,
-            "win_rate_pct": 25.0,
-            "avg_return_pct": -5.1,
-            "avg_r": -0.34,
-            "profit_factor": 0.8,
+            "long_wins": 2,
+            "win_rate_pct": 50.0,
+            "avg_return_pct": 9.8,
+            "avg_r": 0.25,
+            "profit_factor": 1.61,
             "warning_signals": 4,
             "warnings_accurate": 3,
             "warning_accuracy_pct": 75.0
@@ -2176,8 +2176,8 @@
             },
             "pkg6_relative_strength": {
               "status": "bearish",
-              "badge": "RS -28",
-              "rs_rank": 33
+              "badge": "RS -29",
+              "rs_rank": 36
             }
           }
         },
@@ -2221,9 +2221,9 @@
       "ticker": "ANT",
       "group_id": "big-tech",
       "group_name": "Big Tech & AI Leaders",
-      "price": 157.05,
-      "change_pct": 2.71,
-      "last_bar_date": "2026-12-24",
+      "price": 154.16,
+      "change_pct": -1.84,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -2233,8 +2233,8 @@
           "a_plus_setup": false,
           "wave_phase": "wave_3",
           "rs_rank": 3,
-          "mansfield_rs": 20.89,
-          "dist_52w_high_pct": -2.98,
+          "mansfield_rs": 17.87,
+          "dist_52w_high_pct": -4.76,
           "pkg1_backtest": {
             "long_trades": 0,
             "long_wins": 0,
@@ -2254,7 +2254,7 @@
             },
             "pkg6_relative_strength": {
               "status": "bullish",
-              "badge": "RS +21",
+              "badge": "RS +18",
               "rs_rank": 3
             }
           }
@@ -2299,9 +2299,9 @@
       "ticker": "AMD",
       "group_id": "semiconductors",
       "group_name": "Semiconductors & Memory",
-      "price": 481.1,
-      "change_pct": -1.34,
-      "last_bar_date": "2026-12-24",
+      "price": 484.13,
+      "change_pct": 0.63,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -2311,18 +2311,18 @@
           "a_plus_setup": false,
           "wave_phase": "wave_b",
           "rs_rank": 9,
-          "mansfield_rs": 16.6,
-          "dist_52w_high_pct": -26.94,
+          "mansfield_rs": 17.31,
+          "dist_52w_high_pct": -26.48,
           "pkg1_backtest": {
-            "long_trades": 5,
-            "long_wins": 3,
-            "win_rate_pct": 60.0,
-            "avg_return_pct": 29.6,
-            "avg_r": 1.19,
-            "profit_factor": 9.87,
-            "warning_signals": 5,
-            "warnings_accurate": 3,
-            "warning_accuracy_pct": 60.0
+            "long_trades": 4,
+            "long_wins": 2,
+            "win_rate_pct": 50.0,
+            "avg_return_pct": 11.5,
+            "avg_r": 0.4,
+            "profit_factor": 2.51,
+            "warning_signals": 6,
+            "warnings_accurate": 5,
+            "warning_accuracy_pct": 83.3
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -2377,27 +2377,27 @@
       "ticker": "AVGO",
       "group_id": "semiconductors",
       "group_name": "Semiconductors & Memory",
-      "price": 398.38,
-      "change_pct": -0.32,
-      "last_bar_date": "2026-12-24",
+      "price": 404.12,
+      "change_pct": 1.44,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
-            "bullish": 1,
+            "bullish": 2,
             "total": 2
           },
           "a_plus_setup": false,
           "wave_phase": "wave_3",
           "rs_rank": 7,
-          "mansfield_rs": 7.72,
-          "dist_52w_high_pct": -19.1,
+          "mansfield_rs": 9.48,
+          "dist_52w_high_pct": -17.93,
           "pkg1_backtest": {
             "long_trades": 3,
             "long_wins": 1,
             "win_rate_pct": 33.3,
-            "avg_return_pct": -5.9,
-            "avg_r": -0.6,
-            "profit_factor": 0.5,
+            "avg_return_pct": 9.9,
+            "avg_r": -0.29,
+            "profit_factor": 1.88,
             "warning_signals": 3,
             "warnings_accurate": 2,
             "warning_accuracy_pct": 66.7
@@ -2409,8 +2409,8 @@
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {
-              "status": "neutral",
-              "badge": "RS Improving",
+              "status": "bullish",
+              "badge": "RS Leader",
               "rs_rank": 7
             }
           }
@@ -2455,9 +2455,9 @@
       "ticker": "ARM",
       "group_id": "semiconductors",
       "group_name": "Semiconductors & Memory",
-      "price": 184.79,
-      "change_pct": -1.5,
-      "last_bar_date": "2026-12-24",
+      "price": 187.12,
+      "change_pct": 1.26,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -2466,19 +2466,19 @@
           },
           "a_plus_setup": false,
           "wave_phase": "wave_b",
-          "rs_rank": 30,
-          "mansfield_rs": -14.94,
-          "dist_52w_high_pct": -59.18,
+          "rs_rank": 29,
+          "mansfield_rs": -13.78,
+          "dist_52w_high_pct": -58.67,
           "pkg1_backtest": {
-            "long_trades": 3,
+            "long_trades": 4,
             "long_wins": 1,
-            "win_rate_pct": 33.3,
-            "avg_return_pct": -16.4,
-            "avg_r": -0.14,
-            "profit_factor": 0.27,
-            "warning_signals": 6,
-            "warnings_accurate": 5,
-            "warning_accuracy_pct": 83.3
+            "win_rate_pct": 25.0,
+            "avg_return_pct": -21.8,
+            "avg_r": -0.55,
+            "profit_factor": 0.1,
+            "warning_signals": 5,
+            "warnings_accurate": 4,
+            "warning_accuracy_pct": 80.0
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -2488,8 +2488,8 @@
             },
             "pkg6_relative_strength": {
               "status": "bearish",
-              "badge": "RS -15",
-              "rs_rank": 30
+              "badge": "RS -14",
+              "rs_rank": 29
             }
           }
         },
@@ -2533,41 +2533,41 @@
       "ticker": "INTC",
       "group_id": "semiconductors",
       "group_name": "Semiconductors & Memory",
-      "price": 57.07,
-      "change_pct": -1.6,
-      "last_bar_date": "2026-12-24",
+      "price": 58.44,
+      "change_pct": 2.4,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
-            "bullish": 0,
+            "bullish": 1,
             "total": 2
           },
           "a_plus_setup": false,
-          "wave_phase": "wave_2",
-          "rs_rank": 44,
-          "mansfield_rs": -29.4,
-          "dist_52w_high_pct": -59.91,
+          "wave_phase": "wave_c",
+          "rs_rank": 40,
+          "mansfield_rs": -27.61,
+          "dist_52w_high_pct": -58.95,
           "pkg1_backtest": {
-            "long_trades": 5,
+            "long_trades": 4,
             "long_wins": 4,
-            "win_rate_pct": 80.0,
-            "avg_return_pct": 25.4,
-            "avg_r": 0.87,
-            "profit_factor": 7.95,
-            "warning_signals": 4,
-            "warnings_accurate": 4,
-            "warning_accuracy_pct": 100.0
+            "win_rate_pct": 100.0,
+            "avg_return_pct": 34.4,
+            "avg_r": 1.27,
+            "profit_factor": 99.0,
+            "warning_signals": 3,
+            "warnings_accurate": 2,
+            "warning_accuracy_pct": 66.7
           },
           "packages": {
             "pkg1_elliott_wave": {
-              "status": "neutral",
-              "badge": "W2 Counter-Trend",
+              "status": "bullish",
+              "badge": "Wave C Zone",
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {
               "status": "bearish",
-              "badge": "RS -29",
-              "rs_rank": 44
+              "badge": "RS -28",
+              "rs_rank": 40
             }
           }
         },
@@ -2611,9 +2611,9 @@
       "ticker": "MU",
       "group_id": "semiconductors",
       "group_name": "Semiconductors & Memory",
-      "price": 760.19,
-      "change_pct": -1.41,
-      "last_bar_date": "2026-12-24",
+      "price": 746.26,
+      "change_pct": -1.81,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -2622,19 +2622,19 @@
           },
           "a_plus_setup": false,
           "wave_phase": "wave_2",
-          "rs_rank": 19,
-          "mansfield_rs": 4.36,
-          "dist_52w_high_pct": -39.41,
+          "rs_rank": 21,
+          "mansfield_rs": 2.45,
+          "dist_52w_high_pct": -40.51,
           "pkg1_backtest": {
-            "long_trades": 4,
+            "long_trades": 5,
             "long_wins": 3,
-            "win_rate_pct": 75.0,
-            "avg_return_pct": 44.7,
-            "avg_r": 0.99,
-            "profit_factor": 8.91,
-            "warning_signals": 4,
-            "warnings_accurate": 2,
-            "warning_accuracy_pct": 50.0
+            "win_rate_pct": 60.0,
+            "avg_return_pct": 26.0,
+            "avg_r": 0.43,
+            "profit_factor": 3.74,
+            "warning_signals": 3,
+            "warnings_accurate": 1,
+            "warning_accuracy_pct": 33.3
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -2644,8 +2644,8 @@
             },
             "pkg6_relative_strength": {
               "status": "bearish",
-              "badge": "RS 4",
-              "rs_rank": 19
+              "badge": "RS 2",
+              "rs_rank": 21
             }
           }
         },
@@ -2689,9 +2689,9 @@
       "ticker": "SNDK",
       "group_id": "semiconductors",
       "group_name": "Semiconductors & Memory",
-      "price": 87.46,
-      "change_pct": 0.17,
-      "last_bar_date": "2026-12-24",
+      "price": 87.7,
+      "change_pct": 0.27,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -2700,9 +2700,9 @@
           },
           "a_plus_setup": false,
           "wave_phase": "wave_2",
-          "rs_rank": 51,
-          "mansfield_rs": -38.87,
-          "dist_52w_high_pct": -70.28,
+          "rs_rank": 50,
+          "mansfield_rs": -38.66,
+          "dist_52w_high_pct": -70.2,
           "pkg1_backtest": {
             "long_trades": 3,
             "long_wins": 2,
@@ -2723,7 +2723,7 @@
             "pkg6_relative_strength": {
               "status": "bearish",
               "badge": "RS -39",
-              "rs_rank": 51
+              "rs_rank": 50
             }
           }
         },
@@ -2767,9 +2767,9 @@
       "ticker": "TSEM",
       "group_id": "semiconductors",
       "group_name": "Semiconductors & Memory",
-      "price": 133.07,
-      "change_pct": -3.71,
-      "last_bar_date": "2026-12-24",
+      "price": 132.37,
+      "change_pct": -0.53,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -2777,31 +2777,31 @@
             "total": 2
           },
           "a_plus_setup": false,
-          "wave_phase": "wave_b",
-          "rs_rank": 41,
-          "mansfield_rs": -31.37,
-          "dist_52w_high_pct": -58.41,
+          "wave_phase": "wave_2",
+          "rs_rank": 43,
+          "mansfield_rs": -31.58,
+          "dist_52w_high_pct": -58.63,
           "pkg1_backtest": {
-            "long_trades": 5,
+            "long_trades": 3,
             "long_wins": 3,
-            "win_rate_pct": 60.0,
-            "avg_return_pct": 6.8,
-            "avg_r": 0.28,
-            "profit_factor": 1.61,
+            "win_rate_pct": 100.0,
+            "avg_return_pct": 14.6,
+            "avg_r": 0.68,
+            "profit_factor": 99.0,
             "warning_signals": 4,
-            "warnings_accurate": 1,
-            "warning_accuracy_pct": 25.0
+            "warnings_accurate": 3,
+            "warning_accuracy_pct": 75.0
           },
           "packages": {
             "pkg1_elliott_wave": {
-              "status": "bearish",
-              "badge": "Wave B Trap",
+              "status": "neutral",
+              "badge": "W2 Counter-Trend",
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {
               "status": "bearish",
-              "badge": "RS -31",
-              "rs_rank": 41
+              "badge": "RS -32",
+              "rs_rank": 43
             }
           }
         },
@@ -2845,9 +2845,9 @@
       "ticker": "INDI",
       "group_id": "semiconductors",
       "group_name": "Semiconductors & Memory",
-      "price": 1.61,
-      "change_pct": -3.01,
-      "last_bar_date": "2026-12-24",
+      "price": 1.63,
+      "change_pct": 1.24,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -2856,19 +2856,19 @@
           },
           "a_plus_setup": false,
           "wave_phase": "wave_c",
-          "rs_rank": 59,
-          "mansfield_rs": -52.44,
-          "dist_52w_high_pct": -70.65,
+          "rs_rank": 58,
+          "mansfield_rs": -51.6,
+          "dist_52w_high_pct": -70.28,
           "pkg1_backtest": {
             "long_trades": 4,
             "long_wins": 2,
             "win_rate_pct": 50.0,
-            "avg_return_pct": -4.7,
-            "avg_r": -0.1,
-            "profit_factor": 0.79,
-            "warning_signals": 6,
-            "warnings_accurate": 2,
-            "warning_accuracy_pct": 33.3
+            "avg_return_pct": -3.7,
+            "avg_r": -0.18,
+            "profit_factor": 0.82,
+            "warning_signals": 5,
+            "warnings_accurate": 3,
+            "warning_accuracy_pct": 60.0
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -2879,7 +2879,7 @@
             "pkg6_relative_strength": {
               "status": "bearish",
               "badge": "RS -52",
-              "rs_rank": 59
+              "rs_rank": 58
             }
           }
         },
@@ -2923,9 +2923,9 @@
       "ticker": "NVTS",
       "group_id": "semiconductors",
       "group_name": "Semiconductors & Memory",
-      "price": 7.09,
-      "change_pct": 0.0,
-      "last_bar_date": "2026-12-24",
+      "price": 7.01,
+      "change_pct": -1.13,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -2935,18 +2935,18 @@
           "a_plus_setup": false,
           "wave_phase": "wave_2",
           "rs_rank": 52,
-          "mansfield_rs": -43.22,
-          "dist_52w_high_pct": -79.25,
+          "mansfield_rs": -43.71,
+          "dist_52w_high_pct": -79.48,
           "pkg1_backtest": {
-            "long_trades": 7,
-            "long_wins": 4,
-            "win_rate_pct": 57.1,
-            "avg_return_pct": 22.8,
-            "avg_r": 0.34,
-            "profit_factor": 2.43,
-            "warning_signals": 5,
-            "warnings_accurate": 3,
-            "warning_accuracy_pct": 60.0
+            "long_trades": 5,
+            "long_wins": 2,
+            "win_rate_pct": 40.0,
+            "avg_return_pct": 1.5,
+            "avg_r": -0.11,
+            "profit_factor": 1.05,
+            "warning_signals": 3,
+            "warnings_accurate": 2,
+            "warning_accuracy_pct": 66.7
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -2956,7 +2956,7 @@
             },
             "pkg6_relative_strength": {
               "status": "bearish",
-              "badge": "RS -43",
+              "badge": "RS -44",
               "rs_rank": 52
             }
           }
@@ -3001,9 +3001,9 @@
       "ticker": "AEHR",
       "group_id": "semiconductors",
       "group_name": "Semiconductors & Memory",
-      "price": 50.7,
-      "change_pct": -3.69,
-      "last_bar_date": "2026-12-24",
+      "price": 50.23,
+      "change_pct": -0.93,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -3012,19 +3012,19 @@
           },
           "a_plus_setup": false,
           "wave_phase": "wave_2",
-          "rs_rank": 40,
-          "mansfield_rs": -26.32,
-          "dist_52w_high_pct": -65.6,
+          "rs_rank": 42,
+          "mansfield_rs": -26.95,
+          "dist_52w_high_pct": -65.92,
           "pkg1_backtest": {
-            "long_trades": 3,
+            "long_trades": 5,
             "long_wins": 2,
-            "win_rate_pct": 66.7,
-            "avg_return_pct": 38.4,
-            "avg_r": 0.79,
-            "profit_factor": 3.73,
-            "warning_signals": 5,
-            "warnings_accurate": 2,
-            "warning_accuracy_pct": 40.0
+            "win_rate_pct": 40.0,
+            "avg_return_pct": 1.1,
+            "avg_r": 0.08,
+            "profit_factor": 1.05,
+            "warning_signals": 4,
+            "warnings_accurate": 3,
+            "warning_accuracy_pct": 75.0
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -3034,8 +3034,8 @@
             },
             "pkg6_relative_strength": {
               "status": "bearish",
-              "badge": "RS -26",
-              "rs_rank": 40
+              "badge": "RS -27",
+              "rs_rank": 42
             }
           }
         },
@@ -3079,9 +3079,9 @@
       "ticker": "TRT",
       "group_id": "semiconductors",
       "group_name": "Semiconductors & Memory",
-      "price": 4.3,
-      "change_pct": 2.14,
-      "last_bar_date": "2026-12-24",
+      "price": 4.19,
+      "change_pct": -2.56,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -3089,31 +3089,31 @@
             "total": 2
           },
           "a_plus_setup": false,
-          "wave_phase": "wave_b",
-          "rs_rank": 54,
-          "mansfield_rs": -48.11,
-          "dist_52w_high_pct": -79.89,
+          "wave_phase": "complex_wxy",
+          "rs_rank": 56,
+          "mansfield_rs": -49.26,
+          "dist_52w_high_pct": -80.4,
           "pkg1_backtest": {
-            "long_trades": 4,
-            "long_wins": 3,
-            "win_rate_pct": 75.0,
-            "avg_return_pct": 29.6,
-            "avg_r": 1.04,
-            "profit_factor": 2.94,
-            "warning_signals": 4,
-            "warnings_accurate": 4,
+            "long_trades": 2,
+            "long_wins": 2,
+            "win_rate_pct": 100.0,
+            "avg_return_pct": 66.0,
+            "avg_r": 1.68,
+            "profit_factor": 99.0,
+            "warning_signals": 3,
+            "warnings_accurate": 3,
             "warning_accuracy_pct": 100.0
           },
           "packages": {
             "pkg1_elliott_wave": {
               "status": "bearish",
-              "badge": "Wave B Trap",
+              "badge": "W\u2013X\u2013Y Alert",
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {
               "status": "bearish",
-              "badge": "RS -48",
-              "rs_rank": 54
+              "badge": "RS -49",
+              "rs_rank": 56
             }
           }
         },
@@ -3157,9 +3157,9 @@
       "ticker": "ALAB",
       "group_id": "ai-datacenters",
       "group_name": "AI Datacenters & Neocloud",
-      "price": 207.05,
-      "change_pct": -2.32,
-      "last_bar_date": "2026-12-24",
+      "price": 208.85,
+      "change_pct": 0.87,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -3169,18 +3169,18 @@
           "a_plus_setup": false,
           "wave_phase": "wave_2",
           "rs_rank": 31,
-          "mansfield_rs": -15.89,
-          "dist_52w_high_pct": -58.55,
+          "mansfield_rs": -15.0,
+          "dist_52w_high_pct": -58.19,
           "pkg1_backtest": {
-            "long_trades": 3,
-            "long_wins": 0,
-            "win_rate_pct": 0.0,
-            "avg_return_pct": -34.1,
-            "avg_r": -0.49,
-            "profit_factor": 0.0,
-            "warning_signals": 4,
+            "long_trades": 5,
+            "long_wins": 2,
+            "win_rate_pct": 40.0,
+            "avg_return_pct": 8.3,
+            "avg_r": 0.3,
+            "profit_factor": 1.34,
+            "warning_signals": 3,
             "warnings_accurate": 3,
-            "warning_accuracy_pct": 75.0
+            "warning_accuracy_pct": 100.0
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -3190,7 +3190,7 @@
             },
             "pkg6_relative_strength": {
               "status": "bearish",
-              "badge": "RS -16",
+              "badge": "RS -15",
               "rs_rank": 31
             }
           }
@@ -3235,9 +3235,9 @@
       "ticker": "OSS",
       "group_id": "ai-datacenters",
       "group_name": "AI Datacenters & Neocloud",
-      "price": 6.03,
-      "change_pct": -0.33,
-      "last_bar_date": "2026-12-24",
+      "price": 6.22,
+      "change_pct": 3.15,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -3246,16 +3246,16 @@
           },
           "a_plus_setup": false,
           "wave_phase": "wave_b",
-          "rs_rank": 48,
-          "mansfield_rs": -41.94,
-          "dist_52w_high_pct": -71.12,
+          "rs_rank": 47,
+          "mansfield_rs": -39.94,
+          "dist_52w_high_pct": -70.21,
           "pkg1_backtest": {
-            "long_trades": 8,
+            "long_trades": 7,
             "long_wins": 6,
-            "win_rate_pct": 75.0,
-            "avg_return_pct": 12.8,
-            "avg_r": 0.48,
-            "profit_factor": 2.65,
+            "win_rate_pct": 85.7,
+            "avg_return_pct": 25.6,
+            "avg_r": 0.82,
+            "profit_factor": 4.68,
             "warning_signals": 3,
             "warnings_accurate": 2,
             "warning_accuracy_pct": 66.7
@@ -3268,8 +3268,8 @@
             },
             "pkg6_relative_strength": {
               "status": "bearish",
-              "badge": "RS -42",
-              "rs_rank": 48
+              "badge": "RS -40",
+              "rs_rank": 47
             }
           }
         },
@@ -3313,9 +3313,9 @@
       "ticker": "VRT",
       "group_id": "ai-datacenters",
       "group_name": "AI Datacenters & Neocloud",
-      "price": 185.55,
-      "change_pct": -0.76,
-      "last_bar_date": "2026-12-24",
+      "price": 187.58,
+      "change_pct": 1.09,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -3324,19 +3324,19 @@
           },
           "a_plus_setup": false,
           "wave_phase": "wave_c",
-          "rs_rank": 34,
-          "mansfield_rs": -28.32,
-          "dist_52w_high_pct": -51.11,
+          "rs_rank": 33,
+          "mansfield_rs": -27.38,
+          "dist_52w_high_pct": -50.58,
           "pkg1_backtest": {
-            "long_trades": 6,
+            "long_trades": 5,
             "long_wins": 1,
-            "win_rate_pct": 16.7,
-            "avg_return_pct": -13.3,
-            "avg_r": -0.64,
-            "profit_factor": 0.36,
-            "warning_signals": 5,
+            "win_rate_pct": 20.0,
+            "avg_return_pct": -20.0,
+            "avg_r": -0.63,
+            "profit_factor": 0.14,
+            "warning_signals": 4,
             "warnings_accurate": 3,
-            "warning_accuracy_pct": 60.0
+            "warning_accuracy_pct": 75.0
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -3346,8 +3346,8 @@
             },
             "pkg6_relative_strength": {
               "status": "bearish",
-              "badge": "RS -28",
-              "rs_rank": 34
+              "badge": "RS -27",
+              "rs_rank": 33
             }
           }
         },
@@ -3391,9 +3391,9 @@
       "ticker": "ANET",
       "group_id": "ai-datacenters",
       "group_name": "AI Datacenters & Neocloud",
-      "price": 234.54,
-      "change_pct": 1.17,
-      "last_bar_date": "2026-12-24",
+      "price": 234.69,
+      "change_pct": 0.06,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -3403,18 +3403,18 @@
           "a_plus_setup": false,
           "wave_phase": "wave_2",
           "rs_rank": 2,
-          "mansfield_rs": 37.31,
-          "dist_52w_high_pct": -0.72,
+          "mansfield_rs": 37.4,
+          "dist_52w_high_pct": -0.65,
           "pkg1_backtest": {
             "long_trades": 4,
-            "long_wins": 3,
-            "win_rate_pct": 75.0,
-            "avg_return_pct": 14.8,
-            "avg_r": 0.47,
-            "profit_factor": 2.97,
-            "warning_signals": 5,
+            "long_wins": 2,
+            "win_rate_pct": 50.0,
+            "avg_return_pct": 6.2,
+            "avg_r": 0.12,
+            "profit_factor": 1.81,
+            "warning_signals": 3,
             "warnings_accurate": 2,
-            "warning_accuracy_pct": 40.0
+            "warning_accuracy_pct": 66.7
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -3469,9 +3469,9 @@
       "ticker": "VST",
       "group_id": "ai-datacenters",
       "group_name": "AI Datacenters & Neocloud",
-      "price": 148.74,
-      "change_pct": 0.55,
-      "last_bar_date": "2026-12-24",
+      "price": 147.99,
+      "change_pct": -0.5,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -3480,19 +3480,19 @@
           },
           "a_plus_setup": false,
           "wave_phase": "wave_b",
-          "rs_rank": 14,
-          "mansfield_rs": -3.83,
-          "dist_52w_high_pct": -18.03,
+          "rs_rank": 13,
+          "mansfield_rs": -4.04,
+          "dist_52w_high_pct": -18.44,
           "pkg1_backtest": {
-            "long_trades": 3,
+            "long_trades": 0,
             "long_wins": 0,
-            "win_rate_pct": 0.0,
-            "avg_return_pct": -19.3,
-            "avg_r": -0.97,
-            "profit_factor": 0.0,
+            "win_rate_pct": null,
+            "avg_return_pct": null,
+            "avg_r": null,
+            "profit_factor": null,
             "warning_signals": 3,
-            "warnings_accurate": 2,
-            "warning_accuracy_pct": 66.7
+            "warnings_accurate": 1,
+            "warning_accuracy_pct": 33.3
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -3502,8 +3502,8 @@
             },
             "pkg6_relative_strength": {
               "status": "neutral",
-              "badge": "RS Improving",
-              "rs_rank": 14
+              "badge": "RS Neutral",
+              "rs_rank": 13
             }
           }
         },
@@ -3547,9 +3547,9 @@
       "ticker": "SMCI",
       "group_id": "ai-datacenters",
       "group_name": "AI Datacenters & Neocloud",
-      "price": 27.68,
-      "change_pct": 1.02,
-      "last_bar_date": "2026-12-24",
+      "price": 26.73,
+      "change_pct": -3.43,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -3558,16 +3558,16 @@
           },
           "a_plus_setup": false,
           "wave_phase": "wave_b",
-          "rs_rank": 27,
-          "mansfield_rs": -13.84,
-          "dist_52w_high_pct": -46.15,
+          "rs_rank": 30,
+          "mansfield_rs": -16.55,
+          "dist_52w_high_pct": -48.0,
           "pkg1_backtest": {
-            "long_trades": 3,
-            "long_wins": 0,
-            "win_rate_pct": 0.0,
-            "avg_return_pct": -31.7,
-            "avg_r": -1.26,
-            "profit_factor": 0.0,
+            "long_trades": 5,
+            "long_wins": 3,
+            "win_rate_pct": 60.0,
+            "avg_return_pct": 12.0,
+            "avg_r": 0.26,
+            "profit_factor": 1.86,
             "warning_signals": 1,
             "warnings_accurate": 1,
             "warning_accuracy_pct": 100.0
@@ -3580,8 +3580,8 @@
             },
             "pkg6_relative_strength": {
               "status": "bearish",
-              "badge": "RS -14",
-              "rs_rank": 27
+              "badge": "RS -17",
+              "rs_rank": 30
             }
           }
         },
@@ -3625,9 +3625,9 @@
       "ticker": "CRDO",
       "group_id": "ai-datacenters",
       "group_name": "AI Datacenters & Neocloud",
-      "price": 94.15,
-      "change_pct": -2.93,
-      "last_bar_date": "2026-12-24",
+      "price": 93.34,
+      "change_pct": -0.86,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -3635,31 +3635,31 @@
             "total": 2
           },
           "a_plus_setup": false,
-          "wave_phase": "wave_b",
-          "rs_rank": 56,
-          "mansfield_rs": -45.11,
-          "dist_52w_high_pct": -69.5,
+          "wave_phase": "complex_wxy",
+          "rs_rank": 55,
+          "mansfield_rs": -45.37,
+          "dist_52w_high_pct": -69.76,
           "pkg1_backtest": {
-            "long_trades": 3,
-            "long_wins": 1,
-            "win_rate_pct": 33.3,
-            "avg_return_pct": 3.4,
-            "avg_r": -0.1,
-            "profit_factor": 1.18,
-            "warning_signals": 3,
-            "warnings_accurate": 2,
-            "warning_accuracy_pct": 66.7
+            "long_trades": 5,
+            "long_wins": 2,
+            "win_rate_pct": 40.0,
+            "avg_return_pct": 2.3,
+            "avg_r": -0.13,
+            "profit_factor": 1.13,
+            "warning_signals": 2,
+            "warnings_accurate": 1,
+            "warning_accuracy_pct": 50.0
           },
           "packages": {
             "pkg1_elliott_wave": {
               "status": "bearish",
-              "badge": "Wave B Trap",
+              "badge": "W\u2013X\u2013Y Alert",
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {
               "status": "bearish",
               "badge": "RS -45",
-              "rs_rank": 56
+              "rs_rank": 55
             }
           }
         },
@@ -3703,41 +3703,41 @@
       "ticker": "DELL",
       "group_id": "ai-datacenters",
       "group_name": "AI Datacenters & Neocloud",
-      "price": 369.71,
-      "change_pct": 2.48,
-      "last_bar_date": "2026-12-24",
+      "price": 357.63,
+      "change_pct": -3.27,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
-            "bullish": 1,
+            "bullish": 0,
             "total": 2
           },
           "a_plus_setup": false,
           "wave_phase": "wave_2",
-          "rs_rank": 16,
-          "mansfield_rs": 14.87,
-          "dist_52w_high_pct": -37.83,
+          "rs_rank": 17,
+          "mansfield_rs": 11.06,
+          "dist_52w_high_pct": -39.86,
           "pkg1_backtest": {
-            "long_trades": 3,
-            "long_wins": 1,
-            "win_rate_pct": 33.3,
-            "avg_return_pct": -0.2,
-            "avg_r": 0.1,
-            "profit_factor": 0.98,
-            "warning_signals": 6,
+            "long_trades": 5,
+            "long_wins": 2,
+            "win_rate_pct": 40.0,
+            "avg_return_pct": 1.1,
+            "avg_r": 0.07,
+            "profit_factor": 1.13,
+            "warning_signals": 5,
             "warnings_accurate": 3,
-            "warning_accuracy_pct": 50.0
+            "warning_accuracy_pct": 60.0
           },
           "packages": {
             "pkg1_elliott_wave": {
-              "status": "bullish",
-              "badge": "W2 Reversing",
+              "status": "neutral",
+              "badge": "W2 Counter-Trend",
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {
               "status": "bearish",
-              "badge": "RS 15",
-              "rs_rank": 16
+              "badge": "RS 11",
+              "rs_rank": 17
             }
           }
         },
@@ -3781,9 +3781,9 @@
       "ticker": "NET",
       "group_id": "ai-datacenters",
       "group_name": "AI Datacenters & Neocloud",
-      "price": 396.92,
-      "change_pct": 0.39,
-      "last_bar_date": "2026-12-24",
+      "price": 393.82,
+      "change_pct": -0.78,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -3793,18 +3793,18 @@
           "a_plus_setup": false,
           "wave_phase": "wave_5",
           "rs_rank": 1,
-          "mansfield_rs": 51.88,
-          "dist_52w_high_pct": -0.85,
+          "mansfield_rs": 50.63,
+          "dist_52w_high_pct": -1.62,
           "pkg1_backtest": {
             "long_trades": 4,
-            "long_wins": 2,
-            "win_rate_pct": 50.0,
-            "avg_return_pct": 2.2,
-            "avg_r": -0.29,
-            "profit_factor": 1.37,
+            "long_wins": 3,
+            "win_rate_pct": 75.0,
+            "avg_return_pct": 7.9,
+            "avg_r": 0.11,
+            "profit_factor": 3.21,
             "warning_signals": 1,
-            "warnings_accurate": 1,
-            "warning_accuracy_pct": 100.0
+            "warnings_accurate": 0,
+            "warning_accuracy_pct": 0.0
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -3814,7 +3814,7 @@
             },
             "pkg6_relative_strength": {
               "status": "bullish",
-              "badge": "RS +52",
+              "badge": "RS +51",
               "rs_rank": 1
             }
           }
@@ -3859,9 +3859,9 @@
       "ticker": "NBIS",
       "group_id": "ai-datacenters",
       "group_name": "AI Datacenters & Neocloud",
-      "price": 95.17,
-      "change_pct": -0.15,
-      "last_bar_date": "2026-12-24",
+      "price": 93.86,
+      "change_pct": -1.38,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -3870,19 +3870,19 @@
           },
           "a_plus_setup": false,
           "wave_phase": "complex_wxy",
-          "rs_rank": 55,
-          "mansfield_rs": -42.09,
-          "dist_52w_high_pct": -68.26,
+          "rs_rank": 54,
+          "mansfield_rs": -42.75,
+          "dist_52w_high_pct": -68.7,
           "pkg1_backtest": {
-            "long_trades": 5,
-            "long_wins": 4,
-            "win_rate_pct": 80.0,
-            "avg_return_pct": 24.5,
-            "avg_r": 0.87,
-            "profit_factor": 3.26,
-            "warning_signals": 6,
+            "long_trades": 3,
+            "long_wins": 2,
+            "win_rate_pct": 66.7,
+            "avg_return_pct": 5.4,
+            "avg_r": 0.12,
+            "profit_factor": 1.27,
+            "warning_signals": 4,
             "warnings_accurate": 2,
-            "warning_accuracy_pct": 33.3
+            "warning_accuracy_pct": 50.0
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -3892,8 +3892,8 @@
             },
             "pkg6_relative_strength": {
               "status": "bearish",
-              "badge": "RS -42",
-              "rs_rank": 55
+              "badge": "RS -43",
+              "rs_rank": 54
             }
           }
         },
@@ -3937,9 +3937,9 @@
       "ticker": "NUAI",
       "group_id": "ai-datacenters",
       "group_name": "AI Datacenters & Neocloud",
-      "price": 5.63,
-      "change_pct": -1.57,
-      "last_bar_date": "2026-12-24",
+      "price": 5.35,
+      "change_pct": -4.97,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -3947,10 +3947,10 @@
             "total": 2
           },
           "a_plus_setup": false,
-          "wave_phase": "wave_3",
-          "rs_rank": 11,
-          "mansfield_rs": 14.19,
-          "dist_52w_high_pct": -40.39,
+          "wave_phase": "wave_4",
+          "rs_rank": 16,
+          "mansfield_rs": 8.73,
+          "dist_52w_high_pct": -43.36,
           "pkg1_backtest": {
             "long_trades": 2,
             "long_wins": 2,
@@ -3964,14 +3964,14 @@
           },
           "packages": {
             "pkg1_elliott_wave": {
-              "status": "neutral",
-              "badge": "Trend Digesting",
+              "status": "bearish",
+              "badge": "W4 Overlap",
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {
               "status": "bullish",
-              "badge": "RS +14",
-              "rs_rank": 11
+              "badge": "RS Leader",
+              "rs_rank": 16
             }
           }
         },
@@ -4015,9 +4015,9 @@
       "ticker": "BRUN",
       "group_id": "ai-datacenters",
       "group_name": "AI Datacenters & Neocloud",
-      "price": 4.96,
-      "change_pct": 5.53,
-      "last_bar_date": "2026-12-24",
+      "price": 4.87,
+      "change_pct": -1.81,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -4027,8 +4027,8 @@
           "a_plus_setup": false,
           "wave_phase": "wave_b",
           "rs_rank": 72,
-          "mansfield_rs": -71.44,
-          "dist_52w_high_pct": -88.19,
+          "mansfield_rs": -71.77,
+          "dist_52w_high_pct": -88.4,
           "pkg1_backtest": {
             "long_trades": 0,
             "long_wins": 0,
@@ -4036,9 +4036,9 @@
             "avg_return_pct": null,
             "avg_r": null,
             "profit_factor": null,
-            "warning_signals": 0,
-            "warnings_accurate": 0,
-            "warning_accuracy_pct": null
+            "warning_signals": 1,
+            "warnings_accurate": 1,
+            "warning_accuracy_pct": 100.0
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -4048,7 +4048,7 @@
             },
             "pkg6_relative_strength": {
               "status": "bearish",
-              "badge": "RS -71",
+              "badge": "RS -72",
               "rs_rank": 72
             }
           }
@@ -4093,9 +4093,9 @@
       "ticker": "WYFI",
       "group_id": "ai-datacenters",
       "group_name": "AI Datacenters & Neocloud",
-      "price": 8.14,
-      "change_pct": -11.23,
-      "last_bar_date": "2026-12-24",
+      "price": 7.73,
+      "change_pct": -5.04,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -4104,9 +4104,9 @@
           },
           "a_plus_setup": false,
           "wave_phase": "wave_2",
-          "rs_rank": 65,
-          "mansfield_rs": -58.26,
-          "dist_52w_high_pct": -82.63,
+          "rs_rank": 66,
+          "mansfield_rs": -60.18,
+          "dist_52w_high_pct": -83.51,
           "pkg1_backtest": {
             "long_trades": 1,
             "long_wins": 0,
@@ -4126,8 +4126,8 @@
             },
             "pkg6_relative_strength": {
               "status": "bearish",
-              "badge": "RS -58",
-              "rs_rank": 65
+              "badge": "RS -60",
+              "rs_rank": 66
             }
           }
         },
@@ -4171,9 +4171,9 @@
       "ticker": "LPTH",
       "group_id": "photonics-optics",
       "group_name": "Photonics & Optics",
-      "price": 7.13,
-      "change_pct": 1.86,
-      "last_bar_date": "2026-12-24",
+      "price": 7.09,
+      "change_pct": -0.56,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -4182,19 +4182,19 @@
           },
           "a_plus_setup": false,
           "wave_phase": "wave_b",
-          "rs_rank": 43,
-          "mansfield_rs": -37.54,
-          "dist_52w_high_pct": -62.35,
+          "rs_rank": 44,
+          "mansfield_rs": -37.7,
+          "dist_52w_high_pct": -62.57,
           "pkg1_backtest": {
-            "long_trades": 4,
+            "long_trades": 5,
             "long_wins": 3,
-            "win_rate_pct": 75.0,
-            "avg_return_pct": 60.0,
-            "avg_r": 1.06,
-            "profit_factor": 26.51,
+            "win_rate_pct": 60.0,
+            "avg_return_pct": 35.5,
+            "avg_r": 0.48,
+            "profit_factor": 5.19,
             "warning_signals": 4,
-            "warnings_accurate": 3,
-            "warning_accuracy_pct": 75.0
+            "warnings_accurate": 4,
+            "warning_accuracy_pct": 100.0
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -4205,7 +4205,7 @@
             "pkg6_relative_strength": {
               "status": "bearish",
               "badge": "RS -38",
-              "rs_rank": 43
+              "rs_rank": 44
             }
           }
         },
@@ -4249,9 +4249,9 @@
       "ticker": "AAOI",
       "group_id": "photonics-optics",
       "group_name": "Photonics & Optics",
-      "price": 32.19,
-      "change_pct": -0.46,
-      "last_bar_date": "2026-12-24",
+      "price": 31.85,
+      "change_pct": -1.06,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -4260,19 +4260,19 @@
           },
           "a_plus_setup": false,
           "wave_phase": "complex_wxy",
-          "rs_rank": 71,
-          "mansfield_rs": -68.1,
-          "dist_52w_high_pct": -86.22,
+          "rs_rank": 70,
+          "mansfield_rs": -68.35,
+          "dist_52w_high_pct": -86.37,
           "pkg1_backtest": {
-            "long_trades": 5,
-            "long_wins": 3,
-            "win_rate_pct": 60.0,
-            "avg_return_pct": 24.0,
-            "avg_r": 0.42,
-            "profit_factor": 2.08,
-            "warning_signals": 4,
-            "warnings_accurate": 3,
-            "warning_accuracy_pct": 75.0
+            "long_trades": 4,
+            "long_wins": 2,
+            "win_rate_pct": 50.0,
+            "avg_return_pct": 15.7,
+            "avg_r": 0.3,
+            "profit_factor": 1.68,
+            "warning_signals": 3,
+            "warnings_accurate": 2,
+            "warning_accuracy_pct": 66.7
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -4283,7 +4283,7 @@
             "pkg6_relative_strength": {
               "status": "bearish",
               "badge": "RS -68",
-              "rs_rank": 71
+              "rs_rank": 70
             }
           }
         },
@@ -4327,9 +4327,9 @@
       "ticker": "OPTX",
       "group_id": "photonics-optics",
       "group_name": "Photonics & Optics",
-      "price": 7.23,
-      "change_pct": -0.96,
-      "last_bar_date": "2026-12-24",
+      "price": 7.58,
+      "change_pct": 4.84,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -4338,19 +4338,19 @@
           },
           "a_plus_setup": false,
           "wave_phase": "wave_2",
-          "rs_rank": 20,
-          "mansfield_rs": -8.33,
-          "dist_52w_high_pct": -51.54,
+          "rs_rank": 19,
+          "mansfield_rs": -3.91,
+          "dist_52w_high_pct": -49.2,
           "pkg1_backtest": {
-            "long_trades": 3,
+            "long_trades": 2,
             "long_wins": 2,
-            "win_rate_pct": 66.7,
-            "avg_return_pct": 2.3,
-            "avg_r": 0.28,
-            "profit_factor": 1.12,
-            "warning_signals": 6,
-            "warnings_accurate": 4,
-            "warning_accuracy_pct": 66.7
+            "win_rate_pct": 100.0,
+            "avg_return_pct": 47.9,
+            "avg_r": 1.17,
+            "profit_factor": 99.0,
+            "warning_signals": 5,
+            "warnings_accurate": 2,
+            "warning_accuracy_pct": 40.0
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -4359,9 +4359,9 @@
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {
-              "status": "bearish",
-              "badge": "RS -8",
-              "rs_rank": 20
+              "status": "neutral",
+              "badge": "RS Neutral",
+              "rs_rank": 19
             }
           }
         },
@@ -4405,9 +4405,9 @@
       "ticker": "ALMU",
       "group_id": "photonics-optics",
       "group_name": "Photonics & Optics",
-      "price": 4.92,
-      "change_pct": 0.61,
-      "last_bar_date": "2026-12-24",
+      "price": 4.49,
+      "change_pct": -8.74,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -4415,31 +4415,31 @@
             "total": 2
           },
           "a_plus_setup": false,
-          "wave_phase": "wave_b",
-          "rs_rank": 70,
-          "mansfield_rs": -68.52,
-          "dist_52w_high_pct": -84.52,
+          "wave_phase": "complex_wxy",
+          "rs_rank": 71,
+          "mansfield_rs": -71.11,
+          "dist_52w_high_pct": -85.88,
           "pkg1_backtest": {
             "long_trades": 3,
             "long_wins": 1,
             "win_rate_pct": 33.3,
-            "avg_return_pct": -16.8,
-            "avg_r": -0.11,
-            "profit_factor": 0.43,
-            "warning_signals": 8,
+            "avg_return_pct": -4.5,
+            "avg_r": -0.04,
+            "profit_factor": 0.78,
+            "warning_signals": 6,
             "warnings_accurate": 5,
-            "warning_accuracy_pct": 62.5
+            "warning_accuracy_pct": 83.3
           },
           "packages": {
             "pkg1_elliott_wave": {
               "status": "bearish",
-              "badge": "Wave B Trap",
+              "badge": "W\u2013X\u2013Y Alert",
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {
               "status": "bearish",
-              "badge": "RS -69",
-              "rs_rank": 70
+              "badge": "RS -71",
+              "rs_rank": 71
             }
           }
         },
@@ -4483,9 +4483,9 @@
       "ticker": "RDW",
       "group_id": "space",
       "group_name": "Space",
-      "price": 6.32,
-      "change_pct": 0.64,
-      "last_bar_date": "2026-12-24",
+      "price": 6.15,
+      "change_pct": -2.69,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -4494,19 +4494,19 @@
           },
           "a_plus_setup": false,
           "wave_phase": "complex_wxy",
-          "rs_rank": 50,
-          "mansfield_rs": -40.33,
-          "dist_52w_high_pct": -76.28,
+          "rs_rank": 49,
+          "mansfield_rs": -41.75,
+          "dist_52w_high_pct": -76.91,
           "pkg1_backtest": {
-            "long_trades": 5,
-            "long_wins": 3,
-            "win_rate_pct": 60.0,
-            "avg_return_pct": 20.8,
-            "avg_r": 0.52,
-            "profit_factor": 2.1,
-            "warning_signals": 3,
+            "long_trades": 3,
+            "long_wins": 2,
+            "win_rate_pct": 66.7,
+            "avg_return_pct": 29.2,
+            "avg_r": 0.64,
+            "profit_factor": 2.75,
+            "warning_signals": 2,
             "warnings_accurate": 2,
-            "warning_accuracy_pct": 66.7
+            "warning_accuracy_pct": 100.0
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -4516,8 +4516,8 @@
             },
             "pkg6_relative_strength": {
               "status": "bearish",
-              "badge": "RS -40",
-              "rs_rank": 50
+              "badge": "RS -42",
+              "rs_rank": 49
             }
           }
         },
@@ -4561,41 +4561,41 @@
       "ticker": "RKLB",
       "group_id": "space",
       "group_name": "Space",
-      "price": 56.44,
-      "change_pct": -1.66,
-      "last_bar_date": "2026-12-24",
+      "price": 54.205,
+      "change_pct": -3.96,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
-            "bullish": 1,
+            "bullish": 0,
             "total": 2
           },
           "a_plus_setup": false,
           "wave_phase": "wave_2",
-          "rs_rank": 36,
-          "mansfield_rs": -27.87,
-          "dist_52w_high_pct": -62.62,
+          "rs_rank": 39,
+          "mansfield_rs": -30.47,
+          "dist_52w_high_pct": -64.1,
           "pkg1_backtest": {
-            "long_trades": 3,
-            "long_wins": 2,
+            "long_trades": 6,
+            "long_wins": 4,
             "win_rate_pct": 66.7,
-            "avg_return_pct": 25.2,
-            "avg_r": 0.29,
-            "profit_factor": 4.83,
-            "warning_signals": 2,
+            "avg_return_pct": 21.5,
+            "avg_r": 0.26,
+            "profit_factor": 5.24,
+            "warning_signals": 1,
             "warnings_accurate": 1,
-            "warning_accuracy_pct": 50.0
+            "warning_accuracy_pct": 100.0
           },
           "packages": {
             "pkg1_elliott_wave": {
-              "status": "bullish",
-              "badge": "W2 Reversing",
+              "status": "neutral",
+              "badge": "W2 Counter-Trend",
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {
               "status": "bearish",
-              "badge": "RS -28",
-              "rs_rank": 36
+              "badge": "RS -30",
+              "rs_rank": 39
             }
           }
         },
@@ -4639,9 +4639,9 @@
       "ticker": "ASTS",
       "group_id": "space",
       "group_name": "Space",
-      "price": 27.83,
-      "change_pct": -2.56,
-      "last_bar_date": "2026-12-24",
+      "price": 26.5,
+      "change_pct": -4.78,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -4650,19 +4650,19 @@
           },
           "a_plus_setup": false,
           "wave_phase": "wave_2",
-          "rs_rank": 66,
-          "mansfield_rs": -62.0,
-          "dist_52w_high_pct": -79.21,
+          "rs_rank": 67,
+          "mansfield_rs": -63.62,
+          "dist_52w_high_pct": -80.2,
           "pkg1_backtest": {
             "long_trades": 3,
-            "long_wins": 3,
-            "win_rate_pct": 100.0,
-            "avg_return_pct": 46.4,
-            "avg_r": 0.92,
-            "profit_factor": 99.0,
-            "warning_signals": 5,
+            "long_wins": 2,
+            "win_rate_pct": 66.7,
+            "avg_return_pct": 30.1,
+            "avg_r": 0.56,
+            "profit_factor": 3.09,
+            "warning_signals": 4,
             "warnings_accurate": 4,
-            "warning_accuracy_pct": 80.0
+            "warning_accuracy_pct": 100.0
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -4672,8 +4672,8 @@
             },
             "pkg6_relative_strength": {
               "status": "bearish",
-              "badge": "RS -62",
-              "rs_rank": 66
+              "badge": "RS -64",
+              "rs_rank": 67
             }
           }
         },
@@ -4717,9 +4717,9 @@
       "ticker": "PL",
       "group_id": "space",
       "group_name": "Space",
-      "price": 12.57,
-      "change_pct": -1.95,
-      "last_bar_date": "2026-12-24",
+      "price": 12.13,
+      "change_pct": -3.5,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -4729,18 +4729,18 @@
           "a_plus_setup": false,
           "wave_phase": "wave_2",
           "rs_rank": 53,
-          "mansfield_rs": -49.93,
-          "dist_52w_high_pct": -75.71,
+          "mansfield_rs": -51.49,
+          "dist_52w_high_pct": -76.56,
           "pkg1_backtest": {
             "long_trades": 4,
             "long_wins": 3,
             "win_rate_pct": 75.0,
-            "avg_return_pct": 54.9,
-            "avg_r": 1.25,
-            "profit_factor": 27.15,
-            "warning_signals": 4,
+            "avg_return_pct": 57.3,
+            "avg_r": 1.27,
+            "profit_factor": 23.68,
+            "warning_signals": 3,
             "warnings_accurate": 3,
-            "warning_accuracy_pct": 75.0
+            "warning_accuracy_pct": 100.0
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -4750,7 +4750,7 @@
             },
             "pkg6_relative_strength": {
               "status": "bearish",
-              "badge": "RS -50",
+              "badge": "RS -51",
               "rs_rank": 53
             }
           }
@@ -4795,41 +4795,41 @@
       "ticker": "ONDS",
       "group_id": "space",
       "group_name": "Space",
-      "price": 5.17,
-      "change_pct": 10.0,
-      "last_bar_date": "2026-12-24",
+      "price": 4.94,
+      "change_pct": -4.45,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
-            "bullish": 1,
+            "bullish": 0,
             "total": 2
           },
           "a_plus_setup": false,
-          "wave_phase": "wave_2",
-          "rs_rank": 47,
-          "mansfield_rs": -41.23,
-          "dist_52w_high_pct": -66.16,
+          "wave_phase": "wave_b",
+          "rs_rank": 48,
+          "mansfield_rs": -43.59,
+          "dist_52w_high_pct": -67.67,
           "pkg1_backtest": {
-            "long_trades": 5,
-            "long_wins": 5,
-            "win_rate_pct": 100.0,
-            "avg_return_pct": 46.9,
-            "avg_r": 1.27,
-            "profit_factor": 99.0,
-            "warning_signals": 3,
-            "warnings_accurate": 2,
-            "warning_accuracy_pct": 66.7
+            "long_trades": 6,
+            "long_wins": 4,
+            "win_rate_pct": 66.7,
+            "avg_return_pct": 39.2,
+            "avg_r": 0.95,
+            "profit_factor": 4.54,
+            "warning_signals": 4,
+            "warnings_accurate": 4,
+            "warning_accuracy_pct": 100.0
           },
           "packages": {
             "pkg1_elliott_wave": {
-              "status": "bullish",
-              "badge": "W2 Reversing",
+              "status": "neutral",
+              "badge": "W-B Caution",
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {
               "status": "bearish",
-              "badge": "RS -41",
-              "rs_rank": 47
+              "badge": "RS -44",
+              "rs_rank": 48
             }
           }
         },
@@ -4873,41 +4873,41 @@
       "ticker": "SIDU",
       "group_id": "space",
       "group_name": "Space",
-      "price": 1.04,
-      "change_pct": 2.97,
-      "last_bar_date": "2026-12-24",
+      "price": 1.02,
+      "change_pct": -1.92,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
-            "bullish": 1,
+            "bullish": 0,
             "total": 2
           },
           "a_plus_setup": false,
           "wave_phase": "wave_2",
-          "rs_rank": 63,
-          "mansfield_rs": -59.13,
-          "dist_52w_high_pct": -84.68,
+          "rs_rank": 64,
+          "mansfield_rs": -59.75,
+          "dist_52w_high_pct": -84.98,
           "pkg1_backtest": {
             "long_trades": 1,
             "long_wins": 0,
             "win_rate_pct": 0.0,
-            "avg_return_pct": -38.0,
-            "avg_r": -1.05,
+            "avg_return_pct": -70.0,
+            "avg_r": -0.87,
             "profit_factor": 0.0,
-            "warning_signals": 12,
-            "warnings_accurate": 9,
-            "warning_accuracy_pct": 75.0
+            "warning_signals": 10,
+            "warnings_accurate": 7,
+            "warning_accuracy_pct": 70.0
           },
           "packages": {
             "pkg1_elliott_wave": {
-              "status": "bullish",
-              "badge": "W2 Sweet Spot",
+              "status": "neutral",
+              "badge": "W2 Counter-Trend",
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {
               "status": "bearish",
-              "badge": "RS -59",
-              "rs_rank": 63
+              "badge": "RS -60",
+              "rs_rank": 64
             }
           }
         },
@@ -4951,9 +4951,9 @@
       "ticker": "SPIR",
       "group_id": "space",
       "group_name": "Space",
-      "price": 8.12,
-      "change_pct": -0.25,
-      "last_bar_date": "2026-12-24",
+      "price": 8.16,
+      "change_pct": 0.49,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -4962,19 +4962,19 @@
           },
           "a_plus_setup": false,
           "wave_phase": "wave_2",
-          "rs_rank": 46,
-          "mansfield_rs": -37.58,
-          "dist_52w_high_pct": -68.68,
+          "rs_rank": 45,
+          "mansfield_rs": -37.12,
+          "dist_52w_high_pct": -68.53,
           "pkg1_backtest": {
             "long_trades": 4,
             "long_wins": 1,
             "win_rate_pct": 25.0,
-            "avg_return_pct": -6.5,
-            "avg_r": -1.02,
-            "profit_factor": 0.75,
-            "warning_signals": 5,
-            "warnings_accurate": 4,
-            "warning_accuracy_pct": 80.0
+            "avg_return_pct": -7.0,
+            "avg_r": -0.33,
+            "profit_factor": 0.7,
+            "warning_signals": 3,
+            "warnings_accurate": 3,
+            "warning_accuracy_pct": 100.0
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -4984,8 +4984,8 @@
             },
             "pkg6_relative_strength": {
               "status": "bearish",
-              "badge": "RS -38",
-              "rs_rank": 46
+              "badge": "RS -37",
+              "rs_rank": 45
             }
           }
         },
@@ -5029,9 +5029,9 @@
       "ticker": "COIN",
       "group_id": "crypto",
       "group_name": "Crypto & Miners",
-      "price": 101.72,
-      "change_pct": 3.55,
-      "last_bar_date": "2026-12-24",
+      "price": 98.08,
+      "change_pct": -3.58,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -5040,19 +5040,19 @@
           },
           "a_plus_setup": false,
           "wave_phase": "wave_b",
-          "rs_rank": 49,
-          "mansfield_rs": -42.53,
-          "dist_52w_high_pct": -61.33,
+          "rs_rank": 51,
+          "mansfield_rs": -44.26,
+          "dist_52w_high_pct": -62.72,
           "pkg1_backtest": {
-            "long_trades": 4,
+            "long_trades": 2,
             "long_wins": 1,
-            "win_rate_pct": 25.0,
-            "avg_return_pct": -7.7,
-            "avg_r": -0.46,
-            "profit_factor": 0.68,
-            "warning_signals": 6,
-            "warnings_accurate": 4,
-            "warning_accuracy_pct": 66.7
+            "win_rate_pct": 50.0,
+            "avg_return_pct": -8.2,
+            "avg_r": -0.1,
+            "profit_factor": 0.7,
+            "warning_signals": 7,
+            "warnings_accurate": 5,
+            "warning_accuracy_pct": 71.4
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -5062,8 +5062,8 @@
             },
             "pkg6_relative_strength": {
               "status": "bearish",
-              "badge": "RS -43",
-              "rs_rank": 49
+              "badge": "RS -44",
+              "rs_rank": 51
             }
           }
         },
@@ -5107,9 +5107,9 @@
       "ticker": "MSTR",
       "group_id": "crypto",
       "group_name": "Crypto & Miners",
-      "price": 65.9,
-      "change_pct": 7.31,
-      "last_bar_date": "2026-12-24",
+      "price": 63.6,
+      "change_pct": -3.49,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -5119,18 +5119,18 @@
           "a_plus_setup": false,
           "wave_phase": "wave_b",
           "rs_rank": 60,
-          "mansfield_rs": -50.32,
-          "dist_52w_high_pct": -66.55,
+          "mansfield_rs": -51.79,
+          "dist_52w_high_pct": -67.72,
           "pkg1_backtest": {
-            "long_trades": 3,
-            "long_wins": 0,
-            "win_rate_pct": 0.0,
-            "avg_return_pct": -21.6,
-            "avg_r": -0.78,
-            "profit_factor": 0.0,
-            "warning_signals": 9,
-            "warnings_accurate": 7,
-            "warning_accuracy_pct": 77.8
+            "long_trades": 1,
+            "long_wins": 1,
+            "win_rate_pct": 100.0,
+            "avg_return_pct": 18.0,
+            "avg_r": 0.36,
+            "profit_factor": 99.0,
+            "warning_signals": 10,
+            "warnings_accurate": 8,
+            "warning_accuracy_pct": 80.0
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -5140,7 +5140,7 @@
             },
             "pkg6_relative_strength": {
               "status": "bearish",
-              "badge": "RS -50",
+              "badge": "RS -52",
               "rs_rank": 60
             }
           }
@@ -5185,9 +5185,9 @@
       "ticker": "MARA",
       "group_id": "crypto",
       "group_name": "Crypto & Miners",
-      "price": 4.9,
-      "change_pct": 2.73,
-      "last_bar_date": "2026-12-24",
+      "price": 4.95,
+      "change_pct": 1.02,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -5197,18 +5197,18 @@
           "a_plus_setup": false,
           "wave_phase": "wave_b",
           "rs_rank": 61,
-          "mansfield_rs": -52.11,
-          "dist_52w_high_pct": -70.18,
+          "mansfield_rs": -51.4,
+          "dist_52w_high_pct": -69.87,
           "pkg1_backtest": {
-            "long_trades": 3,
+            "long_trades": 2,
             "long_wins": 1,
-            "win_rate_pct": 33.3,
-            "avg_return_pct": -15.5,
-            "avg_r": -0.41,
-            "profit_factor": 0.39,
-            "warning_signals": 7,
-            "warnings_accurate": 6,
-            "warning_accuracy_pct": 85.7
+            "win_rate_pct": 50.0,
+            "avg_return_pct": 2.7,
+            "avg_r": 0.16,
+            "profit_factor": 1.12,
+            "warning_signals": 8,
+            "warnings_accurate": 5,
+            "warning_accuracy_pct": 62.5
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -5218,7 +5218,7 @@
             },
             "pkg6_relative_strength": {
               "status": "bearish",
-              "badge": "RS -52",
+              "badge": "RS -51",
               "rs_rank": 61
             }
           }
@@ -5263,9 +5263,9 @@
       "ticker": "CLSK",
       "group_id": "crypto",
       "group_name": "Crypto & Miners",
-      "price": 5.29,
-      "change_pct": 6.44,
-      "last_bar_date": "2026-12-24",
+      "price": 5.34,
+      "change_pct": 0.95,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -5273,25 +5273,25 @@
             "total": 2
           },
           "a_plus_setup": false,
-          "wave_phase": "complex_wxy",
+          "wave_phase": "wave_b",
           "rs_rank": 62,
-          "mansfield_rs": -54.25,
-          "dist_52w_high_pct": -72.4,
+          "mansfield_rs": -53.6,
+          "dist_52w_high_pct": -72.14,
           "pkg1_backtest": {
             "long_trades": 3,
             "long_wins": 1,
             "win_rate_pct": 33.3,
-            "avg_return_pct": -11.8,
-            "avg_r": -0.17,
-            "profit_factor": 0.6,
-            "warning_signals": 6,
-            "warnings_accurate": 5,
-            "warning_accuracy_pct": 83.3
+            "avg_return_pct": -23.9,
+            "avg_r": -0.36,
+            "profit_factor": 0.3,
+            "warning_signals": 5,
+            "warnings_accurate": 3,
+            "warning_accuracy_pct": 60.0
           },
           "packages": {
             "pkg1_elliott_wave": {
-              "status": "bearish",
-              "badge": "W\u2013X\u2013Y Alert",
+              "status": "neutral",
+              "badge": "W-B Caution",
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {
@@ -5341,9 +5341,9 @@
       "ticker": "IREN",
       "group_id": "crypto",
       "group_name": "Crypto & Miners",
-      "price": 13.74,
-      "change_pct": 8.62,
-      "last_bar_date": "2026-12-24",
+      "price": 13.97,
+      "change_pct": 1.67,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -5351,30 +5351,30 @@
             "total": 2
           },
           "a_plus_setup": false,
-          "wave_phase": "wave_2",
+          "wave_phase": "wave_b",
           "rs_rank": 69,
-          "mansfield_rs": -66.67,
-          "dist_52w_high_pct": -80.57,
+          "mansfield_rs": -65.94,
+          "dist_52w_high_pct": -80.24,
           "pkg1_backtest": {
             "long_trades": 4,
-            "long_wins": 2,
-            "win_rate_pct": 50.0,
-            "avg_return_pct": 37.8,
-            "avg_r": 0.55,
-            "profit_factor": 3.38,
+            "long_wins": 1,
+            "win_rate_pct": 25.0,
+            "avg_return_pct": 26.2,
+            "avg_r": 0.22,
+            "profit_factor": 2.19,
             "warning_signals": 4,
             "warnings_accurate": 4,
             "warning_accuracy_pct": 100.0
           },
           "packages": {
             "pkg1_elliott_wave": {
-              "status": "neutral",
-              "badge": "W2 Counter-Trend",
+              "status": "bearish",
+              "badge": "Wave B Trap",
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {
               "status": "bearish",
-              "badge": "RS -67",
+              "badge": "RS -66",
               "rs_rank": 69
             }
           }
@@ -5419,41 +5419,41 @@
       "ticker": "CIFR",
       "group_id": "crypto",
       "group_name": "Crypto & Miners",
-      "price": 6.89,
-      "change_pct": -0.14,
-      "last_bar_date": "2026-12-24",
+      "price": 7.28,
+      "change_pct": 5.66,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
-            "bullish": 0,
+            "bullish": 1,
             "total": 2
           },
           "a_plus_setup": false,
           "wave_phase": "wave_2",
-          "rs_rank": 64,
-          "mansfield_rs": -58.08,
-          "dist_52w_high_pct": -77.14,
+          "rs_rank": 63,
+          "mansfield_rs": -55.5,
+          "dist_52w_high_pct": -75.85,
           "pkg1_backtest": {
             "long_trades": 5,
             "long_wins": 3,
             "win_rate_pct": 60.0,
-            "avg_return_pct": 20.3,
-            "avg_r": 0.37,
-            "profit_factor": 1.88,
-            "warning_signals": 7,
+            "avg_return_pct": 25.0,
+            "avg_r": 0.28,
+            "profit_factor": 2.53,
+            "warning_signals": 5,
             "warnings_accurate": 4,
-            "warning_accuracy_pct": 57.1
+            "warning_accuracy_pct": 80.0
           },
           "packages": {
             "pkg1_elliott_wave": {
-              "status": "neutral",
-              "badge": "W2 Counter-Trend",
+              "status": "bullish",
+              "badge": "W2 Reversing",
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {
               "status": "bearish",
-              "badge": "RS -58",
-              "rs_rank": 64
+              "badge": "RS -56",
+              "rs_rank": 63
             }
           }
         },
@@ -5497,9 +5497,9 @@
       "ticker": "LAC",
       "group_id": "minerals-industrials",
       "group_name": "Minerals, Industrials & Biotech",
-      "price": 1.23,
-      "change_pct": 3.36,
-      "last_bar_date": "2026-12-24",
+      "price": 1.21,
+      "change_pct": -1.63,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -5509,18 +5509,18 @@
           "a_plus_setup": false,
           "wave_phase": "wave_b",
           "rs_rank": 68,
-          "mansfield_rs": -67.42,
-          "dist_52w_high_pct": -82.33,
+          "mansfield_rs": -67.74,
+          "dist_52w_high_pct": -82.61,
           "pkg1_backtest": {
-            "long_trades": 4,
+            "long_trades": 1,
             "long_wins": 1,
-            "win_rate_pct": 25.0,
-            "avg_return_pct": -15.5,
-            "avg_r": -0.53,
-            "profit_factor": 0.23,
+            "win_rate_pct": 100.0,
+            "avg_return_pct": 23.3,
+            "avg_r": 1.41,
+            "profit_factor": 99.0,
             "warning_signals": 7,
-            "warnings_accurate": 3,
-            "warning_accuracy_pct": 42.9
+            "warnings_accurate": 4,
+            "warning_accuracy_pct": 57.1
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -5530,7 +5530,7 @@
             },
             "pkg6_relative_strength": {
               "status": "bearish",
-              "badge": "RS -67",
+              "badge": "RS -68",
               "rs_rank": 68
             }
           }
@@ -5575,9 +5575,9 @@
       "ticker": "AREC",
       "group_id": "minerals-industrials",
       "group_name": "Minerals, Industrials & Biotech",
-      "price": 1.79,
-      "change_pct": 6.55,
-      "last_bar_date": "2026-12-24",
+      "price": 2.09,
+      "change_pct": 16.76,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -5585,31 +5585,31 @@
             "total": 2
           },
           "a_plus_setup": false,
-          "wave_phase": "wave_4",
-          "rs_rank": 29,
-          "mansfield_rs": -21.28,
-          "dist_52w_high_pct": -62.15,
+          "wave_phase": "wave_3",
+          "rs_rank": 20,
+          "mansfield_rs": -7.75,
+          "dist_52w_high_pct": -55.81,
           "pkg1_backtest": {
-            "long_trades": 4,
-            "long_wins": 3,
-            "win_rate_pct": 75.0,
-            "avg_return_pct": 24.0,
-            "avg_r": 0.67,
-            "profit_factor": 2.89,
-            "warning_signals": 8,
-            "warnings_accurate": 5,
-            "warning_accuracy_pct": 62.5
+            "long_trades": 3,
+            "long_wins": 2,
+            "win_rate_pct": 66.7,
+            "avg_return_pct": 22.4,
+            "avg_r": 0.73,
+            "profit_factor": 2.5,
+            "warning_signals": 4,
+            "warnings_accurate": 4,
+            "warning_accuracy_pct": 100.0
           },
           "packages": {
             "pkg1_elliott_wave": {
-              "status": "bearish",
-              "badge": "W4 Overlap",
+              "status": "neutral",
+              "badge": "Trend Digesting",
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {
-              "status": "bearish",
-              "badge": "RS -21",
-              "rs_rank": 29
+              "status": "neutral",
+              "badge": "RS Improving",
+              "rs_rank": 20
             }
           }
         },
@@ -5653,9 +5653,9 @@
       "ticker": "USAR",
       "group_id": "minerals-industrials",
       "group_name": "Minerals, Industrials & Biotech",
-      "price": 6.095,
-      "change_pct": 4.73,
-      "last_bar_date": "2026-12-24",
+      "price": 6.895,
+      "change_pct": 13.13,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -5663,17 +5663,17 @@
             "total": 2
           },
           "a_plus_setup": false,
-          "wave_phase": "wave_2",
-          "rs_rank": 67,
-          "mansfield_rs": -65.0,
-          "dist_52w_high_pct": -81.42,
+          "wave_phase": "wave_b",
+          "rs_rank": 65,
+          "mansfield_rs": -60.23,
+          "dist_52w_high_pct": -78.98,
           "pkg1_backtest": {
-            "long_trades": 2,
-            "long_wins": 1,
-            "win_rate_pct": 50.0,
-            "avg_return_pct": -22.3,
-            "avg_r": 0.18,
-            "profit_factor": 0.23,
+            "long_trades": 3,
+            "long_wins": 2,
+            "win_rate_pct": 66.7,
+            "avg_return_pct": -0.1,
+            "avg_r": 0.3,
+            "profit_factor": 0.99,
             "warning_signals": 4,
             "warnings_accurate": 3,
             "warning_accuracy_pct": 75.0
@@ -5681,13 +5681,13 @@
           "packages": {
             "pkg1_elliott_wave": {
               "status": "neutral",
-              "badge": "W2 Counter-Trend",
+              "badge": "W-B Caution",
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {
               "status": "bearish",
-              "badge": "RS -65",
-              "rs_rank": 67
+              "badge": "RS -60",
+              "rs_rank": 65
             }
           }
         },
@@ -5731,41 +5731,41 @@
       "ticker": "HYMC",
       "group_id": "minerals-industrials",
       "group_name": "Minerals, Industrials & Biotech",
-      "price": 17.11,
-      "change_pct": -0.75,
-      "last_bar_date": "2026-12-24",
+      "price": 16.76,
+      "change_pct": -2.05,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
-            "bullish": 0,
+            "bullish": 1,
             "total": 2
           },
           "a_plus_setup": false,
-          "wave_phase": "wave_b",
-          "rs_rank": 45,
-          "mansfield_rs": -41.03,
-          "dist_52w_high_pct": -70.87,
+          "wave_phase": "wave_2",
+          "rs_rank": 46,
+          "mansfield_rs": -42.03,
+          "dist_52w_high_pct": -71.46,
           "pkg1_backtest": {
-            "long_trades": 4,
-            "long_wins": 3,
-            "win_rate_pct": 75.0,
-            "avg_return_pct": 32.0,
-            "avg_r": 0.74,
-            "profit_factor": 4.26,
-            "warning_signals": 4,
+            "long_trades": 5,
+            "long_wins": 4,
+            "win_rate_pct": 80.0,
+            "avg_return_pct": 48.6,
+            "avg_r": 1.47,
+            "profit_factor": 6.15,
+            "warning_signals": 3,
             "warnings_accurate": 3,
-            "warning_accuracy_pct": 75.0
+            "warning_accuracy_pct": 100.0
           },
           "packages": {
             "pkg1_elliott_wave": {
-              "status": "neutral",
-              "badge": "W-B Caution",
+              "status": "bullish",
+              "badge": "W2 Reversing",
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {
               "status": "bearish",
-              "badge": "RS -41",
-              "rs_rank": 45
+              "badge": "RS -42",
+              "rs_rank": 46
             }
           }
         },
@@ -5809,9 +5809,9 @@
       "ticker": "MOS",
       "group_id": "minerals-industrials",
       "group_name": "Minerals, Industrials & Biotech",
-      "price": 22.42,
-      "change_pct": -0.44,
-      "last_bar_date": "2026-12-24",
+      "price": 22.34,
+      "change_pct": -0.36,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -5821,18 +5821,18 @@
           "a_plus_setup": false,
           "wave_phase": "wave_3",
           "rs_rank": 18,
-          "mansfield_rs": -5.66,
-          "dist_52w_high_pct": -28.45,
+          "mansfield_rs": -5.74,
+          "dist_52w_high_pct": -28.7,
           "pkg1_backtest": {
-            "long_trades": 3,
+            "long_trades": 4,
             "long_wins": 1,
-            "win_rate_pct": 33.3,
-            "avg_return_pct": -3.5,
-            "avg_r": -0.22,
-            "profit_factor": 0.63,
-            "warning_signals": 3,
+            "win_rate_pct": 25.0,
+            "avg_return_pct": -11.3,
+            "avg_r": -0.68,
+            "profit_factor": 0.14,
+            "warning_signals": 2,
             "warnings_accurate": 1,
-            "warning_accuracy_pct": 33.3
+            "warning_accuracy_pct": 50.0
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -5887,9 +5887,9 @@
       "ticker": "VELO",
       "group_id": "minerals-industrials",
       "group_name": "Minerals, Industrials & Biotech",
-      "price": 2.5,
-      "change_pct": 1.63,
-      "last_bar_date": "2026-12-24",
+      "price": 2.84,
+      "change_pct": 13.6,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -5897,16 +5897,16 @@
             "total": 2
           },
           "a_plus_setup": false,
-          "wave_phase": "complex_wxy",
+          "wave_phase": "wave_b",
           "rs_rank": 73,
-          "mansfield_rs": -80.03,
-          "dist_52w_high_pct": -92.13,
+          "mansfield_rs": -77.17,
+          "dist_52w_high_pct": -91.06,
           "pkg1_backtest": {
             "long_trades": 1,
             "long_wins": 1,
             "win_rate_pct": 100.0,
-            "avg_return_pct": 62.1,
-            "avg_r": 1.19,
+            "avg_return_pct": 71.1,
+            "avg_r": 1.42,
             "profit_factor": 99.0,
             "warning_signals": 4,
             "warnings_accurate": 3,
@@ -5915,12 +5915,12 @@
           "packages": {
             "pkg1_elliott_wave": {
               "status": "bearish",
-              "badge": "W\u2013X\u2013Y Alert",
+              "badge": "Wave B Trap",
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {
               "status": "bearish",
-              "badge": "RS -80",
+              "badge": "RS -77",
               "rs_rank": 73
             }
           }
@@ -5965,9 +5965,9 @@
       "ticker": "TE",
       "group_id": "minerals-industrials",
       "group_name": "Minerals, Industrials & Biotech",
-      "price": 0.5299,
-      "change_pct": -5.1,
-      "last_bar_date": "2026-12-24",
+      "price": 0.549,
+      "change_pct": 3.6,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -5975,30 +5975,30 @@
             "total": 2
           },
           "a_plus_setup": false,
-          "wave_phase": "complex_wxy",
+          "wave_phase": "wave_b",
           "rs_rank": 74,
-          "mansfield_rs": -90.59,
-          "dist_52w_high_pct": -95.76,
+          "mansfield_rs": -90.18,
+          "dist_52w_high_pct": -95.6,
           "pkg1_backtest": {
-            "long_trades": 6,
+            "long_trades": 5,
             "long_wins": 4,
-            "win_rate_pct": 66.7,
-            "avg_return_pct": 18.3,
-            "avg_r": 1.06,
-            "profit_factor": 2.09,
-            "warning_signals": 7,
-            "warnings_accurate": 5,
-            "warning_accuracy_pct": 71.4
+            "win_rate_pct": 80.0,
+            "avg_return_pct": 28.3,
+            "avg_r": 1.0,
+            "profit_factor": 5.02,
+            "warning_signals": 6,
+            "warnings_accurate": 6,
+            "warning_accuracy_pct": 100.0
           },
           "packages": {
             "pkg1_elliott_wave": {
               "status": "bearish",
-              "badge": "W\u2013X\u2013Y Alert",
+              "badge": "Wave B Trap",
               "a_plus_setup": false
             },
             "pkg6_relative_strength": {
               "status": "bearish",
-              "badge": "RS -91",
+              "badge": "RS -90",
               "rs_rank": 74
             }
           }
@@ -6043,9 +6043,9 @@
       "ticker": "VPG",
       "group_id": "minerals-industrials",
       "group_name": "Minerals, Industrials & Biotech",
-      "price": 51.13,
-      "change_pct": -2.94,
-      "last_bar_date": "2026-12-24",
+      "price": 52.87,
+      "change_pct": 3.4,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -6054,19 +6054,19 @@
           },
           "a_plus_setup": false,
           "wave_phase": "wave_b",
-          "rs_rank": 38,
-          "mansfield_rs": -26.37,
-          "dist_52w_high_pct": -66.31,
+          "rs_rank": 34,
+          "mansfield_rs": -23.74,
+          "dist_52w_high_pct": -65.17,
           "pkg1_backtest": {
             "long_trades": 5,
             "long_wins": 3,
             "win_rate_pct": 60.0,
-            "avg_return_pct": 2.5,
-            "avg_r": 0.49,
-            "profit_factor": 1.16,
-            "warning_signals": 3,
+            "avg_return_pct": 10.6,
+            "avg_r": 0.22,
+            "profit_factor": 1.94,
+            "warning_signals": 2,
             "warnings_accurate": 1,
-            "warning_accuracy_pct": 33.3
+            "warning_accuracy_pct": 50.0
           },
           "packages": {
             "pkg1_elliott_wave": {
@@ -6076,8 +6076,8 @@
             },
             "pkg6_relative_strength": {
               "status": "bearish",
-              "badge": "RS -26",
-              "rs_rank": 38
+              "badge": "RS -24",
+              "rs_rank": 34
             }
           }
         },
@@ -6121,9 +6121,9 @@
       "ticker": "IBRX",
       "group_id": "minerals-industrials",
       "group_name": "Minerals, Industrials & Biotech",
-      "price": 3.86,
-      "change_pct": 0.26,
-      "last_bar_date": "2026-12-24",
+      "price": 3.79,
+      "change_pct": -1.81,
+      "last_bar_date": "2026-12-28",
       "timeframes": {
         "daily": {
           "confluence": {
@@ -6132,16 +6132,16 @@
           },
           "a_plus_setup": false,
           "wave_phase": "wave_c",
-          "rs_rank": 57,
-          "mansfield_rs": -48.05,
-          "dist_52w_high_pct": -68.95,
+          "rs_rank": 59,
+          "mansfield_rs": -48.92,
+          "dist_52w_high_pct": -69.51,
           "pkg1_backtest": {
             "long_trades": 4,
-            "long_wins": 0,
-            "win_rate_pct": 0.0,
-            "avg_return_pct": -22.1,
-            "avg_r": -0.77,
-            "profit_factor": 0.0,
+            "long_wins": 2,
+            "win_rate_pct": 50.0,
+            "avg_return_pct": -5.6,
+            "avg_r": -0.03,
+            "profit_factor": 0.63,
             "warning_signals": 5,
             "warnings_accurate": 2,
             "warning_accuracy_pct": 40.0
@@ -6154,8 +6154,8 @@
             },
             "pkg6_relative_strength": {
               "status": "bearish",
-              "badge": "RS -48",
-              "rs_rank": 57
+              "badge": "RS -49",
+              "rs_rank": 59
             }
           }
         },
@@ -6198,11 +6198,11 @@
   ],
   "snapshot": {
     "schema": 2,
-    "id": "bfe7c62e0454460792e594a5c2851833",
-    "revision": "1a5c14815ecd60801e362dc8abf7f5f286102d28",
+    "id": "9fc2badc3b1640deac01ec6a83e87fc7",
+    "revision": "bfefe8494a781bf077f5eb40d1d98dc8c90ae5b5",
     "calendar": "XNYS",
-    "through": "2026-12-24",
-    "next_close": "2026-12-28T21:00:00+00:00",
+    "through": "2026-12-28",
+    "next_close": "2026-12-29T21:00:00+00:00",
     "packages": {
       "pkg1_elliott_wave": {
         "name": "Elliott Wave",
