@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-02T02:48:47.774240+00:00",
+  "generated_at": "2027-01-02T03:42:51.906566+00:00",
   "data_source": "tiingo",
   "phase": 1,
   "benchmark": "SPY",
@@ -6198,8 +6198,8 @@
   ],
   "snapshot": {
     "schema": 2,
-    "id": "905184c19ba5481685ebd25596e0f023",
-    "revision": "ef0d11d2b5814b8e6e46b4110038d958fb5e7d9f",
+    "id": "28cfef2555f541fcb1d9f371d5621fc1",
+    "revision": "7140d089f37d7e35acd42c706897727385bad1b8",
     "calendar": "XNYS",
     "through": "2026-12-31",
     "next_close": "2027-01-04T21:00:00+00:00",
